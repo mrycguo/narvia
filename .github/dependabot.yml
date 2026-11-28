@@ -2,5 +2,7 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    # Dependency upgrades are isolated from the fixed FN TV implementation baseline.
+    open-pull-requests-limit: 0
     schedule:
       interval: monthly
