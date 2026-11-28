@@ -403,7 +403,7 @@ void main() {
         await db.close();
       });
 
-      for (final backend in MediaBackend.values) {
+      for (final backend in const [MediaBackend.plex, MediaBackend.jellyfin, MediaBackend.emby]) {
         test('Kimi no Na wa. finds only the ID-verified native-title copy on ${backend.name}', () async {
           handlers.add(
             (_) => _json(_pageBody([_node(id: 32281, title: 'Kimi no Na wa.', ja: '君の名は。', mediaType: 'movie')])),

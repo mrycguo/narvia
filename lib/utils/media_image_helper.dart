@@ -428,7 +428,10 @@ class MediaImageHelper {
           ? '${client!.serverId}:${_serverArtworkCacheKey(imageUrl)}'
           : _serverArtworkCacheKey(imageUrl),
       cacheManager: PlexImageCacheManager.instance,
-      headers: {'User-Agent': 'Narvia', ...?client?.streamHeadersFor(imageUrl)},
+      headers: {
+        'User-Agent': 'Plezy',
+        ...?client is ResourceScopedMediaServerClient ? client?.streamHeadersFor(imageUrl) : null,
+      },
     );
     final bounded = boundedDecode(provider, memWidth: memWidth, memHeight: memHeight);
     if (logoToneTarget == null) return bounded;

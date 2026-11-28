@@ -2307,7 +2307,7 @@ class DownloadManagerService {
 
         task = UriDownloadTask(
           url: url,
-          headers: client.streamHeadersFor(url),
+          headers: client is ResourceScopedMediaServerClient ? client.streamHeadersFor(url) : const {},
           filename: fileName,
           directoryUri: Uri.parse(safDirUri),
           group: _downloadGroup,
@@ -2352,7 +2352,7 @@ class DownloadManagerService {
 
         task = DownloadTask(
           url: url,
-          headers: client.streamHeadersFor(url),
+          headers: client is ResourceScopedMediaServerClient ? client.streamHeadersFor(url) : const {},
           filename: path.basename(downloadFilePath),
           directory: taskLocation.directory,
           baseDirectory: taskLocation.baseDirectory,
