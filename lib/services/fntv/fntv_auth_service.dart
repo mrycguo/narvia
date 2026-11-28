@@ -48,7 +48,7 @@ class FnTVAuthService {
         throw const MediaServerUrlException('FN TV server did not provide stable server and user identities');
       }
       return FnTVConnection(
-        id: 'fntv:$serverId/$userId',
+        id: 'fntv-$serverId/$userId',
         createdAt: DateTime.now(),
         lastAuthenticatedAt: DateTime.now(),
         baseUrl: transport.baseUri.toString(),
@@ -58,17 +58,20 @@ class FnTVAuthService {
         userName: _string(user['nickname'], fallback: _string(user['username'], fallback: username)),
         accessToken: token,
         deviceId: deviceId,
-        isAdministrator: user['is_admin'] == 1 || user['is_admin'] == true,
+        isAdministrator: user['is_admin'] == 1 || user['is_admin'] == true || user['is_admin'] == '1',
         cookie: gatewayCookie,
-        avatar: user['avatar'] as String?,
+        avatar: user['avatar'] is String ? user['avatar'] as String : null,
       );
-    } catch (_) {
+    } catch (error) {
       if (token != null && token.isNotEmpty) {
         try {
           await transport.post('/v/api/v1/user/logout', body: const <String, Object?>{});
         } catch (_) {
           // Preserve the original failure; the failed login is never persisted.
         }
+      }
+      if (error is FnTVApiException) {
+        throw MediaServerAuthException('FN TV authentication was rejected (code ${error.code})');
       }
       rethrow;
     } finally {

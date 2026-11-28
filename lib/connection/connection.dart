@@ -406,8 +406,8 @@ class FnTVConnection extends Connection {
 
   @override
   MediaBackend get kind => MediaBackend.fntv;
-  String get serverId => serverMachineId;
-  String get accountScope => 'fntv/$serverMachineId/$userId';
+  String get scopedServerId => 'fntv-$serverMachineId/$userId';
+  String get accountScope => scopedServerId;
   @override
   String get displayName => '$userName · $serverName';
   @override

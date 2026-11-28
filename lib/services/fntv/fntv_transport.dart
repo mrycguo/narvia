@@ -56,10 +56,16 @@ class FnTVTransport {
   /// session cookie, while the current media token always owns Trim-MC-token.
   Map<String, String> get resourceHeaders {
     final cookies = <String, String>{};
+    final seen = <String>{};
     for (final pair in (_cookie ?? '').split(';')) {
       final index = pair.indexOf('=');
-      if (index > 0) cookies.putIfAbsent(pair.substring(0, index).trim(), () => pair.substring(index + 1).trim());
+      if (index <= 0) continue;
+      final name = pair.substring(0, index).trim();
+      final normalized = name.toLowerCase();
+      if (normalized == 'trim-mc-token' || (isRelayHost(baseUri.host) && normalized == 'mode')) continue;
+      if (seen.add(normalized)) cookies[name] = pair.substring(index + 1).trim();
     }
+    if (isRelayHost(baseUri.host)) cookies['mode'] = 'relay';
     final token = _token;
     if (token != null && token.isNotEmpty) cookies['Trim-MC-token'] = token;
     return {
@@ -102,7 +108,7 @@ class FnTVTransport {
       ...resourceHeaders,
       'Accept': 'application/json',
       if (bytes != null) 'Content-Type': 'application/json; charset=utf-8',
-      'Authx': _signer.sign(uri.path, bodyBytes: bytes, query: {...uri.queryParameters, ...parameters}),
+      'Authx': _signer.sign(_signingPath(path), bodyBytes: bytes, query: {...uri.queryParameters, ...parameters}),
     };
     final response = await switch (method) {
       'GET' => _http.get(uri.toString(), headers: headers, abort: abort),
@@ -144,12 +150,24 @@ class FnTVTransport {
       uri.toString(),
       headers: {
         ...resourceHeaders,
-        'Authx': _signer.sign(uri.path, query: uri.queryParameters),
+        'Authx': _signer.sign(_signingPath(path), query: uri.queryParameters),
       },
       abort: abort,
       maxBytes: maxBytes,
       requireSuccess: true,
     );
+  }
+
+  /// The relay family uses a portal path prefix for routing, while Authx
+  /// signs the API path supplied by the client before that prefix is added.
+  static bool isRelayHost(String host) {
+    final value = host.toLowerCase();
+    return value == '5ddd.com' || value.endsWith('.5ddd.com') || value == 'fnos.net' || value.endsWith('.fnos.net');
+  }
+
+  static String _signingPath(String path) {
+    final value = Uri.parse(path).path;
+    return value.startsWith('/') ? value : '/$value';
   }
 
   Uri _resolveUri(String path, Map<String, Object?> query) {

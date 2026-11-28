@@ -216,7 +216,7 @@ bool isMediaDeletionAllowed({
   required bool isAdminActionAllowed,
 }) => switch (itemBackend) {
   null => false,
-  MediaBackend.jellyfin || MediaBackend.emby => resolvedItemPermission == true,
+  MediaBackend.jellyfin || MediaBackend.emby || MediaBackend.fntv => resolvedItemPermission == true,
   MediaBackend.plex => isAdminActionAllowed && resolvedItemPermission == true,
 };
 

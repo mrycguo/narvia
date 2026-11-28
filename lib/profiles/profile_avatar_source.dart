@@ -94,6 +94,8 @@ String? connectionAvatarUrl({
       userId: userId,
       tag: primaryImageTag,
     ),
+    FnTVConnection(:final baseUrl, :final avatar) =>
+      avatar == null || avatar.isEmpty ? null : Uri.parse(baseUrl).resolve(avatar).toString(),
     PlexAccountConnection() => _plexHomeUserThumb(plexHomeByConnectionId[connection.id], link.userIdentifier),
   };
 }

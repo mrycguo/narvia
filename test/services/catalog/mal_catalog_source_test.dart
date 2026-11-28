@@ -112,6 +112,7 @@ Future<void> _expectNativeLibraryMatch(
     MediaBackend.plex => testPlexClient(handler: respond),
     MediaBackend.jellyfin => testJellyfinClient(handler: respond),
     MediaBackend.emby => testEmbyClient(handler: respond),
+    MediaBackend.fntv => throw ArgumentError('This fixture models Plex and MediaBrowser exchanges'),
   };
   final manager = MultiServerManager()..debugRegisterClientForTesting(client);
   final multiServer = MultiServerProvider(manager, DataAggregationService(manager));

@@ -75,6 +75,25 @@ void main() {
       await transport.get('/v/api/v1/search/list?q=a%20b', query: {'page': 2, 'empty': null});
     });
 
+    test('FN Connect prefix routing preserves API signing and relay cookie', () async {
+      final transport = FnTVTransport(
+        baseUrl: 'https://5ddd.com/example-id',
+        token: 'current-token',
+        cookie: 'mode=direct; MODE=ignored; trim-mc-token=stale; grant=yes; GRANT=ignored',
+        signer: fixedSigner(),
+        client: MockClient((request) async {
+          expect(request.url.path, '/example-id/v/api/v1/user/info');
+          expect(request.headers['Authx'], fixedSigner().sign('/v/api/v1/user/info'));
+          expect(request.headers['Cookie'], 'grant=yes; mode=relay; Trim-MC-token=current-token');
+          return envelope(const {});
+        }),
+      );
+      addTearDown(transport.close);
+      await transport.get('/v/api/v1/user/info');
+      expect(FnTVTransport.isRelayHost('nas.fnos.net'), isTrue);
+      expect(FnTVTransport.isRelayHost('5ddd.com.evil.test'), isFalse);
+    });
+
     test('cross-origin and credential-bearing targets never reach the client', () async {
       var calls = 0;
       final transport = FnTVTransport(
@@ -197,14 +216,14 @@ void main() {
           switch (request.url.path) {
             case '/v/api/v1/login':
               expect(jsonDecode(request.body), {
-                'username': 'gyc',
+                'username': 'viewer',
                 'password': 'test-password',
                 'app_name': 'trimemedia-web',
               });
               return envelope({'token': 'session-token'});
             case '/v/api/v1/user/info':
               expect(request.headers['Authorization'], 'session-token');
-              return envelope({'guid': 'user-1', 'username': 'gyc', 'is_admin': 0});
+              return envelope({'guid': 'user-1', 'username': 'viewer', 'is_admin': 0});
             case '/v/api/v1/sys/config':
               return envelope({'server_guid': 'stable-nas', 'server_name': 'NAS'});
             default:
@@ -214,11 +233,11 @@ void main() {
       );
       final session = await auth.authenticateByName(
         baseUrl: 'http://nas.test:8005/',
-        username: 'gyc',
+        username: 'viewer',
         password: 'test-password',
         deviceId: 'device-1',
       );
-      expect(session.accountScope, 'fntv/stable-nas/user-1');
+      expect(session.accountScope, 'fntv-stable-nas/user-1');
       expect(session.baseUrl, 'http://nas.test:8005');
       expect(session.isAdministrator, isFalse);
       expect(session.serverName, 'NAS');
