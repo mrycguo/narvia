@@ -3,7 +3,7 @@
 - Product: Narvia. Repository: mrycguo/narvia. Independent maintenance; do not open upstream Plezy merge requests or push to upstream.
 - Acceptance contract: docs/narvia/feature-parity.json. All 90 requirements are mandatory. Danmaku and smart segment detection are explicitly excluded; manual FN TV intro/outro configuration and existing Plezy skip behavior remain required.
 - Reuse Plezy capabilities when they overlap. Preserve all existing backends and platform build machinery. macOS desktop is mandatory for final delivery.
-- Current work is preparation stage A. Begin continuous feature implementation only after the user starts /goal. Do not create a goal autonomously. Implementation batches do not narrow the final contract.
+- The owner has started /goal. Current work is continuous feature implementation, regression fixes, distribution wiring and acceptance. Do not reopen preparation/design discussions. Implementation batches do not narrow the final contract.
 - Keep SDKs, dependencies, caches, build outputs and temporary files within the project's designated workspace. Never persist credentials, diagnostic reports, operation logs or unrequested backups. Remove task temporary files at completion.
 - Credentials are read only from the workspace .secrets directory, mode 700/600; never print secrets or submit them to GitHub or public CI.
 - Real media permits reversible favorite, watched, progress, subtitle and identification tests, followed by restoration. Remove/delete only test media created by this task.

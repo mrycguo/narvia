@@ -148,6 +148,12 @@ class ConnectionRegistry {
           ? null
           : DateTime.fromMillisecondsSinceEpoch(row.lastAuthenticatedAt!);
       final connection = switch (kind) {
+        MediaBackend.fntv => FnTVConnection.fromConfigJson(
+          id: row.id,
+          json: revealed.config,
+          createdAt: createdAt,
+          lastAuthenticatedAt: lastAuth,
+        ),
         MediaBackend.plex => PlexAccountConnection.fromConfigJson(
           id: row.id,
           json: revealed.config,

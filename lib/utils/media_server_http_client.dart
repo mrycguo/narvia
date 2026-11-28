@@ -178,6 +178,7 @@ class MediaServerHttpClient {
     Duration? timeout,
     AbortController? abort,
     int? maxBytes,
+    bool requireSuccess = false,
   }) {
     return _perform<Uint8List>(
       'GET',
@@ -186,6 +187,15 @@ class MediaServerHttpClient {
       timeout: timeout,
       abort: abort,
       consume: (streamed, scope) async {
+        if (requireSuccess && (streamed.statusCode < 200 || streamed.statusCode >= 300)) {
+          await streamed.stream.listen(null).cancel();
+          throw MediaServerHttpException(
+            type: MediaServerHttpErrorType.unknown,
+            statusCode: streamed.statusCode,
+            requestUri: scope.uri,
+            message: 'HTTP ${streamed.statusCode}',
+          );
+        }
         final bytes = await scope.receive(_readBody(streamed, scope.uri, maxBytes: maxBytes));
         scope.logResponse(streamed.statusCode);
         return bytes;
