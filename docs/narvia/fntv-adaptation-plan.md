@@ -16,7 +16,7 @@ Plezy 固定提交 b3d4e66da12e340c8653c777f85aef5bb777ad97，版本 2.26.0+160�
 
 MediaItem 是 Freezed sealed union。新增 FnTVMediaItem，并同步合成条目工厂、backend getter、JSON 往返、模式匹配及生成文件。飞牛 Movie / TV / Season / Episode / Directory / Video / LiveChannel 映射为中性媒体类型；目录保留原始类型供文件夹导航和播放解析使用。
 
-连接接入 ConnectionRegistry、ProfileConnectionRegistry、ActiveProfileBinder 和 MultiServerManager。新增连接、编辑、重新认证、删除、借用、头像、后台任务关闭及无引用连接清理必须保持完整生命周期。服务器身份独立于当前 URL 和 token；采用稳定设备身份或持久化本地服务器 UUID。客户端、缓存、观看队列按服务器和用户复合身份隔离，profile 切换用 generation/epoch 拒绝旧请求写回。
+连接接入 ConnectionRegistry、ProfileConnectionRegistry、ActiveProfileBinder 和 MultiServerManager。新增连接、编辑、重新认证、删除、借用、头像、后台任务关闭及无引用连接清理必须保持完整生命周期。服务器身份使用实际 sys/config 响应中的 server_guid，账号身份使用 user/info.guid；两者独立于当前 URL 和 token。客户端、缓存、观看队列按服务器和用户复合身份隔离，profile 切换用 generation/epoch 拒绝旧请求写回。
 
 CredentialVault 扩展 fntv 的 token、Cookie 和网关授权等敏感字段；当前保护机制的密钥位于应用偏好中，不宣称其为系统 Keychain。记住密码功能保持明确开关并加密保存。凭据丢失或校验失败进入重新认证，不清空其他账号的数据。
 
@@ -87,7 +87,7 @@ play/record 携带正确各级 guid、轨道、质量、秒位置、时长、设
 
 90 项功能要求逐项关联实现、自动化测试和适用平台验收，不能用关闭入口或标为可选来消除未完成项。新协议测试包含确定性签名、envelope 错误、分页、JSON 往返、时间与码率单位、认证作用域和 multipart。隔离测试包含同 NAS 多账号、切档案、过期凭据、删除连接和离线观看状态归属。
 
-真实服务验证登录、库、搜索、详情、原画/HLS、音轨字幕、续播、观看状态、网盘、IPTV 和管理权限。日常媒体只执行授权的可逆操作并恢复原状态；条目移除与文件删除只对本任务创建的测试媒体执行。权限拒绝是受限账号的正确行为，不等于管理员功能已经验收。
+真实服务验证登录、库、搜索、详情、原画/HLS、音轨字幕、续播、观看状态、网盘、IPTV 和管理权限。日常媒体只执行授权的可逆操作并恢复原状态；条目移除与文件删除只对本任务创建的测试媒体执行。所有 NAS 写入、修改和删除均按用户要求在虚拟机工作区私有操作记录中保留意图、具体对象、原状态、结果与恢复情况，不在 NAS 另建日志或备份目录。权限拒绝是受限账号的正确行为，不等于管理员功能已经验收。
 
 macOS 发布包必须在 Mac 上完成连接、渲染、真实播放、字幕音轨、进度回写、退出恢复及升级安装验证。Linux/Windows/Android/iOS/tvOS 继续使用继承的平台测试和构建。代码生成、格式、静态分析、单元与 widget 测试、相应原生测试及原有 Plex/Jellyfin/Emby 回归共同构成合并门禁。
 

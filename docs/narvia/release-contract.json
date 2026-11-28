@@ -124,7 +124,8 @@
   "identity": {
     "displayName": "Narvia",
     "bundleId": "io.github.mrycguo.narvia",
-    "urlScheme": "narvia"
+    "urlScheme": "narvia",
+    "updatePublicKey": "6IZKeya8Va5+D0fEAGodVb9sXWB8BIhz2oIm+Jzpxwg="
   },
   "channels": [
     "stable",

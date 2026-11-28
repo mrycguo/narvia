@@ -10,3 +10,5 @@
 - Use CodeGraph before locating or changing code when .codegraph exists. Preserve source attribution and licensing. Generate model and translation code through existing scripts.
 - Use the existing GitHub CI, Issues, PRs and milestones for project work. Ordinary implementation decisions and recoverable failures do not require repeated user questions during goal execution.
 - Do not report completion until all required protocol, application, regression, release and macOS real-device acceptance criteria pass. No engineer-day estimates.
+
+- NAS mutation exception explicitly required by owner: every NAS write, update or deletion must have a clear workspace record of intent, exact target, reason, prior state, outcome and restoration. These owner-required records override the generic no-operation-log rule. Keep records private, credential-free and off the NAS.
