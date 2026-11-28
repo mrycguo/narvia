@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "sourceRelease": "edde746/plezy@2.26.0",
+  "repository": "mrycguo/narvia",
+  "product": "Narvia",
+  "mandatoryPlatform": "macOS",
+  "assets": [
+    {
+      "upstream": "appcast.xml",
+      "narvia": "appcast.xml",
+      "required": true
+    },
+    {
+      "upstream": "plezy-android-arm64-v8a.tar.gz",
+      "narvia": "narvia-android-arm64-v8a.tar.gz",
+      "required": true
+    },
+    {
+      "upstream": "plezy-android-armeabi-v7a.tar.gz",
+      "narvia": "narvia-android-armeabi-v7a.tar.gz",
+      "required": true
+    },
+    {
+      "upstream": "plezy-android-x86_64.tar.gz",
+      "narvia": "narvia-android-x86_64.tar.gz",
+      "required": true
+    },
+    {
+      "upstream": "plezy-ios.ipa",
+      "narvia": "narvia-ios.ipa",
+      "required": true
+    },
+    {
+      "upstream": "plezy-linux-arm64.AppImage",
+      "narvia": "narvia-linux-arm64.AppImage",
+      "required": true
+    },
+    {
+      "upstream": "plezy-linux-arm64.AppImage.zsync",
+      "narvia": "narvia-linux-arm64.AppImage.zsync",
+      "required": true
+    },
+    {
+      "upstream": "plezy-linux-arm64.deb",
+      "narvia": "narvia-linux-arm64.deb",
+      "required": true
+    },
+    {
+      "upstream": "plezy-linux-arm64.flatpak",
+      "narvia": "narvia-linux-arm64.flatpak",
+      "required": true
+    },
+    {
+      "upstream": "plezy-linux-arm64.pkg.tar.zst",
+      "narvia": "narvia-linux-arm64.pkg.tar.zst",
+      "required": true
+    },
+    {
+      "upstream": "plezy-linux-arm64.rpm",
+      "narvia": "narvia-linux-arm64.rpm",
+      "required": true
+    },
+    {
+      "upstream": "plezy-linux-arm64.tar.gz",
+      "narvia": "narvia-linux-arm64.tar.gz",
+      "required": true
+    },
+    {
+      "upstream": "plezy-linux-x64.AppImage",
+      "narvia": "narvia-linux-x64.AppImage",
+      "required": true
+    },
+    {
+      "upstream": "plezy-linux-x64.AppImage.zsync",
+      "narvia": "narvia-linux-x64.AppImage.zsync",
+      "required": true
+    },
+    {
+      "upstream": "plezy-linux-x64.deb",
+      "narvia": "narvia-linux-x64.deb",
+      "required": true
+    },
+    {
+      "upstream": "plezy-linux-x64.flatpak",
+      "narvia": "narvia-linux-x64.flatpak",
+      "required": true
+    },
+    {
+      "upstream": "plezy-linux-x64.pkg.tar.zst",
+      "narvia": "narvia-linux-x64.pkg.tar.zst",
+      "required": true
+    },
+    {
+      "upstream": "plezy-linux-x64.rpm",
+      "narvia": "narvia-linux-x64.rpm",
+      "required": true
+    },
+    {
+      "upstream": "plezy-linux-x64.tar.gz",
+      "narvia": "narvia-linux-x64.tar.gz",
+      "required": true
+    },
+    {
+      "upstream": "plezy-macos.dmg",
+      "narvia": "narvia-macos.dmg",
+      "required": true
+    },
+    {
+      "upstream": "plezy-windows-arm64-portable.7z",
+      "narvia": "narvia-windows-arm64-portable.7z",
+      "required": true
+    },
+    {
+      "upstream": "plezy-windows-installer.exe",
+      "narvia": "narvia-windows-installer.exe",
+      "required": true
+    },
+    {
+      "upstream": "plezy-windows-x64-portable.7z",
+      "narvia": "narvia-windows-x64-portable.7z",
+      "required": true
+    }
+  ],
+  "identity": {
+    "displayName": "Narvia",
+    "bundleId": "io.github.mrycguo.narvia",
+    "urlScheme": "narvia"
+  },
+  "channels": [
+    "stable",
+    "prerelease"
+  ]
+}

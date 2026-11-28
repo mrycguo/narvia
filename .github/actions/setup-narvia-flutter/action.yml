@@ -1,0 +1,26 @@
+name: Set up Narvia Flutter
+description: Bootstrap the Plezy-pinned Flutter SDK from its verified Git commit.
+runs:
+  using: composite
+  steps:
+    - name: Bootstrap Unix SDK
+      if: runner.os != 'Windows'
+      shell: bash
+      run: |
+        set -euo pipefail
+        sdk="$RUNNER_TEMP/narvia-flutter"
+        git clone --depth 1 --branch 3.47.1 https://github.com/flutter/flutter.git "$sdk"
+        test "$(git -C "$sdk" rev-parse HEAD)" = '6655482ec06e547f90abf8ae7590466f4415978d'
+        echo "$sdk/bin" >> "$GITHUB_PATH"
+        "$sdk/bin/flutter" --version
+    - name: Bootstrap Windows SDK
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $sdk = "$env:RUNNER_TEMP/narvia-flutter"
+        git clone --depth 1 --branch 3.47.1 https://github.com/flutter/flutter.git $sdk
+        if ($LASTEXITCODE -ne 0) { throw 'Flutter checkout failed' }
+        if ((git -C $sdk rev-parse HEAD) -ne '6655482ec06e547f90abf8ae7590466f4415978d') { throw 'Flutter commit mismatch' }
+        "$sdk/bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+        & "$sdk/bin/flutter.bat" --version
+        if ($LASTEXITCODE -ne 0) { throw 'Flutter bootstrap failed' }

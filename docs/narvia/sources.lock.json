@@ -1,0 +1,32 @@
+{
+  "plezy": {
+    "url": "https://github.com/edde746/plezy.git",
+    "branch": "main",
+    "commit": "b3d4e66da12e340c8653c777f85aef5bb777ad97",
+    "version": "2.26.0+160"
+  },
+  "FlyNarwhal": {
+    "url": "https://github.com/FNOSP/FlyNarwhal.git",
+    "branch": "master",
+    "commit": "f39566ddb53530ceaa74d5d1220fc8dc4bf63db3",
+    "version": "2.4.1"
+  },
+  "codegraph": "1.6.2",
+  "plannedPlezyFlutterVersion": "3.47.1",
+  "flutter": {
+    "version": "3.47.1",
+    "commit": "6655482ec06e547f90abf8ae7590466f4415978d",
+    "dartVersion": "3.13.1"
+  },
+  "project": {
+    "name": "Narvia",
+    "repository": "mrycguo/narvia",
+    "mandatoryPlatform": "macOS",
+    "releaseMatrix": "inherit Plezy",
+    "excludedFeatures": [
+      "danmaku",
+      "smart segment detection",
+      "associated FlyNarwhal companion backend"
+    ]
+  }
+}

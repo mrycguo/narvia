@@ -1,0 +1,16 @@
+name: FN TV feature parity
+description: Report a feature or behavior missing from the pinned FlyNarwhal contract.
+labels: [fntv, parity]
+body:
+  - type: input
+    id: feature
+    attributes:
+      label: Feature contract ID or FlyNarwhal source location
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Reference behavior and Narvia behavior
+    validations:
+      required: true

@@ -75,3 +75,13 @@ maestro/**/*.png
 
 server/deploy.sh
 server/Caddyfile
+
+.codegraph/
+
+.secrets/
+
+.cache/
+
+*.env
+
+!*.env.example
