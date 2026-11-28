@@ -30,6 +30,20 @@ jobs:
           (cd packages/wakelock_plus && flutter pub get --enforce-lockfile --no-example)
       - name: Verify generated code
         run: scripts/codegen.sh --check
+      - name: Verify translations and release guards
+        run: |
+          python3 scripts/checks/clean_translations.py --check --strict
+          bash scripts/ci_guard_checks.sh
+      - name: Verify Dart formatting
+        run: |
+          python3 - <<'PYFORMAT'
+          from pathlib import Path
+          import subprocess
+          paths=[str(p) for root in ('lib','test') for p in Path(root).rglob('*.dart') if not p.name.endswith(('.g.dart','.freezed.dart'))]
+          subprocess.run(['dart','format','--output=none','--set-exit-if-changed',*paths],check=True)
+          PYFORMAT
+      - name: Verify icons
+        run: dart run scripts/checks/check_icon_consistency.dart
       - name: Analyze
         run: dart run scripts/checks/check_analyzer.dart
       - name: Test

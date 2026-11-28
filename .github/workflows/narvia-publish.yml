@@ -1,0 +1,75 @@
+name: Narvia draft release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing Narvia version tag
+        required: true
+        type: string
+      build_run_id:
+        description: Successful trusted main build containing every release asset
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: narvia-release
+  cancel-in-progress: false
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NARVIA_TAG: ${{ inputs.tag }}
+      NARVIA_BUILD_RUN: ${{ inputs.build_run_id }}
+      NARVIA_RELEASE_READY: ${{ vars.NARVIA_RELEASE_READY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify trusted source and completion gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'mrycguo/narvia'
+          test "$GITHUB_REF" = 'refs/heads/main'
+          test "$NARVIA_RELEASE_READY" = 'true'
+          python3 - <<'PY'
+          import json,os,re,subprocess
+          tag=os.environ['NARVIA_TAG']
+          run=os.environ['NARVIA_BUILD_RUN']
+          if not re.fullmatch(r'v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?',tag) or not run.isdigit():
+              raise SystemExit('Invalid version tag or build run ID')
+          repo=os.environ['GITHUB_REPOSITORY']
+          record=json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/actions/runs/{run}']))
+          if record['repository']['full_name']!=repo or record['head_branch']!='main' or record['conclusion']!='success' or record['event']=='pull_request':
+              raise SystemExit('A successful trusted main build is required')
+          sha=record['head_sha']
+          tag_sha=subprocess.check_output(['gh','api',f'repos/{repo}/commits/{tag}','--jq','.sha'],text=True).strip()
+          if sha!=tag_sha:
+              raise SystemExit('Tag and build source commit differ')
+          with open(os.environ['GITHUB_ENV'],'a') as stream:
+              stream.write('NARVIA_SOURCE_COMMIT='+sha+'\n')
+          PY
+      - name: Download and validate every distribution asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/narvia-release
+          gh run download "$NARVIA_BUILD_RUN" --repo "$GITHUB_REPOSITORY" --dir build/narvia-release
+          python3 scripts/narvia/prepare_release.py --assets build/narvia-release --tag "$NARVIA_TAG" --commit "$NARVIA_SOURCE_COMMIT" > build/narvia-release-files.json
+      - name: Create a complete draft release
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json,os,subprocess
+          files=json.load(open('build/narvia-release-files.json'))
+          command=['gh','release','create',os.environ['NARVIA_TAG'],'--repo',os.environ['GITHUB_REPOSITORY'],'--draft','--verify-tag','--generate-notes']
+          if '-' in os.environ['NARVIA_TAG']:
+              command.append('--prerelease')
+          subprocess.run(command+files,check=True)
+          PY

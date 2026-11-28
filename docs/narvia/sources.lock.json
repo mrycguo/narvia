@@ -28,5 +28,10 @@
       "smart segment detection",
       "associated FlyNarwhal companion backend"
     ]
+  },
+  "validationServer": {
+    "fnOS": "1.2.1102",
+    "fnTV": "0.9.8-1",
+    "access": "LAN protocol probe; no credentials committed"
   }
 }

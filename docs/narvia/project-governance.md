@@ -1,6 +1,6 @@
 # Narvia GitHub 管理与持续交付
 
-Narvia 使用公开独立仓库 mrycguo/narvia，保留 Plezy 历史与许可证，功能实现以完整飞牛契约为准。源码 remote origin 指向本项目，upstream 指向 Plezy 且 push URL 为 DISABLED。所有变更、测试和发行可追踪到 Git 提交，机器上不另外保存任务日志和诊断副本。
+Narvia 使用公开独立仓库 mrycguo/narvia，保留 Plezy 历史与许可证，功能实现以完整飞牛契约为准。源码 remote origin 指向本项目，upstream 指向 Plezy 且 push URL 为 DISABLED。所有变更、测试和发行可追踪到 Git 提交，机器上不另外保存诊断副本。NAS 写入、修改和删除按所有者明确要求保留私有操作记录，该专项规则优先于通用不留操作日志规则。
 
 ## 分支和工作项
 
@@ -10,7 +10,7 @@ GitHub Issues 保存 12 类功能工作项，正文引用 feature-parity.json �
 
 ## 工作流
 
-Narvia CI 在 main 推送、PR 和手动触发时运行。SDK 从 Flutter 固定 tag 克隆并验证完整提交，避免依赖浮动 stable 或缺失的下载清单。quality 安装主项目与 vendored wakelock 开发依赖，检查生成代码、分析并运行继承测试；macOS required build 使用 Plezy 的 Flutter/原生构建链。基线验证 artifact 不作为产品发行。
+Narvia CI 在 main 推送、PR 和手动触发时运行。SDK 从 Flutter 固定 tag 克隆并验证完整提交，避免依赖浮动 stable 或缺失的下载清单。quality 安装主项目与 vendored wakelock 开发依赖，检查生成代码、翻译、工作流与发行守卫、格式和图标，执行分析并运行继承测试；macOS required build 使用 Plezy 的 Flutter/原生构建链。基线验证 artifact 不作为产品发行。
 
 继承的 ci.yml 保留完整原生、格式、依赖、server 和 website 检查。继承 build.yml 保留 Android、iOS、macOS、Windows x64/arm64、Linux x64/arm64 构建与打包实现；独立发行配置调整其产品身份、签名条件和仓库地址。update-packages.yml 的原有发布权限与外部目标在独立维护版本接好前保持关闭。工作流不得推送 Plezy、使用 Plezy 的私有服务或借用其签名身份。
 
@@ -34,4 +34,14 @@ Release 必须由已通过门禁的本仓库提交生成，校验版本、平台
 
 定期检查 upstream/main，并在本项目维护分支合入。重点审查 MediaServerClient、MediaItem、Connection、Vault、档案绑定、缓存作用域、播放资源与能力契约变动。SDK、播放器运行时和依赖升级分别提交并运行全部门禁。FlyNarwhal 基线升级时以新源码对照更新功能契约，不能仅凭版本号声称兼容。
 
-GitHub 运行日志、测试结果和发行资产承担正常的项目维护记录；不在虚拟机另建操作日志、诊断报告或临时核验目录。正式接口规范、功能契约、脱敏 fixture 与用户文档作为版本化项目资产维护。
+GitHub 运行日志、测试结果和发行资产承担正常的项目维护记录；除所有者明确要求的 NAS 操作记录外，不在虚拟机另建操作日志、诊断报告或临时核验目录。正式接口规范、功能契约、脱敏 fixture 与用户文档作为版本化项目资产维护。
+
+## 已落实的仓库设施
+
+仓库已建立 12 个功能 Issue 并归入 FN TV complete parity milestone。Narvia CI 执行质量门禁与 macOS 必需构建；Narvia draft release 校验受信任 main 构建、tag 与源码提交一致、23 项资产完整、SHA-256 和独立产品身份，再创建 draft release。NARVIA_RELEASE_READY 默认为关闭，完整功能与发行验收通过后由维护流程启用。草稿流程不把基线构建作为正式版本发布。
+
+Android 签名与 Sparkle 更新秘密使用本项目自己的 GitHub Actions Secrets；公开配置仅包含更新公钥。NAS 专项操作记录保存在开发工作区私有 records 目录，不提交到 GitHub。
+
+## 独立版本规则
+
+首个完整适配正式版使用 Narvia 1.0.0，构建号从 1 开始独立递增。修复发布增加 patch，兼容性功能增加 minor，破坏配置或数据兼容性的变更增加 major；预发行采用 -alpha.N、-beta.N、-rc.N。Plezy 与 FlyNarwhal 的来源版本保留在 sources.lock.json 和版本说明中，不沿用上游版本号触发自动更新。Android 长期签名保持固定；更新公钥轮换必须先交付同时信任新旧密钥的过渡版本。
