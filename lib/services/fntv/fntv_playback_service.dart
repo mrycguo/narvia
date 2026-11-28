@@ -10,11 +10,14 @@ import '../../media/media_source_info.dart';
 import '../../media/media_version.dart';
 import '../../mpv/mpv.dart' show SubtitleTrack;
 import '../../utils/app_logger.dart';
+import '../../utils/log_redaction_manager.dart';
 import '../playback_initialization_types.dart';
 import '../subtitle_preference.dart';
 import 'fntv_api_cache.dart';
 import 'fntv_media_info_mapper.dart';
 import 'fntv_transport.dart';
+import 'fntv_source_route.dart';
+import 'fntv_range_bridge.dart';
 
 class FnTVPlaybackSession {
   FnTVPlaybackSession({
@@ -30,6 +33,10 @@ class FnTVPlaybackSession {
     required this.bitrate,
     required this.duration,
     this.playLink,
+    required this.resourceUrl,
+    this.resourceHeaders = const {},
+    this.bridge,
+    this.directLinkAudioIndex = -1,
   });
   final String id;
   final String itemId;
@@ -43,6 +50,10 @@ class FnTVPlaybackSession {
   final int bitrate;
   final int duration;
   final String? playLink;
+  final String resourceUrl;
+  final Map<String, String> resourceHeaders;
+  final FnTVRangeBridge? bridge;
+  final int directLinkAudioIndex;
   bool stopped = false;
 }
 
@@ -66,7 +77,10 @@ class FnTVPlaybackService {
     return FnTVMediaInfoMapper.versions(data);
   }
 
-  Future<PlaybackInitializationResult> initialize(PlaybackInitializationOptions options) async {
+  Future<PlaybackInitializationResult> initialize(
+    PlaybackInitializationOptions options, {
+    bool useRangeBridge = true,
+  }) async {
     final available = await versions(options.metadata.id);
     final selected =
         options.selectedMediaSourceId ??
@@ -91,8 +105,17 @@ class FnTVPlaybackService {
         },
       ),
     );
-    final video = object(stream['video_stream']);
-    final file = object(stream['file_stream']);
+    final item = playInfo['item'] is Map<String, dynamic>
+        ? playInfo['item'] as Map<String, dynamic>
+        : <String, dynamic>{};
+    final video = stream['video_stream'] is Map<String, dynamic>
+        ? object(stream['video_stream'])
+        : <String, dynamic>{'guid': playInfo['video_guid'], 'duration': item['duration']};
+    final file = stream['file_stream'] is Map<String, dynamic>
+        ? object(stream['file_stream'])
+        : <String, dynamic>{'guid': mediaGuid};
+    stream['file_stream'] = file;
+    stream['video_stream'] = video;
     final audio = FnTVMediaInfoMapper.rows(stream['audio_streams']);
     final subtitles = FnTVMediaInfoMapper.rows(stream['subtitle_streams']);
     var audioGuid = FnTVMediaInfoMapper.string(playInfo['audio_guid']);
@@ -106,7 +129,16 @@ class FnTVPlaybackService {
     }
     var subtitleGuid = FnTVMediaInfoMapper.string(playInfo['subtitle_guid']);
     if (options.preferredSubtitleTrack is SubtitleOffPreference) subtitleGuid = '';
-    final transcode = !options.qualityPreset.isOriginal || options.forceTranscode;
+    final cloudQualities = FnTVMediaInfoMapper.rows(stream['direct_link_qualities']);
+    final hasCloudQuality = stream['cloud_storage_info'] is Map && cloudQualities.isNotEmpty;
+    final transcode = options.forceTranscode || (!hasCloudQuality && !options.qualityPreset.isOriginal);
+    final route = FnTVSourceRoute.resolve(
+      baseUrl: connection.baseUrl,
+      mediaGuid: mediaGuid,
+      stream: stream,
+      preset: options.qualityPreset,
+      audioIndex: options.selectedAudioStreamId ?? FnTVMediaInfoMapper.number(playInfo['direct_link_audio_index']),
+    );
     final sourceResolution = FnTVMediaInfoMapper.string(video['resolution_type']);
     final resolution = options.qualityPreset.resolutionHeight == null
         ? sourceResolution
@@ -115,7 +147,7 @@ class FnTVPlaybackService {
         ? FnTVMediaInfoMapper.number(video['bps'])
         : options.qualityPreset.videoBitrateKbps! * 1000;
     String? playLink;
-    var url = absolute('/v/api/v1/media/range/${Uri.encodeComponent(mediaGuid)}');
+    var url = route.url;
     if (transcode) {
       final codec = FnTVMediaInfoMapper.string(video['codec_name']).toLowerCase();
       final encoder = options.forceTranscode || FnTVMediaInfoMapper.string(video['profile']).toLowerCase() == 'rext'
@@ -149,6 +181,25 @@ class FnTVPlaybackService {
         if (error.code != 8192) rethrow;
       }
     }
+    FnTVRangeBridge? bridge;
+    var routeHeaders = route.headers;
+    if (playLink == null && route.quarkRange) {
+      if (useRangeBridge) {
+        bridge = FnTVRangeBridge();
+        url = await bridge.open(Uri.parse(route.url), route.headers);
+      } else {
+        url = Uri.parse(
+          absolute('/v/api/v1/media/range/${Uri.encodeComponent(mediaGuid)}'),
+        ).replace(queryParameters: {'direct_link_quality_index': '${route.qualityIndex}'}).toString();
+        routeHeaders = FnTVSourceRoute.nasProxyHeaders(
+          stream['header'] is Map ? Map<String, dynamic>.from(stream['header'] as Map) : const {},
+        );
+      }
+    }
+    LogRedactionManager.registerCustomValue(route.url);
+    for (final entry in route.headers.entries) {
+      if (entry.key.toLowerCase() == 'cookie') LogRedactionManager.registerCustomValue(entry.value);
+    }
     final id = const Uuid().v4();
     final index = available.indexWhere((version) => version.id == mediaGuid);
     final session = FnTVPlaybackSession(
@@ -160,9 +211,13 @@ class FnTVPlaybackService {
       subtitleGuid: subtitleGuid,
       stream: stream,
       playLink: playLink,
+      resourceUrl: url,
+      resourceHeaders: bridge != null || playLink != null ? const {} : routeHeaders,
+      bridge: bridge,
+      directLinkAudioIndex: route.audioIndex ?? -1,
       recordLink: playLink ?? const Uuid().v4(),
-      resolution: playLink == null ? sourceResolution : resolution,
-      bitrate: playLink == null ? FnTVMediaInfoMapper.number(video['bps']) : bitrate,
+      resolution: playLink == null ? route.resolution ?? sourceResolution : resolution,
+      bitrate: playLink == null ? route.bitrate ?? FnTVMediaInfoMapper.number(video['bps']) : bitrate,
       duration: FnTVMediaInfoMapper.number(video['duration']),
     );
     sessions[id] = session;
@@ -252,7 +307,7 @@ class FnTVPlaybackService {
           'duration': duration?.inSeconds ?? session.duration,
           'play_link': session.recordLink,
           'device_id': connection.deviceId,
-          'direct_link_audio_index': -1,
+          'direct_link_audio_index': session.directLinkAudioIndex,
           'lan': 'zh-CN',
           'device_name': 'Narvia',
         },
@@ -274,8 +329,20 @@ class FnTVPlaybackService {
         );
       }
     } finally {
-      sessions.remove(id);
+      try {
+        await session.bridge?.close();
+      } finally {
+        sessions.remove(id);
+      }
     }
+  }
+
+  Map<String, String> resourceHeadersFor(String url) {
+    return sessions.values
+            .where((session) => !session.stopped && session.resourceUrl == url)
+            .lastOrNull
+            ?.resourceHeaders ??
+        const {};
   }
 
   Future<MediaSourceInfo?> cachedSource(String itemId, {int mediaIndex = 0}) async {

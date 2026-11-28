@@ -58,12 +58,14 @@ void main() {
   final requests = <http.Request>[];
   int transcodeCode = 0;
   bool failRecord = false;
+  int? cloudProvider;
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     FnTVApiCache.initialize(db);
     requests.clear();
     transcodeCode = 0;
     failRecord = false;
+    cloudProvider = null;
     client = FnTVClient(
       connection: connection(),
       httpClient: MockClient((request) async {
@@ -93,8 +95,13 @@ void main() {
             'audio_streams': audio,
             'subtitle_streams': subtitles,
             'header': {
-              'Cookie': ['CDN-secret'],
+              'Cookie': cloudProvider == null ? ['CDN-secret'] : ['provider_session=grant', 'Trim-MC-token=test-token'],
             },
+            if (cloudProvider != null) 'cloud_storage_info': {'cloud_storage_type': cloudProvider},
+            if (cloudProvider != null)
+              'direct_link_qualities': [
+                {'url': 'https://cdn.test/movie.mp4', 'resolution': '720p', 'bitrate': 2000000},
+              ],
           });
         }
         if (path.endsWith('/play/play')) {
@@ -177,6 +184,39 @@ void main() {
     await client.reportPlaybackStopped(itemId: 'movie', position: Duration.zero, playSessionId: result.playSessionId);
     expect(requests.any((request) => request.url.path.endsWith('/media/p')), isFalse);
     expect(client.playback.sessions, isEmpty);
+  });
+
+  test('cloud quality uses its direct CDN source and session-scoped provider credentials', () async {
+    cloudProvider = 2;
+    final result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(
+        metadata: item(),
+        selectedMediaIndex: 0,
+        qualityPreset: TranscodeQualityPreset.p720_2mbps,
+      ),
+    );
+    expect(result.videoUrl, 'https://cdn.test/movie.mp4');
+    expect(result.isTranscoding, isFalse);
+    expect(requests.any((request) => request.url.path.endsWith('/play/play')), isFalse);
+    expect(client.streamHeadersFor(result.videoUrl!), {'cookie': 'provider_session=grant'});
+    expect(client.streamHeadersFor('https://cdn.test/another.mp4'), isEmpty);
+    await client.reportPlaybackStopped(itemId: 'movie', position: Duration.zero, playSessionId: result.playSessionId);
+    expect(client.streamHeadersFor(result.videoUrl!), isEmpty);
+  });
+
+  test('Quark downloads use the NAS proxy with nested provider headers and retain NAS authentication', () async {
+    cloudProvider = 4;
+    final result = await client.playback.initialize(
+      PlaybackInitializationOptions(metadata: item(), selectedMediaIndex: 0),
+      useRangeBridge: false,
+    );
+    final uri = Uri.parse(result.videoUrl!);
+    expect(uri.host, 'nas.test');
+    expect(uri.queryParameters['direct_link_quality_index'], '0');
+    final headers = client.streamHeadersFor(result.videoUrl!);
+    expect(headers['Authorization'], 'test-token');
+    expect(headers['Cookie'], contains('Trim-MC-token=test-token'));
+    expect(jsonDecode(headers['X-Wp-Header']!)['cookie'], ['provider_session=grant']);
   });
 
   test('resource headers never give NAS credentials to CDN or lookalike hosts', () {

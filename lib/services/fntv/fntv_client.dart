@@ -483,9 +483,11 @@ class FnTVClient extends MediaServerClient
   @override
   Map<String, String> resourceHeadersFor(String url) {
     final uri = Uri.tryParse(url);
-    return uri != null && uri.hasScheme && uri.origin == transport.baseUri.origin
-        ? transport.resourceHeaders
-        : const {};
+    if (uri == null || !uri.hasScheme || uri.userInfo.isNotEmpty) return const {};
+    final scoped = playback.resourceHeadersFor(url);
+    return uri.origin == transport.baseUri.origin
+        ? {...transport.resourceHeaders, 'X-Wp-Header': ?scoped['X-Wp-Header']}
+        : scoped;
   }
 
   @override
@@ -617,6 +619,7 @@ class FnTVClient extends MediaServerClient
         selectedMediaIndex: mediaIndex,
         selectedMediaSourceId: mediaSourceId,
       ),
+      useRangeBridge: false,
     );
     return DownloadResolution(
       videoUrl: result.videoUrl,
