@@ -117,6 +117,11 @@ class FnTVTransport {
       'DELETE' => _http.delete(uri.toString(), headers: headers, body: bytes, abort: abort),
       _ => throw ArgumentError.value(method, 'method'),
     };
+    abort?.throwIfAborted();
+    return _unwrap(response, uri);
+  }
+
+  Object? _unwrap(MediaServerResponse response, Uri uri) {
     if (response.statusCode == 401 || response.statusCode == 403) {
       throw MediaServerAuthException('FN TV rejected authentication or permission', statusCode: response.statusCode);
     }
@@ -137,8 +142,22 @@ class FnTVTransport {
       );
     }
     if (code != 0) throw FnTVApiException(code.toInt(), operation: uri.path);
-    abort?.throwIfAborted();
     return envelope['data'];
+  }
+
+  Future<Object?> upload(String path, {required http.MultipartFile file, AbortController? abort}) async {
+    abort?.throwIfAborted();
+    final uri = _resolveUri(path, const {});
+    // FN TV signs multipart uploads using the empty payload digest. The
+    // file remains a stream and is not serialized as a JSON byte array.
+    final response = await _http.postMultipart(
+      uri.toString(),
+      file: file,
+      headers: {...resourceHeaders, 'Accept': 'application/json', 'Authx': _signer.sign(_signingPath(path))},
+      abort: abort,
+    );
+    abort?.throwIfAborted();
+    return _unwrap(response, uri);
   }
 
   /// Binary requests remain confined to the NAS and share cancellation and

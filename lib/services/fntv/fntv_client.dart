@@ -7,6 +7,7 @@ import '../../exceptions/media_server_exceptions.dart';
 import '../../i18n/strings.g.dart';
 import '../../media/artist_discography.dart';
 import '../../media/download_resolution.dart';
+import '../../media/external_subtitle_support.dart';
 import '../../media/ids.dart';
 import '../../media/library_filter_result.dart';
 import '../../media/library_genre.dart';
@@ -38,6 +39,7 @@ import 'fntv_mappers.dart';
 import 'fntv_media_info_mapper.dart';
 import 'fntv_playback_service.dart';
 import 'fntv_transport.dart';
+import 'fntv_subtitle_service.dart';
 
 /// Dedicated FN TV backend. Its public server identity includes the account,
 /// so two accounts on one NAS cannot replace each other's registered client.
@@ -47,7 +49,8 @@ class FnTVClient extends MediaServerClient
         GracefullyCloseable,
         SeasonEpisodePagingClient,
         MediaDeletionPermissionClient,
-        ResourceScopedMediaServerClient {
+        ResourceScopedMediaServerClient,
+        ExternalSubtitleSupport {
   FnTVClient({required this.connection, http.Client? httpClient, FnTVApiCache? apiCache})
     : cache = apiCache ?? FnTVApiCache.instance,
       transport = FnTVTransport(
@@ -59,6 +62,7 @@ class FnTVClient extends MediaServerClient
     library = FnTVLibraryService(connection: connection, transport: transport, cache: cache);
     playback = FnTVPlaybackService(connection: connection, transport: transport, cache: cache);
     liveTv = FnTVLiveTvSupport(this);
+    subtitles = FnTVSubtitleService(transport: transport, mediaGuidForItem: mediaGuidForItem);
   }
 
   final FnTVConnection connection;
@@ -67,6 +71,7 @@ class FnTVClient extends MediaServerClient
   final FnTVApiCache cache;
   late final FnTVLibraryService library;
   late final FnTVPlaybackService playback;
+  late final FnTVSubtitleService subtitles;
   @override
   late final FnTVLiveTvSupport liveTv;
   bool _offline = false;
@@ -515,6 +520,37 @@ class FnTVClient extends MediaServerClient
     }
     return matches.values.toList();
   }
+
+  Future<String> mediaGuidForItem(String id) async {
+    final active = playback.sessions.values.where((session) => session.itemId == id && !session.stopped).lastOrNull;
+    if (active != null) return active.mediaGuid;
+    final info = FnTVPlaybackService.object(await transport.post('/v/api/v1/play/info', body: {'item_guid': id}));
+    final media = FnTVMediaInfoMapper.string(info['media_guid']);
+    if (media.isEmpty) throw const FormatException('FN TV did not resolve a media file');
+    return media;
+  }
+
+  @override
+  Future<List<ExternalSubtitleHit>> searchSubtitles(String itemId, {required String language, String? title}) =>
+      subtitles.searchSubtitles(itemId, language: language, title: title);
+  @override
+  Future<bool> downloadSubtitle(
+    String itemId, {
+    required String key,
+    required String codec,
+    required String language,
+    required bool hearingImpaired,
+    required bool forced,
+    required String providerTitle,
+  }) => subtitles.downloadSubtitle(
+    itemId,
+    key: key,
+    codec: codec,
+    language: language,
+    hearingImpaired: hearingImpaired,
+    forced: forced,
+    providerTitle: providerTitle,
+  );
 
   @override
   Future<PlaybackInitializationResult> getPlaybackInitialization(PlaybackInitializationOptions options) =>
