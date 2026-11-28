@@ -110,6 +110,10 @@ class MediaFilter {
   @JsonKey(includeFromJson: false, includeToJson: false)
   final List<LibraryFilterOperator> operators;
 
+  /// Whether this server can combine multiple values in a single field.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final bool allowMultipleValues;
+
   MediaFilter({
     required this.filter,
     required this.filterType,
@@ -118,6 +122,7 @@ class MediaFilter {
     required this.type,
     List<LibraryFilterOperator>? operators,
     this.unit = MediaFilterUnit.none,
+    this.allowMultipleValues = true,
   }) : operators = operators ?? defaultOperatorsFor(filterType);
 
   factory MediaFilter.fromJson(Map<String, dynamic> json) => _$MediaFilterFromJson(json);

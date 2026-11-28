@@ -94,6 +94,7 @@ class TranslationsZhHant extends TranslationsZh with BaseTranslations<AppLocale,
 	@override late final _Translations$seerr$zh_Hant seerr = _Translations$seerr$zh_Hant._(_root);
 	@override late final _Translations$services$zh_Hant services = _Translations$services$zh_Hant._(_root);
 	@override late final _Translations$addServer$zh_Hant addServer = _Translations$addServer$zh_Hant._(_root);
+	@override late final _Translations$fntv$zh_Hant fntv = _Translations$fntv$zh_Hant._(_root);
 }
 
 // Path: app
@@ -2450,6 +2451,24 @@ class _Translations$addServer$zh_Hant extends Translations$addServer$zh {
 	@override String redirectUnsupportedEnterFinal({required Object product}) => '伺服器重新導向至不支援的 URL。請直接輸入最終的 ${product} URL。';
 }
 
+// Path: fntv
+class _Translations$fntv$zh_Hant extends Translations$fntv$zh {
+	_Translations$fntv$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get name => '飛牛影視';
+	@override late final _Translations$fntv$filters$zh_Hant filters = _Translations$fntv$filters$zh_Hant._(_root);
+	@override late final _Translations$fntv$sort$zh_Hant sort = _Translations$fntv$sort$zh_Hant._(_root);
+	@override String get serverAddress => '伺服器位址';
+	@override String get rememberPassword => '在此裝置上記住密碼';
+	@override String get requiredField => '請填寫此項';
+	@override String get signInError => '登入失敗，請檢查伺服器位址、帳號和密碼。';
+	@override String get fnId => 'FN ID 或 FN Connect 位址';
+	@override String get accessCode => '訪問碼（選填）';
+}
+
 // Path: appIcon.names
 class _Translations$appIcon$names$zh_Hant extends Translations$appIcon$names$zh {
 	_Translations$appIcon$names$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
@@ -3377,6 +3396,36 @@ class _Translations$services$libraryFilter$zh_Hant extends Translations$services
 	@override String get modeHintWhitelist => '僅同步下方已勾選的媒體庫。';
 	@override String get libraries => '媒體庫';
 	@override String get noLibraries => '沒有可用的媒體庫';
+}
+
+// Path: fntv.filters
+class _Translations$fntv$filters$zh_Hant extends Translations$fntv$filters$zh {
+	_Translations$fntv$filters$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get resolution => '解析度';
+	@override String get dynamicRange => '動態範圍';
+	@override String get audio => '音訊格式';
+	@override String get region => '地區';
+	@override String get decade => '年代';
+	@override String get recognition => '識別狀態';
+	@override String get unwatched => '未看';
+	@override String get watched => '已看';
+}
+
+// Path: fntv.sort
+class _Translations$fntv$sort$zh_Hant extends Translations$fntv$sort$zh {
+	_Translations$fntv$sort$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '名稱';
+	@override String get added => '新增時間';
+	@override String get year => '上映日期';
+	@override String get rating => '評分';
 }
 
 /// The flat map containing all translations for locale <zh-Hant>.
@@ -5698,6 +5747,25 @@ extension on TranslationsZhHant {
 			'addServer.redirectDifferentHost' => ({required Object product}) => '伺服器重新導向至不同的主機。請直接輸入最終的 ${product} URL。',
 			'addServer.redirectInsecure' => '伺服器從 HTTPS 重新導向至不安全的 URL',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => '伺服器重新導向至不支援的 URL。請直接輸入最終的 ${product} URL。',
+			'fntv.name' => '飛牛影視',
+			'fntv.filters.resolution' => '解析度',
+			'fntv.filters.dynamicRange' => '動態範圍',
+			'fntv.filters.audio' => '音訊格式',
+			'fntv.filters.region' => '地區',
+			'fntv.filters.decade' => '年代',
+			'fntv.filters.recognition' => '識別狀態',
+			'fntv.filters.unwatched' => '未看',
+			'fntv.filters.watched' => '已看',
+			'fntv.sort.title' => '名稱',
+			'fntv.sort.added' => '新增時間',
+			'fntv.sort.year' => '上映日期',
+			'fntv.sort.rating' => '評分',
+			'fntv.serverAddress' => '伺服器位址',
+			'fntv.rememberPassword' => '在此裝置上記住密碼',
+			'fntv.requiredField' => '請填寫此項',
+			'fntv.signInError' => '登入失敗，請檢查伺服器位址、帳號和密碼。',
+			'fntv.fnId' => 'FN ID 或 FN Connect 位址',
+			'fntv.accessCode' => '訪問碼（選填）',
 			_ => null,
 		};
 	}

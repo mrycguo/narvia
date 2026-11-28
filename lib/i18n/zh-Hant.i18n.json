@@ -2557,5 +2557,30 @@
     "openAsProfile": "",
     "copy": "",
     "copied": ""
+  },
+  "fntv": {
+    "name": "飛牛影視",
+    "filters": {
+      "resolution": "解析度",
+      "dynamicRange": "動態範圍",
+      "audio": "音訊格式",
+      "region": "地區",
+      "decade": "年代",
+      "recognition": "識別狀態",
+      "unwatched": "未看",
+      "watched": "已看"
+    },
+    "sort": {
+      "title": "名稱",
+      "added": "新增時間",
+      "year": "上映日期",
+      "rating": "評分"
+    },
+    "serverAddress": "伺服器位址",
+    "rememberPassword": "在此裝置上記住密碼",
+    "requiredField": "請填寫此項",
+    "signInError": "登入失敗，請檢查伺服器位址、帳號和密碼。",
+    "fnId": "FN ID 或 FN Connect 位址",
+    "accessCode": "訪問碼（選填）"
   }
 }

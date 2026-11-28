@@ -296,7 +296,12 @@ class _ProgramDetailsSheetContentState extends State<_ProgramDetailsSheetContent
     );
 
     return Image(
-      image: MediaImageHelper.serverArtworkProvider(imageUrl: posterUrl, memWidth: memWidth, memHeight: memHeight),
+      image: MediaImageHelper.serverArtworkProvider(
+        client: widget.client,
+        imageUrl: posterUrl,
+        memWidth: memWidth,
+        memHeight: memHeight,
+      ),
       width: posterWidth,
       height: posterHeight,
       fit: BoxFit.cover,

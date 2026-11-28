@@ -2569,5 +2569,30 @@
     "openAsProfile": "",
     "copy": "",
     "copied": ""
+  },
+  "fntv": {
+    "name": "",
+    "filters": {
+      "resolution": "",
+      "dynamicRange": "",
+      "audio": "",
+      "region": "",
+      "decade": "",
+      "recognition": "",
+      "unwatched": "",
+      "watched": ""
+    },
+    "sort": {
+      "title": "",
+      "added": "",
+      "year": "",
+      "rating": ""
+    },
+    "serverAddress": "",
+    "rememberPassword": "",
+    "requiredField": "",
+    "signInError": "",
+    "fnId": "",
+    "accessCode": ""
   }
 }

@@ -3,6 +3,8 @@ import '../connection/connection_registry.dart';
 import '../media/ids.dart';
 import '../models/plex/plex_home_user.dart';
 import '../services/multi_server_manager.dart';
+import '../services/fntv/fntv_auth_service.dart';
+import '../services/fntv/fntv_api_cache.dart';
 import '../services/storage_service.dart';
 import 'profile.dart';
 import 'profile_connection_registry.dart';
@@ -63,11 +65,13 @@ class ProfileConnectionCleanup {
     await _clearProfileServerPrefsNoLongerReferenced(
       profileId: profileId,
       removedServerIds: removedServerIds,
-      clearEverywhereWhenUnreferenced: connection is JellyfinConnection,
+      clearEverywhereWhenUnreferenced: connection is JellyfinConnection || connection is FnTVConnection,
     );
 
     if (connection is JellyfinConnection) {
       await _removeUnreferencedJellyfinConnection(connection);
+    } else if (connection is FnTVConnection && (await profileConnections.listForConnection(connection.id)).isEmpty) {
+      await _removeFnTVConnection(connection);
     }
   }
 
@@ -159,13 +163,36 @@ class ProfileConnectionCleanup {
     final referencedConnectionIds = (await profileConnections.listAll()).map((row) => row.connectionId).toSet();
     var removed = 0;
 
-    for (final connection in all.whereType<JellyfinConnection>()) {
+    for (final connection in all) {
       if (referencedConnectionIds.contains(connection.id)) continue;
-      await _removeJellyfinConnection(connection);
+      if (connection is JellyfinConnection) {
+        await _removeJellyfinConnection(connection);
+      } else if (connection is FnTVConnection) {
+        await _removeFnTVConnection(connection);
+      } else {
+        continue;
+      }
       removed++;
     }
 
     return removed;
+  }
+
+  Future<void> _removeFnTVConnection(FnTVConnection connection) async {
+    await connections.remove(connection.id);
+    final id = ServerId(connection.scopedServerId);
+    serverManager?.removeServer(id);
+    await storage.clearLibraryPreferencesForServerEverywhere(id);
+    try {
+      await FnTVApiCache.instance.deleteForServer(id);
+    } on StateError {
+      /* Cache is not installed in isolated profile tests. */
+    }
+    try {
+      await FnTVAuthService().logout(connection).timeout(const Duration(seconds: 5));
+    } catch (_) {
+      /* Offline sign-out still removes local credentials. */
+    }
   }
 
   Future<void> _removeUnreferencedJellyfinConnection(JellyfinConnection connection) async {

@@ -2307,6 +2307,7 @@ class DownloadManagerService {
 
         task = UriDownloadTask(
           url: url,
+          headers: client.streamHeadersFor(url),
           filename: fileName,
           directoryUri: Uri.parse(safDirUri),
           group: _downloadGroup,
@@ -2351,6 +2352,7 @@ class DownloadManagerService {
 
         task = DownloadTask(
           url: url,
+          headers: client.streamHeadersFor(url),
           filename: path.basename(downloadFilePath),
           directory: taskLocation.directory,
           baseDirectory: taskLocation.baseDirectory,
@@ -3407,7 +3409,7 @@ class DownloadManagerService {
             continue;
           }
           await file.parent.create(recursive: true);
-          await _http.downloadFile(subtitle.url, subtitlePath);
+          await _http.downloadFile(subtitle.url, subtitlePath, headers: subtitle.headers);
           appLogger.d('Downloaded subtitle ${subtitle.id} for $globalKey');
         } catch (e, st) {
           allSettled = false;

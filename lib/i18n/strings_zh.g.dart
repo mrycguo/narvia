@@ -93,6 +93,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final Translations$seerr$zh seerr = Translations$seerr$zh.internal(_root);
 	@override late final Translations$services$zh services = Translations$services$zh.internal(_root);
 	@override late final Translations$addServer$zh addServer = Translations$addServer$zh.internal(_root);
+	@override late final Translations$fntv$zh fntv = Translations$fntv$zh.internal(_root);
 }
 
 // Path: app
@@ -2449,6 +2450,24 @@ class Translations$addServer$zh extends Translations$addServer$en {
 	@override String redirectUnsupportedEnterFinal({required Object product}) => '服务器重定向到了不受支持的 URL。请直接输入最终的 ${product} URL。';
 }
 
+// Path: fntv
+class Translations$fntv$zh extends Translations$fntv$en {
+	Translations$fntv$zh.internal(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get name => '飞牛影视';
+	@override late final Translations$fntv$filters$zh filters = Translations$fntv$filters$zh.internal(_root);
+	@override late final Translations$fntv$sort$zh sort = Translations$fntv$sort$zh.internal(_root);
+	@override String get serverAddress => '服务器地址';
+	@override String get rememberPassword => '在此设备上记住密码';
+	@override String get requiredField => '请填写此项';
+	@override String get signInError => '登录失败，请检查服务器地址、账号和密码。';
+	@override String get fnId => 'FN ID 或 FN Connect 地址';
+	@override String get accessCode => '访问码（选填）';
+}
+
 // Path: appIcon.names
 class Translations$appIcon$names$zh extends Translations$appIcon$names$en {
 	Translations$appIcon$names$zh.internal(TranslationsZh root) : this._root = root, super.internal(root);
@@ -3376,6 +3395,36 @@ class Translations$services$libraryFilter$zh extends Translations$services$libra
 	@override String get modeHintWhitelist => '仅同步下方勾选的媒体库。';
 	@override String get libraries => '媒体库';
 	@override String get noLibraries => '没有可用的媒体库';
+}
+
+// Path: fntv.filters
+class Translations$fntv$filters$zh extends Translations$fntv$filters$en {
+	Translations$fntv$filters$zh.internal(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get resolution => '分辨率';
+	@override String get dynamicRange => '动态范围';
+	@override String get audio => '音频格式';
+	@override String get region => '地区';
+	@override String get decade => '年代';
+	@override String get recognition => '识别状态';
+	@override String get unwatched => '未看';
+	@override String get watched => '已看';
+}
+
+// Path: fntv.sort
+class Translations$fntv$sort$zh extends Translations$fntv$sort$en {
+	Translations$fntv$sort$zh.internal(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '名称';
+	@override String get added => '添加时间';
+	@override String get year => '上映日期';
+	@override String get rating => '评分';
 }
 
 /// The flat map containing all translations for locale <zh>.
@@ -5697,6 +5746,25 @@ extension on TranslationsZh {
 			'addServer.redirectDifferentHost' => ({required Object product}) => '服务器重定向到了其他主机。请直接输入最终的 ${product} URL。',
 			'addServer.redirectInsecure' => '服务器从 HTTPS 重定向到了不安全的 URL',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => '服务器重定向到了不受支持的 URL。请直接输入最终的 ${product} URL。',
+			'fntv.name' => '飞牛影视',
+			'fntv.filters.resolution' => '分辨率',
+			'fntv.filters.dynamicRange' => '动态范围',
+			'fntv.filters.audio' => '音频格式',
+			'fntv.filters.region' => '地区',
+			'fntv.filters.decade' => '年代',
+			'fntv.filters.recognition' => '识别状态',
+			'fntv.filters.unwatched' => '未看',
+			'fntv.filters.watched' => '已看',
+			'fntv.sort.title' => '名称',
+			'fntv.sort.added' => '添加时间',
+			'fntv.sort.year' => '上映日期',
+			'fntv.sort.rating' => '评分',
+			'fntv.serverAddress' => '服务器地址',
+			'fntv.rememberPassword' => '在此设备上记住密码',
+			'fntv.requiredField' => '请填写此项',
+			'fntv.signInError' => '登录失败，请检查服务器地址、账号和密码。',
+			'fntv.fnId' => 'FN ID 或 FN Connect 地址',
+			'fntv.accessCode' => '访问码（选填）',
 			_ => null,
 		};
 	}

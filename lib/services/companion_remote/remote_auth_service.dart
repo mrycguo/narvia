@@ -110,6 +110,19 @@ class RemoteAuthService {
     return _cachedSecret!;
   }
 
+  /// FN TV uses a separate derivation domain from MediaBrowser identities.
+  Future<List<int>> deriveFnTVSecret({required String serverMachineId, required String userId}) async {
+    final buf = BytesWriter();
+    _writeLengthPrefixed(buf, utf8.encode(serverMachineId));
+    _writeLengthPrefixed(buf, utf8.encode(userId));
+    final key = await _hkdf.deriveKey(
+      secretKey: SecretKey(buf.toBytes()),
+      nonce: utf8.encode('plezy-remote-v1'),
+      info: utf8.encode('narvia-fntv-secret'),
+    );
+    return key.extractBytes();
+  }
+
   /// Derive per-session encryption key from homeSecret + both nonces.
   Future<List<int>> deriveSessionEncKey(List<int> homeSecret, List<int> hostNonce, List<int> clientNonce) async {
     final hkdf = _hkdf;

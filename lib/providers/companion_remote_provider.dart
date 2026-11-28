@@ -336,6 +336,8 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
           );
         case JellyfinConnection():
           addContext(await _createMediaBrowserAuthContext(connection: connection));
+        case FnTVConnection():
+          addContext(await _createFnTVAuthContext(connection));
       }
     }
 
@@ -412,6 +414,22 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
       homeSecret: homeSecret,
       discoveryKey: await auth.deriveDiscoveryKey(homeSecret),
       clientIdentifier: connection.deviceId.isNotEmpty ? connection.deviceId : connection.id,
+      userUuid: connection.userId,
+      allowedUserUuids: [connection.userId],
+    );
+  }
+
+  Future<RemoteAuthContext?> _createFnTVAuthContext(FnTVConnection connection) async {
+    if (connection.accessToken.isEmpty || connection.userId.isEmpty || connection.serverMachineId.isEmpty) return null;
+    final auth = RemoteAuthService.instance;
+    final secret = await auth.deriveFnTVSecret(serverMachineId: connection.serverMachineId, userId: connection.userId);
+    return RemoteAuthContext(
+      id: auth.computeAuthContextId(secret),
+      backend: connection.kind.id,
+      connectionId: connection.id,
+      homeSecret: secret,
+      discoveryKey: await auth.deriveDiscoveryKey(secret),
+      clientIdentifier: connection.deviceId,
       userUuid: connection.userId,
       allowedUserUuids: [connection.userId],
     );

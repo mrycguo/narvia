@@ -86,8 +86,8 @@ class FnTVTransport {
   Future<Object?> put(String path, {Object? body, Map<String, Object?> query = const {}, AbortController? abort}) =>
       _request('PUT', path, body: body, query: query, abort: abort);
 
-  Future<Object?> delete(String path, {Map<String, Object?> query = const {}, AbortController? abort}) =>
-      _request('DELETE', path, query: query, abort: abort);
+  Future<Object?> delete(String path, {Object? body, Map<String, Object?> query = const {}, AbortController? abort}) =>
+      _request('DELETE', path, body: body, query: query, abort: abort);
 
   Future<Object?> _request(
     String method,
@@ -114,7 +114,7 @@ class FnTVTransport {
       'GET' => _http.get(uri.toString(), headers: headers, abort: abort),
       'POST' => _http.post(uri.toString(), headers: headers, body: bytes, abort: abort),
       'PUT' => _http.put(uri.toString(), headers: headers, body: bytes, abort: abort),
-      'DELETE' => _http.delete(uri.toString(), headers: headers, abort: abort),
+      'DELETE' => _http.delete(uri.toString(), headers: headers, body: bytes, abort: abort),
       _ => throw ArgumentError.value(method, 'method'),
     };
     if (response.statusCode == 401 || response.statusCode == 403) {

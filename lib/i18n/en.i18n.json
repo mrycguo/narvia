@@ -2569,5 +2569,30 @@
     "openAsProfile": "Open as ${name}",
     "copy": "Copy",
     "copied": "Link copied"
+  },
+  "fntv": {
+    "name": "FN TV",
+    "filters": {
+      "resolution": "Resolution",
+      "dynamicRange": "Dynamic range",
+      "audio": "Audio format",
+      "region": "Region",
+      "decade": "Decade",
+      "recognition": "Identification status",
+      "unwatched": "Unwatched",
+      "watched": "Watched"
+    },
+    "sort": {
+      "title": "Title",
+      "added": "Date added",
+      "year": "Release date",
+      "rating": "Rating"
+    },
+    "serverAddress": "Server address",
+    "rememberPassword": "Remember password on this device",
+    "requiredField": "Enter a value",
+    "signInError": "Sign-in failed. Check the server address, username and password.",
+    "fnId": "FN ID or FN Connect address",
+    "accessCode": "Access code (optional)"
   }
 }

@@ -117,7 +117,7 @@ abstract final class FnTVMappers {
       clearLogoPath: imagePath(row['logos']),
       durationMs: duration == null ? null : duration * 1000,
       viewOffsetMs: position == null ? null : position * 1000,
-      viewCount: watched > 0 ? 1 : 0,
+      viewCount: watched == 1 ? 1 : 0,
       isFavorite: integer(row['is_favorite']) == 1,
       rating: double.tryParse(row['vote_average']?.toString() ?? ''),
       parentId: itemKind == MediaKind.episode ? seasonId ?? text(row['parent_guid']) : text(row['parent_guid']),
@@ -144,6 +144,7 @@ abstract final class FnTVMappers {
         'fntvType': row['type'],
         for (final key in [
           'imdb_id',
+          'tmdb_id',
           'douban_id',
           'trim_id',
           'play_item_guid',

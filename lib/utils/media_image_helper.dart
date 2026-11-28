@@ -415,6 +415,7 @@ class MediaImageHelper {
   /// [logoToneRemapMixed] forwards the [ToneMappedLogoImage.remapMixed]
   /// policy.
   static ImageProvider serverArtworkProvider({
+    MediaServerClient? client,
     required String imageUrl,
     required int memWidth,
     required int memHeight,
@@ -423,9 +424,11 @@ class MediaImageHelper {
   }) {
     final provider = CachedNetworkImageProvider(
       imageUrl,
-      cacheKey: _serverArtworkCacheKey(imageUrl),
+      cacheKey: client is ResourceScopedMediaServerClient
+          ? '${client!.serverId}:${_serverArtworkCacheKey(imageUrl)}'
+          : _serverArtworkCacheKey(imageUrl),
       cacheManager: PlexImageCacheManager.instance,
-      headers: const {'User-Agent': 'Plezy'},
+      headers: {'User-Agent': 'Narvia', ...?client?.streamHeadersFor(imageUrl)},
     );
     final bounded = boundedDecode(provider, memWidth: memWidth, memHeight: memHeight);
     if (logoToneTarget == null) return bounded;

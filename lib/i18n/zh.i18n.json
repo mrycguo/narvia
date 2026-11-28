@@ -2557,5 +2557,30 @@
     "openAsProfile": "",
     "copy": "",
     "copied": ""
+  },
+  "fntv": {
+    "name": "飞牛影视",
+    "filters": {
+      "resolution": "分辨率",
+      "dynamicRange": "动态范围",
+      "audio": "音频格式",
+      "region": "地区",
+      "decade": "年代",
+      "recognition": "识别状态",
+      "unwatched": "未看",
+      "watched": "已看"
+    },
+    "sort": {
+      "title": "名称",
+      "added": "添加时间",
+      "year": "上映日期",
+      "rating": "评分"
+    },
+    "serverAddress": "服务器地址",
+    "rememberPassword": "在此设备上记住密码",
+    "requiredField": "请填写此项",
+    "signInError": "登录失败，请检查服务器地址、账号和密码。",
+    "fnId": "FN ID 或 FN Connect 地址",
+    "accessCode": "访问码（选填）"
   }
 }

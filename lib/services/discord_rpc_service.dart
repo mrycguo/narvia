@@ -354,7 +354,7 @@ class DiscordRPCService {
 
       final imageBytes = await httpClient.getBytes(
         imageUrl,
-        headers: client.streamHeaders,
+        headers: client.streamHeadersFor(imageUrl),
         timeout: const Duration(seconds: 10),
       );
       if (imageBytes.isEmpty) return null;

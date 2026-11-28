@@ -52,6 +52,7 @@ class PlaybackSourceResolver {
         client: reportingClient,
         sourceKind: sourceKind,
         sessionIdentifier: options.sessionIdentifier,
+        resourceUrl: result.videoUrl,
         trackStreamUrl: metadata.kind == MediaKind.track ? result.videoUrl : null,
       ),
     );
@@ -68,10 +69,11 @@ class PlaybackSourceResolver {
     required PlaybackSourceKind sourceKind,
     String? sessionIdentifier,
     String? trackStreamUrl,
+    String? resourceUrl,
   }) {
     if (client == null || sourceKind == PlaybackSourceKind.localFile) return null;
 
-    final headers = Map<String, String>.from(client.streamHeaders);
+    final headers = Map<String, String>.from(client.streamHeadersFor(resourceUrl ?? ''));
     if (client.backend == MediaBackend.plex &&
         sessionIdentifier != null &&
         Uri.tryParse(trackStreamUrl ?? '')?.queryParameters['X-Plex-Session-Identifier'] != sessionIdentifier) {

@@ -4,6 +4,7 @@ import '../../connection/connection.dart';
 import '../../exceptions/media_server_exceptions.dart';
 import '../../utils/log_redaction_manager.dart';
 import 'fntv_signer.dart';
+import 'fntv_gateway_service.dart';
 import 'fntv_transport.dart';
 
 class FnTVAuthService {
@@ -18,11 +19,19 @@ class FnTVAuthService {
     required String password,
     required String deviceId,
     String? gatewayCookie,
+    String? accessCode,
   }) async {
     if (username.trim().isEmpty || password.isEmpty || deviceId.trim().isEmpty) {
       throw const MediaServerAuthException('FN TV login requires username, password and device identity');
     }
     LogRedactionManager.registerCustomValue(password);
+    if (accessCode != null && accessCode.trim().isNotEmpty) {
+      final grant = await FnTVGatewayService(
+        clientFactory: clientFactory,
+      ).establish(baseUrl: baseUrl, accessCode: accessCode);
+      baseUrl = grant.baseUrl;
+      gatewayCookie = grant.cookie;
+    }
     final transport = FnTVTransport(
       baseUrl: baseUrl,
       cookie: gatewayCookie,

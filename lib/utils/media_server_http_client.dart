@@ -161,10 +161,19 @@ class MediaServerHttpClient {
   Future<MediaServerResponse> delete(
     String path, {
     Map<String, dynamic>? queryParameters,
+    Object? body,
     Map<String, String>? headers,
     Duration? timeout,
     AbortController? abort,
-  }) => _send('DELETE', path, queryParameters: queryParameters, headers: headers, timeout: timeout, abort: abort);
+  }) => _send(
+    'DELETE',
+    path,
+    queryParameters: queryParameters,
+    headers: headers,
+    body: body,
+    timeout: timeout,
+    abort: abort,
+  );
 
   /// Fetch raw bytes (e.g. images, BIF files, subtitles).
   ///

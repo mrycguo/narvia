@@ -13,6 +13,7 @@ library;
 class DownloadSubtitleSpec {
   final int id;
   final String url;
+  final Map<String, String> headers;
   final String? codec;
   final String? language;
   final String? languageCode;
@@ -22,6 +23,7 @@ class DownloadSubtitleSpec {
   const DownloadSubtitleSpec({
     required this.id,
     required this.url,
+    this.headers = const {},
     this.codec,
     this.language,
     this.languageCode,
@@ -38,17 +40,19 @@ class DownloadSubtitleSpec {
 class DownloadArtworkSpec {
   final String localKey;
   final String url;
+  final Map<String, String> headers;
 
-  const DownloadArtworkSpec({required this.localKey, required this.url});
+  const DownloadArtworkSpec({required this.localKey, required this.url, this.headers = const {}});
 }
 
 /// A file after the first of an item stacked across several files (Plex
 /// `Part 2`, `Part 3`), with the subtitle sidecars that belong to that file.
 class DownloadPartResolution {
   final String url;
+  final Map<String, String> headers;
   final List<DownloadSubtitleSpec> externalSubtitles;
 
-  const DownloadPartResolution({required this.url, this.externalSubtitles = const []});
+  const DownloadPartResolution({required this.url, this.headers = const {}, this.externalSubtitles = const []});
 }
 
 /// Bundle of everything the download pipeline needs to fetch the primary

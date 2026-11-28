@@ -68,6 +68,7 @@ abstract class LibraryAlphaBarStrategy {
         isShared: isShared,
       ),
       MediaBackend.jellyfin || MediaBackend.emby => const MediaBrowserAlphaBarStrategy(),
+      MediaBackend.fntv => const NoAlphaBarStrategy(),
     };
   }
 }
@@ -214,4 +215,34 @@ class MediaBrowserAlphaBarStrategy implements LibraryAlphaBarStrategy {
     final next = (currentMediaBrowserPrefix == letter) ? null : letter;
     onMediaBrowserPrefixChange(next);
   }
+}
+
+/// FN TV exposes no alphabet/prefix query. Do not present a filter it cannot execute.
+class NoAlphaBarStrategy implements LibraryAlphaBarStrategy {
+  const NoAlphaBarStrategy();
+  @override
+  bool shouldShow({
+    required int totalItemCount,
+    required int loadedCharacterCount,
+    required String? sortKey,
+    required bool isFolderGrouping,
+    required String? mediaBrowserAlphaPrefix,
+    required bool isPhone,
+  }) => false;
+  @override
+  Future<({List<LibraryFirstCharacter> chars, AlphaJumpHelper helper})> loadCharacters({
+    required Map<String, dynamic> filters,
+    required int? typeId,
+    required bool descending,
+  }) async => (chars: const <LibraryFirstCharacter>[], helper: AlphaJumpHelper(const [], descending: descending));
+  @override
+  String currentLetter(int index, AlphaJumpHelper helper, {String? mediaBrowserAlphaPrefix}) => '';
+  @override
+  void onLetterPressed(
+    int targetIndex,
+    AlphaJumpHelper helper, {
+    required String? currentMediaBrowserPrefix,
+    required void Function(int index) onPlexJump,
+    required void Function(String? nextPrefix) onMediaBrowserPrefixChange,
+  }) {}
 }

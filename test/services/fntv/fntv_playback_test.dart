@@ -1,0 +1,205 @@
+import 'dart:convert';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:plezy/database/app_database.dart';
+import 'package:plezy/media/ids.dart';
+import 'package:plezy/media/media_item.dart';
+import 'package:plezy/media/media_kind.dart';
+import 'package:plezy/media/media_server_client.dart';
+import 'package:plezy/models/transcode_quality_preset.dart';
+import 'package:plezy/services/fntv/fntv_api_cache.dart';
+import 'package:plezy/services/fntv/fntv_client.dart';
+import 'package:plezy/services/playback_initialization_types.dart';
+
+import 'fntv_library_service_test.dart' show connection;
+import 'fntv_transport_test.dart' show envelope;
+
+const file = {'guid': 'file', 'file_name': 'Movie.mkv', 'path': '/media/Movie.mkv'};
+const video = {
+  'guid': 'video',
+  'media_guid': 'file',
+  'index': 0,
+  'duration': 90,
+  'codec_name': 'hevc',
+  'codec_type': 'video',
+  'resolution_type': '1080p',
+  'bps': 8000000,
+};
+const audio = [
+  {
+    'guid': 'audio-en',
+    'media_guid': 'file',
+    'index': 1,
+    'codec_type': 'audio',
+    'codec_name': 'aac',
+    'language': 'eng',
+    'is_default': 1,
+  },
+  {'guid': 'audio-zh', 'media_guid': 'file', 'index': 3, 'codec_type': 'audio', 'codec_name': 'aac', 'language': 'zho'},
+];
+const subtitles = [
+  {
+    'guid': 'subtitle-zh',
+    'media_guid': 'file',
+    'index': 7,
+    'codec_type': 'subtitle',
+    'codec_name': 'srt',
+    'language': 'zho',
+    'is_external': 1,
+  },
+];
+
+void main() {
+  late AppDatabase db;
+  late FnTVClient client;
+  final requests = <http.Request>[];
+  int transcodeCode = 0;
+  bool failRecord = false;
+  setUp(() {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    FnTVApiCache.initialize(db);
+    requests.clear();
+    transcodeCode = 0;
+    failRecord = false;
+    client = FnTVClient(
+      connection: connection(),
+      httpClient: MockClient((request) async {
+        requests.add(request);
+        final path = request.url.path;
+        if (path.endsWith('/stream/list/movie')) {
+          return envelope({
+            'files': [file],
+            'video_streams': [video],
+            'audio_streams': audio,
+            'subtitle_streams': subtitles,
+          });
+        }
+        if (path.endsWith('/play/info')) {
+          return envelope({
+            'media_guid': 'file',
+            'audio_guid': 'audio-en',
+            'subtitle_guid': 'subtitle-zh',
+            'play_config': {'skip_opening': 5, 'skip_ending': 10},
+            'item': {'duration': 90},
+          });
+        }
+        if (path.endsWith('/stream')) {
+          return envelope({
+            'file_stream': file,
+            'video_stream': video,
+            'audio_streams': audio,
+            'subtitle_streams': subtitles,
+            'header': {
+              'Cookie': ['CDN-secret'],
+            },
+          });
+        }
+        if (path.endsWith('/play/play')) {
+          return envelope({'play_link': '/hls/session/master.m3u8'}, code: transcodeCode);
+        }
+        if (path.endsWith('/play/record') && failRecord) return http.Response('', 500);
+        return envelope(<String, dynamic>{});
+      }),
+    );
+  });
+  tearDown(() async {
+    await client.closeGracefully();
+    await db.close();
+  });
+  MediaItem item() => MediaItem.fntv(id: 'movie', kind: MediaKind.movie, serverId: connection().scopedServerId);
+
+  test('direct playback preserves actual stream indexes, GUID reports and credential-free cache', () async {
+    final result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(metadata: item(), selectedMediaIndex: 0, selectedAudioStreamId: 3),
+    );
+    expect(result.videoUrl, 'http://nas.test/v/api/v1/media/range/file');
+    expect(result.activeAudioStreamId, 3);
+    expect(result.mediaInfo!.subtitleTracks.single.id, 7);
+    expect(result.externalSubtitles.single.uri, 'http://nas.test/v/api/v1/subtitle/dl/subtitle-zh');
+    await client.reportPlaybackProgress(
+      itemId: 'movie',
+      position: const Duration(milliseconds: 12500),
+      duration: const Duration(seconds: 90),
+      playSessionId: result.playSessionId,
+      audioStreamIndex: 1,
+      subtitleStreamIndex: 7,
+    );
+    final record = jsonDecode(requests.last.body) as Map;
+    expect(record['audio_guid'], 'audio-en');
+    expect(record['subtitle_guid'], 'subtitle-zh');
+    expect(record['ts'], 12);
+    final cached = await FnTVApiCache.instance.get(ServerId(connection().scopedServerId), '/fntv/streams/movie');
+    expect(jsonEncode(cached), isNot(contains('CDN-secret')));
+    final extras = await client.fetchPlaybackExtrasFromCacheOnly('movie');
+    expect(extras!.markers.map((marker) => marker.startTimeOffset), [0, 80000]);
+    expect(requests.any((request) => request.url.path.endsWith('/play/play')), isFalse);
+  });
+
+  test('transcoding maps Plezy resolution to FN labels and quits even when final report fails', () async {
+    final result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(
+        metadata: item(),
+        selectedMediaIndex: 0,
+        qualityPreset: TranscodeQualityPreset.p720_2mbps,
+        startPosition: const Duration(seconds: 11),
+      ),
+    );
+    final request = requests.singleWhere((request) => request.url.path.endsWith('/play/play'));
+    final body = jsonDecode(request.body) as Map;
+    expect(body['resolution'], '720p');
+    expect(body['bitrate'], 2000000);
+    expect(body['startTimestamp'], 11);
+    expect(body['video_encoder'], 'hevc');
+    expect(result.isTranscoding, isTrue);
+    failRecord = true;
+    await expectLater(
+      client.reportPlaybackStopped(
+        itemId: 'movie',
+        position: const Duration(seconds: 15),
+        playSessionId: result.playSessionId,
+      ),
+      throwsA(isA<Exception>()),
+    );
+    expect(jsonDecode(requests.last.body)['req'], 'media.quit');
+    expect(client.playback.sessions, isEmpty);
+  });
+
+  test('FN parameter refusal 8192 falls back to direct without an orphan HLS session', () async {
+    transcodeCode = 8192;
+    final result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(metadata: item(), selectedMediaIndex: 0, forceTranscode: true),
+    );
+    expect(result.isTranscoding, isFalse);
+    expect(result.videoUrl, contains('/media/range/file'));
+    await client.reportPlaybackStopped(itemId: 'movie', position: Duration.zero, playSessionId: result.playSessionId);
+    expect(requests.any((request) => request.url.path.endsWith('/media/p')), isFalse);
+    expect(client.playback.sessions, isEmpty);
+  });
+
+  test('resource headers never give NAS credentials to CDN or lookalike hosts', () {
+    expect(client.streamHeaders, isEmpty);
+    expect(client.streamHeadersFor('http://nas.test/v/api/v1/media/range/file')['Authorization'], 'test-token');
+    for (final url in [
+      'https://cdn.test/file',
+      'http://nas.test.evil/file',
+      'http://nas.test:8005/file',
+      'https://nas.test/file',
+    ]) {
+      expect(client.streamHeadersFor(url), isEmpty);
+    }
+  });
+
+  test('unwatch and unfavorite send signed DELETE bodies', () async {
+    await client.markUnwatched(item());
+    await client.setFavorite(item(), false);
+    expect(requests.map((request) => request.method), ['DELETE', 'DELETE']);
+    for (final request in requests) {
+      expect(jsonDecode(request.body), {'item_guid': 'movie'});
+      expect(request.headers['authx'], isNotEmpty);
+      expect(request.url.query, isEmpty);
+    }
+  });
+}

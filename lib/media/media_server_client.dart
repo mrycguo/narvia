@@ -83,6 +83,22 @@ abstract interface class GracefullyCloseable {
   Future<void> closeGracefully({Duration drainTimeout});
 }
 
+/// Resource credentials are scoped to the origin that owns the resource.
+/// Backends with external CDN streams implement this instead of attaching NAS
+/// credentials to every URL returned by playback negotiation.
+abstract interface class ResourceScopedMediaServerClient {
+  Map<String, String> resourceHeadersFor(String url);
+}
+
+extension MediaServerResourceHeaders on MediaServerClient {
+  Map<String, String> streamHeadersFor(String url) {
+    final client = this;
+    return client is ResourceScopedMediaServerClient
+        ? (client as ResourceScopedMediaServerClient).resourceHeadersFor(url)
+        : streamHeaders;
+  }
+}
+
 /// Per-leg outcome sink for hub fetches.
 ///
 /// Home rows are best-effort by design: a hub leg that fails degrades to an

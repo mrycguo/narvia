@@ -25,6 +25,8 @@ class AccountRef {
   const AccountRef.mediaBrowser({required MediaBackend backend, required String connectionId})
     : this._(backend, connectionId, null);
 
+  const AccountRef.fntv({required String connectionId}) : this._(MediaBackend.fntv, connectionId, null);
+
   /// A Plex account. [homeUserUuid] names the Home user whose profile is being
   /// read or written; null means the account owner signed in without Home.
   const AccountRef.plex({required String accountConnectionId, String? homeUserUuid})

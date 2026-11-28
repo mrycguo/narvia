@@ -409,6 +409,17 @@ class AccountPreferencesCapabilities {
     subtitleModes: {SubtitlePlaybackMode.none, SubtitlePlaybackMode.smart, SubtitlePlaybackMode.always},
   );
 
+  /// Narvia-owned FN TV user data; never overwrites FN TV web preferences.
+  static const fntv = AccountPreferencesCapabilities(
+    supportedKeys: {
+      AccountPreferenceKey.preferredAudioLanguage,
+      AccountPreferenceKey.autoSelectAudio,
+      AccountPreferenceKey.preferredSubtitleLanguage,
+      AccountPreferenceKey.subtitleMode,
+    },
+    subtitleModes: _mediaBrowserSubtitleModes,
+  );
+
   static const unsupported = AccountPreferencesCapabilities(supportedKeys: {}, subtitleModes: {});
 
   final Set<AccountPreferenceKey> supportedKeys;

@@ -101,6 +101,7 @@ class _FilterValuePageState extends State<FilterValuePage> {
     final id = _idOf(value);
     final selected = List<String>.from(widget.clause?.values ?? const []);
     if (!selected.remove(id)) {
+      if (!widget.filter.allowMultipleValues) selected.clear();
       selected.add(id);
       FilterValueNames.remember(
         serverId: widget.serverId,

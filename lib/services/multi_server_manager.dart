@@ -13,6 +13,7 @@ import '../exceptions/media_server_exceptions.dart';
 
 import 'connectivity_probe.dart';
 import 'jellyfin_client.dart';
+import 'fntv/fntv_client.dart';
 import 'jellyfin_endpoint_discovery.dart';
 import 'plex_client.dart';
 import '../models/plex/plex_config.dart';
@@ -291,6 +292,7 @@ class MultiServerManager {
   }) {
     final client = _clients[serverId];
     if (client is JellyfinClient && !jellyfinConnectionIds.contains(client.connection.id)) return true;
+    if (client is FnTVClient && !jellyfinConnectionIds.contains(client.connection.id)) return true;
     if (client is PlexClient && client.profileScopeId.profileId != profileId) return true;
     final scope = _plexScopeByServer[serverId];
     return scope != null && scope.profileId != profileId;
@@ -305,6 +307,8 @@ class MultiServerManager {
   /// Resolve an exact private client namespace without falling back to a
   /// different active user on the same public server.
   MediaServerClient? getClientByScope(String clientScopeId) {
+    final fntv = _clients[clientScopeId];
+    if (fntv is FnTVClient && fntv.scopedServerId == clientScopeId) return fntv;
     final jellyfin = getJellyfinClientByCompoundId(clientScopeId);
     if (jellyfin != null) return jellyfin;
     final plexScope = PlexProfileScopeId.tryParse(clientScopeId);
@@ -452,6 +456,7 @@ class MultiServerManager {
     if (client is PlexClient) {
       return _plexServers[serverId]?.owned == true;
     }
+    if (client is FnTVClient) return client.connection.isAdministrator;
     if (client is JellyfinClient) {
       return client.connection.isAdministrator;
     }
@@ -960,6 +965,36 @@ class MultiServerManager {
       );
       return false;
     }
+  }
+
+  /// FN TV uses an account-scoped public identity, so users of one NAS can
+  /// remain independently connected without replacing each other's credentials.
+  Future<bool> addFnTVConnection(FnTVConnection connection) async {
+    final id = ServerId(connection.scopedServerId);
+    final existing = _clients[id];
+    final reusable =
+        existing is FnTVClient &&
+        existing.connection.id == connection.id &&
+        existing.connection.baseUrl == connection.baseUrl &&
+        existing.connection.accessToken == connection.accessToken &&
+        existing.connection.cookie == connection.cookie &&
+        existing.connection.deviceId == connection.deviceId &&
+        existing.connection.isAdministrator == connection.isAdministrator;
+    final client = reusable ? existing : FnTVClient(connection: connection);
+    if (!reusable) {
+      _clients[id] = client;
+      if (existing != null) unawaited(_closeClientGracefully(existing));
+    }
+    final health = await client.checkHealth();
+    // Removing/signing out during a probe must not resurrect its registration.
+    if (!identical(_clients[id], client)) return false;
+    _applyHealth(id, health);
+    return health == HealthStatus.online;
+  }
+
+  Future<void> _reconnectFnTVServer(String serverId, FnTVClient client) async {
+    final health = await client.checkHealth();
+    if (identical(_clients[serverId], client)) _applyHealth(ServerId(serverId), health);
   }
 
   /// Whether the live client bound to [live] can serve [incoming] without
@@ -1622,6 +1657,15 @@ class MultiServerManager {
     final futures = offline.map((serverId) {
       final server = _plexServers[serverId];
       if (server != null) return _reconnectPlexServerTask(serverId, server);
+      final fntv = _clients[serverId];
+      if (fntv is FnTVClient) {
+        return _runServerTask(
+          serverId,
+          () => _reconnectFnTVServer(serverId, fntv),
+          timeout: const Duration(seconds: 15),
+          timeoutLabel: 'FN TV reconnection',
+        );
+      }
 
       // Jellyfin offline path — no `_plexServers` entry, but the active
       // [JellyfinClient] is keyed by machineId in `_clients` and tracked in

@@ -95,6 +95,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$services$en services = Translations$services$en.internal(_root);
 	late final Translations$addServer$en addServer = Translations$addServer$en.internal(_root);
 	late final Translations$deepLinks$en deepLinks = Translations$deepLinks$en.internal(_root);
+	late final Translations$fntv$en fntv = Translations$fntv$en.internal(_root);
 }
 
 // Path: app
@@ -6176,6 +6177,39 @@ class Translations$deepLinks$en {
 	String get copied => 'Link copied';
 }
 
+// Path: fntv
+class Translations$fntv$en {
+	Translations$fntv$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'FN TV'
+	String get name => 'FN TV';
+
+	late final Translations$fntv$filters$en filters = Translations$fntv$filters$en.internal(_root);
+	late final Translations$fntv$sort$en sort = Translations$fntv$sort$en.internal(_root);
+
+	/// en: 'Server address'
+	String get serverAddress => 'Server address';
+
+	/// en: 'Remember password on this device'
+	String get rememberPassword => 'Remember password on this device';
+
+	/// en: 'Enter a value'
+	String get requiredField => 'Enter a value';
+
+	/// en: 'Sign-in failed. Check the server address, username and password.'
+	String get signInError => 'Sign-in failed. Check the server address, username and password.';
+
+	/// en: 'FN ID or FN Connect address'
+	String get fnId => 'FN ID or FN Connect address';
+
+	/// en: 'Access code (optional)'
+	String get accessCode => 'Access code (optional)';
+}
+
 // Path: appIcon.names
 class Translations$appIcon$names$en {
 	Translations$appIcon$names$en.internal(this._root);
@@ -8112,6 +8146,60 @@ class Translations$services$libraryFilter$en {
 
 	/// en: 'No libraries available'
 	String get noLibraries => 'No libraries available';
+}
+
+// Path: fntv.filters
+class Translations$fntv$filters$en {
+	Translations$fntv$filters$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Resolution'
+	String get resolution => 'Resolution';
+
+	/// en: 'Dynamic range'
+	String get dynamicRange => 'Dynamic range';
+
+	/// en: 'Audio format'
+	String get audio => 'Audio format';
+
+	/// en: 'Region'
+	String get region => 'Region';
+
+	/// en: 'Decade'
+	String get decade => 'Decade';
+
+	/// en: 'Identification status'
+	String get recognition => 'Identification status';
+
+	/// en: 'Unwatched'
+	String get unwatched => 'Unwatched';
+
+	/// en: 'Watched'
+	String get watched => 'Watched';
+}
+
+// Path: fntv.sort
+class Translations$fntv$sort$en {
+	Translations$fntv$sort$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Title'
+	String get title => 'Title';
+
+	/// en: 'Date added'
+	String get added => 'Date added';
+
+	/// en: 'Release date'
+	String get year => 'Release date';
+
+	/// en: 'Rating'
+	String get rating => 'Rating';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -10460,6 +10548,25 @@ extension on Translations {
 			'deepLinks.openAsProfile' => ({required Object name}) => 'Open as ${name}',
 			'deepLinks.copy' => 'Copy',
 			'deepLinks.copied' => 'Link copied',
+			'fntv.name' => 'FN TV',
+			'fntv.filters.resolution' => 'Resolution',
+			'fntv.filters.dynamicRange' => 'Dynamic range',
+			'fntv.filters.audio' => 'Audio format',
+			'fntv.filters.region' => 'Region',
+			'fntv.filters.decade' => 'Decade',
+			'fntv.filters.recognition' => 'Identification status',
+			'fntv.filters.unwatched' => 'Unwatched',
+			'fntv.filters.watched' => 'Watched',
+			'fntv.sort.title' => 'Title',
+			'fntv.sort.added' => 'Date added',
+			'fntv.sort.year' => 'Release date',
+			'fntv.sort.rating' => 'Rating',
+			'fntv.serverAddress' => 'Server address',
+			'fntv.rememberPassword' => 'Remember password on this device',
+			'fntv.requiredField' => 'Enter a value',
+			'fntv.signInError' => 'Sign-in failed. Check the server address, username and password.',
+			'fntv.fnId' => 'FN ID or FN Connect address',
+			'fntv.accessCode' => 'Access code (optional)',
 			_ => null,
 		};
 	}
