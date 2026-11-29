@@ -4,6 +4,7 @@ import '../media/media_backend.dart';
 import '../media/media_kind.dart';
 import '../media/media_server_client.dart';
 import 'multi_server_manager.dart';
+import 'fntv/fntv_playback_preferences.dart';
 import 'playback_context.dart';
 import 'playback_initialization_service.dart';
 
@@ -25,10 +26,15 @@ class PlaybackSourceResolver {
   }) async {
     final metadata = options.metadata;
     final reportingClient = _playbackClient(serverIdOrNull(metadata.serverId), offlineLibraryMode: offlineLibraryMode);
+    final fnPreferences = reportingClient?.backend == MediaBackend.fntv
+        ? FnTVPlaybackPreferences.read(reportingClient!.serverId)
+        : const FnTVPlaybackPreferences();
+    final requiresFnTranscode = fnPreferences.forceH264 || fnPreferences.forceSdr;
     final service = PlaybackInitializationService(client: reportingClient, database: database);
     final result = await service.getPlaybackData(
       options,
-      preferOffline: offlineLibraryMode || options.qualityPreset.isOriginal || downloadOutranksQuality,
+      preferOffline:
+          offlineLibraryMode || (!requiresFnTranscode && (options.qualityPreset.isOriginal || downloadOutranksQuality)),
       requireOffline: offlineLibraryMode,
     );
 

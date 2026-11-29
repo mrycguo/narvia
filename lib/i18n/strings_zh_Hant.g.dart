@@ -2471,6 +2471,7 @@ class _Translations$fntv$zh_Hant extends Translations$fntv$zh {
 	@override late final _Translations$fntv$manage$zh_Hant manage = _Translations$fntv$manage$zh_Hant._(_root);
 	@override String get liveSources => '播放線路';
 	@override late final _Translations$fntv$skip$zh_Hant skip = _Translations$fntv$skip$zh_Hant._(_root);
+	@override late final _Translations$fntv$transcode$zh_Hant transcode = _Translations$fntv$transcode$zh_Hant._(_root);
 }
 
 // Path: appIcon.names
@@ -3481,6 +3482,20 @@ class _Translations$fntv$skip$zh_Hant extends Translations$fntv$skip$zh {
 	@override String get useRemaining => '使用目前剩餘時長';
 	@override String get reset => '全部重設為零';
 	@override String get unavailable => '伺服器未傳回此項目的跳過設定目標。';
+}
+
+// Path: fntv.transcode
+class _Translations$fntv$transcode$zh_Hant extends Translations$fntv$transcode$zh {
+	_Translations$fntv$transcode$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '飛牛影視轉碼';
+	@override String get h264 => '強制 H.264';
+	@override String get sdr => '強制 SDR 色彩';
+	@override String get description => '依目前裝置的飛牛帳號儲存，並從目前位置重新播放。開啟任一選項都會使用 NAS 轉碼。';
+	@override String get failed => '播放未能重新啟動，已還原原本的選項。';
 }
 
 /// The flat map containing all translations for locale <zh-Hant>.
@@ -5846,6 +5861,11 @@ extension on TranslationsZhHant {
 			'fntv.skip.useRemaining' => '使用目前剩餘時長',
 			'fntv.skip.reset' => '全部重設為零',
 			'fntv.skip.unavailable' => '伺服器未傳回此項目的跳過設定目標。',
+			'fntv.transcode.title' => '飛牛影視轉碼',
+			'fntv.transcode.h264' => '強制 H.264',
+			'fntv.transcode.sdr' => '強制 SDR 色彩',
+			'fntv.transcode.description' => '依目前裝置的飛牛帳號儲存，並從目前位置重新播放。開啟任一選項都會使用 NAS 轉碼。',
+			'fntv.transcode.failed' => '播放未能重新啟動，已還原原本的選項。',
 			_ => null,
 		};
 	}

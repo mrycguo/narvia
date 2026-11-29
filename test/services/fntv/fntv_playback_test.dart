@@ -14,6 +14,10 @@ import 'package:plezy/services/fntv/fntv_api_cache.dart';
 import 'package:plezy/services/fntv/fntv_client.dart';
 import 'package:plezy/services/playback_initialization_types.dart';
 
+import 'package:plezy/services/fntv/fntv_playback_preferences.dart';
+import 'package:plezy/services/settings_service.dart';
+import '../../test_helpers/prefs.dart';
+
 import 'fntv_library_service_test.dart' show connection;
 import 'fntv_transport_test.dart' show envelope;
 
@@ -59,7 +63,12 @@ void main() {
   int transcodeCode = 0;
   bool failRecord = false;
   int? cloudProvider;
-  setUp(() {
+  var colorRange = 'hdr10';
+  setUp(() async {
+    resetSharedPreferencesForTest();
+    SettingsService.resetForTesting();
+    await SettingsService.getInstance();
+    colorRange = 'hdr10';
     db = AppDatabase.forTesting(NativeDatabase.memory());
     FnTVApiCache.initialize(db);
     requests.clear();
@@ -91,7 +100,7 @@ void main() {
         if (path.endsWith('/stream')) {
           return envelope({
             'file_stream': file,
-            'video_stream': video,
+            'video_stream': {...video, 'color_range_type': colorRange},
             'audio_streams': audio,
             'subtitle_streams': subtitles,
             'header': {
@@ -173,6 +182,43 @@ void main() {
     expect(jsonDecode(requests.last.body)['req'], 'media.quit');
     expect(client.playback.sessions, isEmpty);
   });
+
+  test('account codec and color overrides force NAS transcoding and preserve playback position', () async {
+    await const FnTVPlaybackPreferences(forceH264: true, forceSdr: true).save(connection().accountScope);
+    final result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(
+        metadata: item(),
+        selectedMediaIndex: 0,
+        startPosition: const Duration(seconds: 13),
+      ),
+    );
+    final body = jsonDecode(requests.singleWhere((request) => request.url.path.endsWith('/play/play')).body) as Map;
+    expect(result.isTranscoding, isTrue);
+    expect(body['video_encoder'], 'h264');
+    expect(body['forced_sdr'], 1);
+    expect(body['startTimestamp'], 13);
+    expect(FnTVPlaybackPreferences.read('another-nas/account').forceH264, isFalse);
+    requests.clear();
+    final download = await client.resolveDownload(item());
+    expect(download.videoUrl, contains('/media/range/'));
+    expect(requests.any((request) => request.url.path.endsWith('/play/play')), isFalse);
+  });
+
+  test(
+    'SDR sources keep forced_sdr zero and explicit codec requirements never fall back to incompatible direct play',
+    () async {
+      colorRange = 'sdr';
+      await const FnTVPlaybackPreferences(forceSdr: true).save(connection().accountScope);
+      await client.getPlaybackInitialization(PlaybackInitializationOptions(metadata: item(), selectedMediaIndex: 0));
+      final body = jsonDecode(requests.singleWhere((request) => request.url.path.endsWith('/play/play')).body) as Map;
+      expect(body['forced_sdr'], 0);
+      transcodeCode = 8192;
+      await expectLater(
+        client.getPlaybackInitialization(PlaybackInitializationOptions(metadata: item(), selectedMediaIndex: 0)),
+        throwsException,
+      );
+    },
+  );
 
   test('FN parameter refusal 8192 falls back to direct without an orphan HLS session', () async {
     transcodeCode = 8192;

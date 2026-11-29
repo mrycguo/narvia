@@ -22,6 +22,7 @@ import 'package:plezy/services/settings_service.dart';
 import '../test_helpers/io_fakes.dart';
 import '../test_helpers/media_items.dart';
 import '../test_helpers/prefs.dart';
+import 'package:plezy/services/fntv/fntv_playback_preferences.dart';
 import '../test_helpers/saf_fakes.dart';
 
 class _PlaybackClient implements MediaServerClient {
@@ -275,6 +276,24 @@ void main() {
       expect(context.sourceKind, PlaybackSourceKind.remoteDirect);
       expect(context.result.videoUrl, 'https://example.com/video.mp4');
     });
+
+    test(
+      'FN TV codec requirements override downloaded copies online while offline mode keeps the local file',
+      () async {
+        await const FnTVPlaybackPreferences(forceH264: true).save('srv');
+        manager.debugRegisterClientForTesting(_PlaybackClient(clientBackend: MediaBackend.fntv), online: true);
+        final resolver = PlaybackSourceResolver(serverManager: manager, database: db);
+        final options = PlaybackInitializationOptions(
+          metadata: testMediaItem(id: 'movie-1', backend: MediaBackend.fntv, kind: MediaKind.movie, serverId: 'srv'),
+          selectedMediaIndex: 0,
+        );
+        final online = await resolver.resolve(options, offlineLibraryMode: false, downloadOutranksQuality: true);
+        expect(online.result.videoUrl, 'https://example.com/video.mp4');
+        final offline = await resolver.resolve(options, offlineLibraryMode: true);
+        expect(offline.sourceKind, PlaybackSourceKind.localFile);
+        expect(offline.result.videoUrl, 'content://sdcard/movie-1.mkv');
+      },
+    );
 
     test('offline library mode plays the downloaded version even when another one is preferred', () async {
       // The server is reachable, but offline mode has nothing to stream from:

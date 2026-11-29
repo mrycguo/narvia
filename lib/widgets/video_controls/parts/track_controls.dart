@@ -155,6 +155,13 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
     final canSwitchSourceSubtitles = versionQuality.canSwitch && versionQuality.sourceSubtitleTracks.isNotEmpty;
     return TrackControlsState(
       onSelectLiveSource: widget.onSelectLiveSource,
+      onEditFnTVTranscode:
+          widget.metadata.backend == MediaBackend.fntv &&
+              !widget.isLive &&
+              !widget.isOfflinePlayback &&
+              widget.onFnTVTranscodeSettingsChanged != null
+          ? _editFnTVTranscode
+          : null,
       onEditFnTVSkipConfig: widget.metadata.backend == MediaBackend.fntv && !widget.isLive && !widget.isOfflinePlayback
           ? _editFnTVSkipConfig
           : null,
@@ -222,6 +229,45 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
       // this metadata's serverId.
       subtitleSearchSupported: _isPlexBackedMetadata(),
     );
+  }
+
+  Future<void> _editFnTVTranscode() async {
+    final serverId = widget.metadata.serverId;
+    final reload = widget.onFnTVTranscodeSettingsChanged;
+    if (serverId == null || reload == null) return;
+    final key = widget.metadata.globalKey;
+    final manager = context.read<MultiServerProvider>().serverManager;
+    final client = manager.getClient(ServerId(serverId));
+    if (client is! FnTVClient) return;
+    bool isCurrent() =>
+        mounted && widget.metadata.globalKey == key && identical(manager.getClient(ServerId(serverId)), client);
+    final original = FnTVPlaybackPreferences.read(client.connection.accountScope);
+    widget.chromeController.cancelAutoHide();
+    try {
+      await showScopedDialog<bool>(
+        context: context,
+        builder: (_) => FnTVTranscodeDialog(
+          preferences: original,
+          onSave: (updated) async {
+            if (!isCurrent()) return false;
+            if (updated.forceH264 == original.forceH264 && updated.forceSdr == original.forceSdr) return true;
+            await updated.save(client.connection.accountScope);
+            try {
+              if (!isCurrent() || !await reload()) {
+                await original.save(client.connection.accountScope);
+                return false;
+              }
+              return true;
+            } catch (_) {
+              await original.save(client.connection.accountScope);
+              rethrow;
+            }
+          },
+        ),
+      );
+    } finally {
+      if (mounted) _startHideTimer();
+    }
   }
 
   Future<void> _editFnTVSkipConfig() async {

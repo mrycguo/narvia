@@ -2469,6 +2469,7 @@ class _Translations$fntv$uz extends Translations$fntv$en {
 	// Translations
 	@override String get liveSources => 'Playback sources';
 	@override late final _Translations$fntv$skip$uz skip = _Translations$fntv$skip$uz._(_root);
+	@override late final _Translations$fntv$transcode$uz transcode = _Translations$fntv$transcode$uz._(_root);
 }
 
 // Path: appIcon.names
@@ -3418,6 +3419,20 @@ class _Translations$fntv$skip$uz extends Translations$fntv$skip$en {
 	@override String get useRemaining => 'Use remaining playback time';
 	@override String get reset => 'Reset both to zero';
 	@override String get unavailable => 'The server did not return a configuration target for this item.';
+}
+
+// Path: fntv.transcode
+class _Translations$fntv$transcode$uz extends Translations$fntv$transcode$en {
+	_Translations$fntv$transcode$uz._(TranslationsUz root) : this._root = root, super.internal(root);
+
+	final TranslationsUz _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'FN TV transcoding';
+	@override String get h264 => 'Force H.264';
+	@override String get sdr => 'Force SDR color';
+	@override String get description => 'Save for this FN TV account on this device and restart at the current position. Either option uses NAS transcoding.';
+	@override String get failed => 'Playback did not restart. The previous options have been restored.';
 }
 
 /// The flat map containing all translations for locale <uz>.
@@ -5749,6 +5764,11 @@ extension on TranslationsUz {
 			'fntv.skip.useRemaining' => 'Use remaining playback time',
 			'fntv.skip.reset' => 'Reset both to zero',
 			'fntv.skip.unavailable' => 'The server did not return a configuration target for this item.',
+			'fntv.transcode.title' => 'FN TV transcoding',
+			'fntv.transcode.h264' => 'Force H.264',
+			'fntv.transcode.sdr' => 'Force SDR color',
+			'fntv.transcode.description' => 'Save for this FN TV account on this device and restart at the current position. Either option uses NAS transcoding.',
+			'fntv.transcode.failed' => 'Playback did not restart. The previous options have been restored.',
 			_ => null,
 		};
 	}

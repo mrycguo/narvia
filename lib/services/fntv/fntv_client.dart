@@ -673,6 +673,7 @@ class FnTVClient extends MediaServerClient
         selectedMediaSourceId: mediaSourceId,
       ),
       useRangeBridge: false,
+      honorPlaybackPreferences: false,
     );
     return DownloadResolution(
       videoUrl: result.videoUrl,

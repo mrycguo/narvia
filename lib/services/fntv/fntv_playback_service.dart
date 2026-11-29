@@ -14,6 +14,7 @@ import '../../utils/log_redaction_manager.dart';
 import '../playback_initialization_types.dart';
 import '../subtitle_preference.dart';
 import 'fntv_api_cache.dart';
+import 'fntv_playback_preferences.dart';
 import 'fntv_media_info_mapper.dart';
 import 'fntv_transport.dart';
 import 'fntv_source_route.dart';
@@ -87,6 +88,7 @@ class FnTVPlaybackService {
   Future<PlaybackInitializationResult> initialize(
     PlaybackInitializationOptions options, {
     bool useRangeBridge = true,
+    bool honorPlaybackPreferences = true,
   }) async {
     final available = await versions(options.metadata.id);
     final selected =
@@ -138,7 +140,14 @@ class FnTVPlaybackService {
     if (options.preferredSubtitleTrack is SubtitleOffPreference) subtitleGuid = '';
     final cloudQualities = FnTVMediaInfoMapper.rows(stream['direct_link_qualities']);
     final hasCloudQuality = stream['cloud_storage_info'] is Map && cloudQualities.isNotEmpty;
-    final transcode = options.forceTranscode || (!hasCloudQuality && !options.qualityPreset.isOriginal);
+    final preferences = honorPlaybackPreferences
+        ? FnTVPlaybackPreferences.read(connection.accountScope)
+        : const FnTVPlaybackPreferences();
+    final transcode =
+        options.forceTranscode ||
+        preferences.forceH264 ||
+        preferences.forceSdr ||
+        (!hasCloudQuality && !options.qualityPreset.isOriginal);
     final route = FnTVSourceRoute.resolve(
       baseUrl: connection.baseUrl,
       mediaGuid: mediaGuid,
@@ -157,7 +166,10 @@ class FnTVPlaybackService {
     var url = route.url;
     if (transcode) {
       final codec = FnTVMediaInfoMapper.string(video['codec_name']).toLowerCase();
-      final encoder = options.forceTranscode || FnTVMediaInfoMapper.string(video['profile']).toLowerCase() == 'rext'
+      final encoder =
+          options.forceTranscode ||
+              preferences.forceH264 ||
+              FnTVMediaInfoMapper.string(video['profile']).toLowerCase() == 'rext'
           ? 'h264'
           : const {'hevc', 'av1', 'vp8', 'vp9'}.contains(codec)
           ? 'hevc'
@@ -177,7 +189,10 @@ class FnTVPlaybackService {
               'audio_guid': audioGuid,
               'subtitle_guid': '',
               'channels': 2,
-              'forced_sdr': 0,
+              'forced_sdr':
+                  preferences.forceSdr && FnTVMediaInfoMapper.string(video['color_range_type']).toLowerCase() != 'sdr'
+                  ? 1
+                  : 0,
             },
           ),
         );
@@ -185,7 +200,7 @@ class FnTVPlaybackService {
         if (playLink.isEmpty) throw const FormatException('FN TV returned an empty transcode link');
         url = Uri.tryParse(playLink)?.hasScheme == true ? playLink : absolute(playLink);
       } on FnTVApiException catch (error) {
-        if (error.code != 8192) rethrow;
+        if (error.code != 8192 || preferences.forceH264 || preferences.forceSdr) rethrow;
       }
     }
     FnTVRangeBridge? bridge;

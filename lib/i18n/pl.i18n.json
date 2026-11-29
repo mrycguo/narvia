@@ -2648,6 +2648,13 @@
       "useRemaining": "Use remaining playback time",
       "reset": "Reset both to zero",
       "unavailable": "The server did not return a configuration target for this item."
+    },
+    "transcode": {
+      "title": "FN TV transcoding",
+      "h264": "Force H.264",
+      "sdr": "Force SDR color",
+      "description": "Save for this FN TV account on this device and restart at the current position. Either option uses NAS transcoding.",
+      "failed": "Playback did not restart. The previous options have been restored."
     }
   }
 }

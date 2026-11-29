@@ -20,6 +20,8 @@ import 'package:flutter/services.dart'
     show LogicalKeyboardKey, PhysicalKeyboardKey, KeyEvent, KeyDownEvent, KeyUpEvent, KeyRepeatEvent, HardwareKeyboard;
 import '../../services/fullscreen_state_manager.dart';
 import '../../services/fntv/fntv_client.dart';
+import '../../services/fntv/fntv_playback_preferences.dart';
+import '../../screens/fntv/fntv_transcode_dialog.dart';
 import '../../screens/fntv/fntv_skip_config_dialog.dart';
 import '../../utils/dialogs.dart';
 import '../../services/macos_window_service.dart';
@@ -582,6 +584,7 @@ class PlexVideoControls extends StatefulWidget {
   final List<PlaybackSubtitleSidecar> sourceSubtitleSidecars;
   final int? sourcePartId;
   final PlaybackSourceChangeCallback? onPlaybackSourceChanged;
+  final Future<bool> Function()? onFnTVTranscodeSettingsChanged;
   final int boxFitMode;
   final double videoZoomScale;
   final VoidCallback? onTogglePIPMode;
@@ -726,6 +729,7 @@ class PlexVideoControls extends StatefulWidget {
     this.sourceSubtitleSidecars = const <PlaybackSubtitleSidecar>[],
     this.sourcePartId,
     this.onPlaybackSourceChanged,
+    this.onFnTVTranscodeSettingsChanged,
     this.boxFitMode = 0,
     this.videoZoomScale = 1.0,
     this.onTogglePIPMode,
