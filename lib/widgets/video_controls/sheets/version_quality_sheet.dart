@@ -25,6 +25,8 @@ class VersionQualityPicker extends StatelessWidget {
   final List<MediaVersion> availableVersions;
   final int selectedMediaIndex;
   final TranscodeQualityPreset selectedQualityPreset;
+  final String? customQualityLabel;
+  final VoidCallback? onEditCustomQuality;
   final bool serverSupportsTranscoding;
   final int? sourceDurationMs;
   final ValueChanged<int> onVersionSelected;
@@ -39,6 +41,8 @@ class VersionQualityPicker extends StatelessWidget {
     required this.onVersionSelected,
     required this.onQualitySelected,
     this.sourceDurationMs,
+    this.customQualityLabel,
+    this.onEditCustomQuality,
   });
 
   @override
@@ -49,6 +53,13 @@ class VersionQualityPicker extends StatelessWidget {
     final qualityColumn = FocusTraversalGroup(
       child: _QualityColumn(
         selected: selectedQualityPreset,
+        customQualityLabel: customQualityLabel,
+        onEditCustomQuality: onEditCustomQuality == null
+            ? null
+            : () {
+                OverlaySheetController.of(context).close();
+                onEditCustomQuality!();
+              },
         enabledForTranscoding: serverSupportsTranscoding,
         sourceBitrateKbps: _sourceBitrateKbps(),
         sourceDurationMs: sourceDurationMs,
@@ -142,6 +153,8 @@ class _VersionColumn extends StatelessWidget {
 
 class _QualityColumn extends StatelessWidget {
   final TranscodeQualityPreset selected;
+  final String? customQualityLabel;
+  final VoidCallback? onEditCustomQuality;
   final bool enabledForTranscoding;
   final int? sourceBitrateKbps;
   final int? sourceDurationMs;
@@ -157,6 +170,8 @@ class _QualityColumn extends StatelessWidget {
     required this.sourceSizeBytes,
     required this.onSelected,
     required this.showHeader,
+    this.customQualityLabel,
+    this.onEditCustomQuality,
   });
 
   @override
@@ -165,11 +180,19 @@ class _QualityColumn extends StatelessWidget {
 
     return SheetSelectionColumn(
       headerLabel: showHeader ? t.videoControls.qualityColumnHeader : null,
-      itemCount: presets.length,
-      initialIndex: presets.indexOf(selected),
+      itemCount: presets.length + (onEditCustomQuality == null ? 0 : 1),
+      initialIndex: customQualityLabel != null ? 0 : presets.indexOf(selected) + (onEditCustomQuality == null ? 0 : 1),
       itemBuilder: (context, index, scope) {
-        final preset = presets[index];
-        final isSelected = preset == selected;
+        if (onEditCustomQuality != null && index == 0) {
+          return _SelectionTile(
+            key: scope.keyFor(index),
+            label: customQualityLabel ?? t.fntv.transcode.customQuality,
+            isSelected: customQualityLabel != null,
+            onTap: onEditCustomQuality,
+          );
+        }
+        final preset = presets[index - (onEditCustomQuality == null ? 0 : 1)];
+        final isSelected = customQualityLabel == null && preset == selected;
         final isOriginal = preset.isOriginal;
         final enabled = isOriginal || enabledForTranscoding;
 

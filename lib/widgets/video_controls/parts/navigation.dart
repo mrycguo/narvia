@@ -165,7 +165,20 @@ extension _PlexVideoControlsNavigationMethods on _PlexVideoControlsState {
   }) async {
     final onPlaybackSourceChanged = widget.onPlaybackSourceChanged;
     if (onPlaybackSourceChanged == null) return;
+    FnTVPlaybackPreferences? previousFnPreferences;
+    String? fnScope;
     try {
+      if (newPreset != null && widget.metadata.backend == MediaBackend.fntv && widget.metadata.serverId != null) {
+        final client = context.read<MultiServerProvider>().serverManager.getClient(ServerId(widget.metadata.serverId!));
+        if (client is FnTVClient) {
+          final previous = FnTVPlaybackPreferences.read(client.connection.accountScope);
+          if (previous.customQuality != null) {
+            previousFnPreferences = previous;
+            fnScope = client.connection.accountScope;
+            await previous.withoutCustomQuality().save(fnScope);
+          }
+        }
+      }
       await onPlaybackSourceChanged(
         newMediaIndex: newMediaIndex,
         newPreset: newPreset,
@@ -173,6 +186,7 @@ extension _PlexVideoControlsNavigationMethods on _PlexVideoControlsState {
         newSubtitleChoice: newSubtitleChoice,
       );
     } catch (e) {
+      if (previousFnPreferences != null && fnScope != null) await previousFnPreferences.save(fnScope);
       if (mounted) {
         showErrorSnackBar(context, t.messages.errorLoading(error: localizedErrorReason(e)));
       }

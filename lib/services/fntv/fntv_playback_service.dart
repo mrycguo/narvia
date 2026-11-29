@@ -19,6 +19,7 @@ import 'fntv_playback_preferences.dart';
 import 'fntv_media_info_mapper.dart';
 import 'fntv_transport.dart';
 import 'fntv_source_route.dart';
+import 'fntv_transcode_status.dart';
 import 'fntv_range_bridge.dart';
 
 class FnTVPlaybackSession {
@@ -39,6 +40,7 @@ class FnTVPlaybackSession {
     this.resourceHeaders = const {},
     this.bridge,
     this.directLinkAudioIndex = -1,
+    this.customQuality,
   });
   final String id;
   final String itemId;
@@ -56,6 +58,8 @@ class FnTVPlaybackSession {
   final Map<String, String> resourceHeaders;
   final FnTVRangeBridge? bridge;
   final int directLinkAudioIndex;
+  final FnTVQuality? customQuality;
+  final String statusRequestId = const Uuid().v4();
   bool stopped = false;
 }
 
@@ -187,10 +191,11 @@ class FnTVPlaybackService {
     final preferences = honorPlaybackPreferences
         ? FnTVPlaybackPreferences.read(connection.accountScope)
         : const FnTVPlaybackPreferences();
+    final customQuality = FnTVQuality.resolve(preferences.customQuality, FnTVQuality.available(stream));
     final cloud = stream['cloud_storage_info'];
     final provider = cloud is Map ? FnTVMediaInfoMapper.number(cloud['cloud_storage_type']) : null;
     final nasProxy = preferences.useNasProxy(provider);
-    final route = nasProxy
+    final route = nasProxy || customQuality != null
         ? FnTVSourceRoute(url: absolute('/v/api/v1/media/range/${Uri.encodeComponent(mediaGuid)}'))
         : FnTVSourceRoute.resolve(
             baseUrl: connection.baseUrl,
@@ -208,14 +213,19 @@ class FnTVPlaybackService {
         preferences.forceH264 ||
         preferences.forceSdr ||
         nasProxy ||
+        customQuality != null ||
         (route.qualityIndex == null && !options.qualityPreset.isOriginal);
     final sourceResolution = FnTVMediaInfoMapper.string(video['resolution_type']);
-    final resolution = options.qualityPreset.resolutionHeight == null
-        ? sourceResolution
-        : '${options.qualityPreset.resolutionHeight}p';
-    final bitrate = options.qualityPreset.videoBitrateKbps == null
-        ? FnTVMediaInfoMapper.number(video['bps'])
-        : options.qualityPreset.videoBitrateKbps! * 1000;
+    final resolution =
+        customQuality?.resolution ??
+        (options.qualityPreset.resolutionHeight == null
+            ? sourceResolution
+            : '${options.qualityPreset.resolutionHeight}p');
+    final bitrate =
+        customQuality?.bitrate ??
+        (options.qualityPreset.videoBitrateKbps == null
+            ? FnTVMediaInfoMapper.number(video['bps'])
+            : options.qualityPreset.videoBitrateKbps! * 1000);
     final selectedSubtitle = subtitles.where((row) => row['guid'] == subtitleGuid).firstOrNull;
     // Embedded captions have to enter the server rendition (HLS text track or
     // bitmap burn-in). Real external files remain native sidecars.
@@ -265,6 +275,7 @@ class FnTVPlaybackService {
             preferences.forceH264 ||
             preferences.forceSdr ||
             nasProxy ||
+            customQuality != null ||
             !options.qualityPreset.isOriginal) {
           rethrow;
         }
@@ -304,6 +315,7 @@ class FnTVPlaybackService {
       resourceHeaders: bridge != null || playLink != null ? const {} : routeHeaders,
       bridge: bridge,
       directLinkAudioIndex: route.audioIndex ?? -1,
+      customQuality: customQuality,
       recordLink: playLink ?? const Uuid().v4(),
       resolution: playLink == null ? route.resolution ?? sourceResolution : resolution,
       bitrate: playLink == null ? route.bitrate ?? FnTVMediaInfoMapper.number(video['bps']) : bitrate,
@@ -405,6 +417,19 @@ class FnTVPlaybackService {
     } finally {
       if (stopped) await discard(session.id);
     }
+  }
+
+  Future<FnTVTranscodeStatus?> transcodeStatus(String id) async {
+    final session = sessions[id];
+    if (session == null || session.stopped || session.playLink == null) return null;
+    final data = object(
+      await transport.post(
+        '/v/api/v1/media/p',
+        body: {'req': 'media.transcodeStatis', 'reqid': session.statusRequestId, 'playLink': session.playLink},
+      ),
+    );
+    if (session.stopped || !identical(sessions[id], session)) return null;
+    return FnTVTranscodeStatus.fromJson(data);
   }
 
   Future<void> discard(String id) async {

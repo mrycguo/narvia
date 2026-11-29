@@ -2559,6 +2559,28 @@
     "copied": ""
   },
   "fntv": {
+    "status": {
+      "title": "NAS 轉碼狀態",
+      "software": "軟體",
+      "mode": "處理方式",
+      "transcoded": "正在轉碼",
+      "notTranscoded": "未重新編碼",
+      "video": "視訊編碼",
+      "audio": "音訊編碼",
+      "decode": "解碼方式",
+      "encode": "編碼方式",
+      "rate": "轉碼速度",
+      "dropped": "丟棄影格",
+      "corrupted": "損壞影格",
+      "reasons": "轉碼原因",
+      "unavailable": "暫時無法取得轉碼狀態。",
+      "reasonQuality": "降低畫質",
+      "reasonBurn": "字幕燒錄",
+      "reasonVtt": "字幕轉換為 WebVTT",
+      "reasonVideo": "視訊格式",
+      "reasonAudio": "音訊格式",
+      "reasonToneMapping": "色調對映"
+    },
     "certificates": {
       "title": "伺服器憑證信任",
       "confirmTitle": "信任此伺服器憑證？",
@@ -2628,6 +2650,9 @@
       "unavailable": "伺服器未傳回此項目的跳過設定目標。"
     },
     "transcode": {
+      "customQuality": "NAS 自訂畫質",
+      "customQualityDescription": "選擇 NAS 提供的解析度和位元率；選擇一般畫質預設後退出自訂模式。",
+      "noQualities": "此媒體沒有回傳 NAS 自訂畫質參數。",
       "nasProxy": "此網盤透過 NAS 代理播放",
       "nasProxyDescription": "關閉時使用網盤來源播放；按帳號和網盤類型分別儲存此設定。",
       "title": "飛牛影視轉碼",

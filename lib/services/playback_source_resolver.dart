@@ -37,7 +37,10 @@ class PlaybackSourceResolver {
       if (provider is num) cloudProvider = provider.toInt();
     }
     final requiresFnTranscode =
-        fnPreferences.forceH264 || fnPreferences.forceSdr || fnPreferences.useNasProxy(cloudProvider);
+        fnPreferences.forceH264 ||
+        fnPreferences.forceSdr ||
+        fnPreferences.customQuality != null ||
+        fnPreferences.useNasProxy(cloudProvider);
     final service = PlaybackInitializationService(client: reportingClient, database: database);
     final result = await service.getPlaybackData(
       options,

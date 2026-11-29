@@ -2571,6 +2571,28 @@
     "copied": "Link copied"
   },
   "fntv": {
+    "status": {
+      "title": "NAS transcode status",
+      "software": "Software",
+      "mode": "Processing",
+      "transcoded": "Transcoding",
+      "notTranscoded": "No re-encoding",
+      "video": "Video codec",
+      "audio": "Audio codec",
+      "decode": "Decode method",
+      "encode": "Encode method",
+      "rate": "Transcode rate",
+      "dropped": "Dropped frames",
+      "corrupted": "Corrupted frames",
+      "reasons": "Transcode reasons",
+      "unavailable": "Transcode status is not available.",
+      "reasonQuality": "Lower quality",
+      "reasonBurn": "Subtitle burn-in",
+      "reasonVtt": "WebVTT subtitle conversion",
+      "reasonVideo": "Video format",
+      "reasonAudio": "Audio format",
+      "reasonToneMapping": "Tone mapping"
+    },
     "certificates": {
       "title": "Server certificate trust",
       "confirmTitle": "Trust this server certificate?",
@@ -2640,6 +2662,9 @@
       "unavailable": "The server did not return a configuration target for this item."
     },
     "transcode": {
+      "customQuality": "NAS custom quality",
+      "customQualityDescription": "Choose a resolution and bitrate provided by the NAS. Choosing a standard preset exits custom mode.",
+      "noQualities": "This media has no advertised NAS quality profiles.",
       "nasProxy": "Use NAS proxy for this cloud provider",
       "nasProxyDescription": "Off uses the provider source. This preference is saved separately for each account and cloud provider.",
       "title": "FN TV transcoding",

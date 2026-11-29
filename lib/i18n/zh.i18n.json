@@ -2559,6 +2559,28 @@
     "copied": ""
   },
   "fntv": {
+    "status": {
+      "title": "NAS 转码状态",
+      "software": "软件",
+      "mode": "处理方式",
+      "transcoded": "正在转码",
+      "notTranscoded": "未重新编码",
+      "video": "视频编码",
+      "audio": "音频编码",
+      "decode": "解码方式",
+      "encode": "编码方式",
+      "rate": "转码速度",
+      "dropped": "丢弃帧数",
+      "corrupted": "损坏帧数",
+      "reasons": "转码原因",
+      "unavailable": "转码状态暂不可用。",
+      "reasonQuality": "降低画质",
+      "reasonBurn": "字幕烧录",
+      "reasonVtt": "字幕转换为 WebVTT",
+      "reasonVideo": "视频格式",
+      "reasonAudio": "音频格式",
+      "reasonToneMapping": "色调映射"
+    },
     "certificates": {
       "title": "服务器证书信任",
       "confirmTitle": "信任此服务器证书？",
@@ -2628,6 +2650,9 @@
       "unavailable": "服务器未返回此条目的跳过设置目标。"
     },
     "transcode": {
+      "customQuality": "NAS 自定义画质",
+      "customQualityDescription": "选择 NAS 提供的分辨率和码率；选择普通画质预设后退出自定义模式。",
+      "noQualities": "此媒体没有返回 NAS 自定义画质参数。",
       "nasProxy": "此网盘通过 NAS 代理播放",
       "nasProxyDescription": "关闭时使用网盘源播放；按账号和网盘类型分别保存此设置。",
       "title": "飞牛影视转码",

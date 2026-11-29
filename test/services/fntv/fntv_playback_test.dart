@@ -107,6 +107,11 @@ void main() {
         }
         if (path.endsWith('/stream')) {
           return envelope({
+            'qualities': [
+              {'resolution': '1080p', 'bitrate': 8000000},
+              {'resolution': '720p', 'bitrate': 4000000},
+              {'resolution': '720p', 'bitrate': 3000000},
+            ],
             'file_stream': file,
             'video_stream': {...video, 'color_range_type': colorRange},
             'audio_streams': audio,
@@ -125,6 +130,25 @@ void main() {
         }
         if (path.endsWith('/play/play')) {
           return envelope({'play_link': '/hls/session/master.m3u8'}, code: transcodeCode);
+        }
+        if (path.endsWith('/media/p') && jsonDecode(request.body)['req'] == 'media.transcodeStatis') {
+          return envelope({
+            'transcoded': true,
+            'resolution': '720p',
+            'bitrate': 2000000,
+            'audio': {'encoder': 'aac', 'channels': 2},
+            'video': {
+              'encoder': 'hevc',
+              'decodeMethod': 1,
+              'encodeMethod': 2,
+              'dynamicRange': 'sdr',
+              'selectedGpu': 'Intel',
+              'transcodingRate': '2.5',
+              'droppedFrames': 3,
+              'corruptedFrames': 0,
+            },
+            'transcodingReason': [1, 6],
+          });
         }
         if (path.endsWith('/play/record') && failRecord) return http.Response('', 500);
         return envelope(<String, dynamic>{});
@@ -254,6 +278,58 @@ void main() {
     expect(result.mediaInfo!.subtitleTracks.single.selected, isFalse);
   });
 
+  test('custom NAS rendition uses advertised parameters, preserves resume, and never transcodes downloads', () async {
+    const quality = FnTVQuality(resolution: '720p', bitrate: 3000000);
+    await const FnTVPlaybackPreferences(customQuality: quality).save(connection().accountScope);
+    final result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(
+        metadata: item(),
+        selectedMediaIndex: 0,
+        startPosition: const Duration(seconds: 19),
+      ),
+    );
+    final body = jsonDecode(requests.lastWhere((request) => request.url.path.endsWith('/play/play')).body);
+    expect(body['resolution'], '720p');
+    expect(body['bitrate'], 3000000);
+    expect(body['startTimestamp'], 19);
+    expect(result.isTranscoding, isTrue);
+    expect(client.playback.sessions[result.playSessionId]!.customQuality, quality);
+    expect(FnTVPlaybackPreferences.read('another-account').customQuality, isNull);
+    requests.clear();
+    final download = await client.resolveDownload(item());
+    expect(download.videoUrl, contains('/media/range/'));
+    expect(requests.any((request) => request.url.path.endsWith('/play/play')), isFalse);
+  });
+
+  test('missing exact bitrate keeps the advertised resolution, missing resolution uses NAS default', () async {
+    for (final (saved, resolution, bitrate) in [
+      (const FnTVQuality(resolution: '720p', bitrate: 6000000), '720p', 4000000),
+      (const FnTVQuality(resolution: '2160p', bitrate: 20000000), '1080p', 8000000),
+    ]) {
+      await FnTVPlaybackPreferences(customQuality: saved).save(connection().accountScope);
+      await client.getPlaybackInitialization(PlaybackInitializationOptions(metadata: item(), selectedMediaIndex: 0));
+      final body = jsonDecode(requests.lastWhere((request) => request.url.path.endsWith('/play/play')).body);
+      expect(body['resolution'], resolution);
+      expect(body['bitrate'], bitrate);
+    }
+  });
+
+  test('refused custom quality stays explicit and clearing it restores original playback', () async {
+    const preferences = FnTVPlaybackPreferences(customQuality: FnTVQuality(resolution: '720p', bitrate: 3000000));
+    await preferences.save(connection().accountScope);
+    transcodeCode = 8192;
+    await expectLater(
+      client.getPlaybackInitialization(PlaybackInitializationOptions(metadata: item(), selectedMediaIndex: 0)),
+      throwsException,
+    );
+    await preferences.withoutCustomQuality().save(connection().accountScope);
+    final original = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(metadata: item(), selectedMediaIndex: 0),
+    );
+    expect(original.isTranscoding, isFalse);
+    expect(client.playback.sessions[original.playSessionId]!.customQuality, isNull);
+  });
+
   test('transcoding maps Plezy resolution to FN labels and quits even when final report fails', () async {
     final result = await client.getPlaybackInitialization(
       PlaybackInitializationOptions(
@@ -283,6 +359,46 @@ void main() {
     );
     expect(jsonDecode(requests.last.body)['req'], 'media.quit');
     expect(client.playback.sessions, isEmpty);
+  });
+
+  test('NAS diagnostics use the active HLS link and a stable request ID', () async {
+    final result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(
+        metadata: item(),
+        selectedMediaIndex: 0,
+        qualityPreset: TranscodeQualityPreset.p720_2mbps,
+      ),
+    );
+    final status = await client.playback.transcodeStatus(result.playSessionId!);
+    await client.playback.transcodeStatus(result.playSessionId!);
+    final diagnostics = requests
+        .where((r) => r.url.path.endsWith('/media/p') && jsonDecode(r.body)['req'] == 'media.transcodeStatis')
+        .toList();
+    expect(diagnostics, hasLength(2));
+    expect(jsonDecode(diagnostics.first.body), jsonDecode(diagnostics.last.body));
+    expect(jsonDecode(diagnostics.first.body)['playLink'], '/hls/session/master.m3u8');
+    expect(status!.transcoded, isTrue);
+    expect(status.resolution, '720p');
+    expect(status.bitrate, 2000000);
+    expect(status.audioChannels, 2);
+    expect(status.decodeMethod, 1);
+    expect(status.encodeMethod, 2);
+    expect(status.rate, '2.5');
+    expect(status.droppedFrames, 3);
+    expect(status.reasons, [1, 6]);
+    await client.playback.discard(result.playSessionId!);
+    final count = requests.length;
+    expect(await client.playback.transcodeStatus(result.playSessionId!), isNull);
+    expect(requests, hasLength(count));
+  });
+
+  test('direct playback does not request NAS transcode diagnostics', () async {
+    final result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(metadata: item(), selectedMediaIndex: 0),
+    );
+    final count = requests.length;
+    expect(await client.playback.transcodeStatus(result.playSessionId!), isNull);
+    expect(requests, hasLength(count));
   });
 
   test('account codec and color overrides force NAS transcoding and preserve playback position', () async {

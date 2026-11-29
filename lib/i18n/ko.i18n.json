@@ -2559,6 +2559,28 @@
     "copied": ""
   },
   "fntv": {
+    "status": {
+      "title": "",
+      "software": "",
+      "mode": "",
+      "transcoded": "",
+      "notTranscoded": "",
+      "video": "",
+      "audio": "",
+      "decode": "",
+      "encode": "",
+      "rate": "",
+      "dropped": "",
+      "corrupted": "",
+      "reasons": "",
+      "unavailable": "",
+      "reasonQuality": "",
+      "reasonBurn": "",
+      "reasonVtt": "",
+      "reasonVideo": "",
+      "reasonAudio": "",
+      "reasonToneMapping": ""
+    },
     "certificates": {
       "title": "",
       "confirmTitle": "",
@@ -2628,6 +2650,9 @@
       "unavailable": "The server did not return a configuration target for this item."
     },
     "transcode": {
+      "customQuality": "",
+      "customQualityDescription": "",
+      "noQualities": "",
       "nasProxy": "",
       "nasProxyDescription": "",
       "title": "FN TV transcoding",

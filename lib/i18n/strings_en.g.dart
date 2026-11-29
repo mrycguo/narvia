@@ -6184,6 +6184,7 @@ class Translations$fntv$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+	late final Translations$fntv$status$en status = Translations$fntv$status$en.internal(_root);
 	late final Translations$fntv$certificates$en certificates = Translations$fntv$certificates$en.internal(_root);
 
 	/// en: 'Could not read or update login history.'
@@ -8173,6 +8174,75 @@ class Translations$services$libraryFilter$en {
 	String get noLibraries => 'No libraries available';
 }
 
+// Path: fntv.status
+class Translations$fntv$status$en {
+	Translations$fntv$status$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'NAS transcode status'
+	String get title => 'NAS transcode status';
+
+	/// en: 'Software'
+	String get software => 'Software';
+
+	/// en: 'Processing'
+	String get mode => 'Processing';
+
+	/// en: 'Transcoding'
+	String get transcoded => 'Transcoding';
+
+	/// en: 'No re-encoding'
+	String get notTranscoded => 'No re-encoding';
+
+	/// en: 'Video codec'
+	String get video => 'Video codec';
+
+	/// en: 'Audio codec'
+	String get audio => 'Audio codec';
+
+	/// en: 'Decode method'
+	String get decode => 'Decode method';
+
+	/// en: 'Encode method'
+	String get encode => 'Encode method';
+
+	/// en: 'Transcode rate'
+	String get rate => 'Transcode rate';
+
+	/// en: 'Dropped frames'
+	String get dropped => 'Dropped frames';
+
+	/// en: 'Corrupted frames'
+	String get corrupted => 'Corrupted frames';
+
+	/// en: 'Transcode reasons'
+	String get reasons => 'Transcode reasons';
+
+	/// en: 'Transcode status is not available.'
+	String get unavailable => 'Transcode status is not available.';
+
+	/// en: 'Lower quality'
+	String get reasonQuality => 'Lower quality';
+
+	/// en: 'Subtitle burn-in'
+	String get reasonBurn => 'Subtitle burn-in';
+
+	/// en: 'WebVTT subtitle conversion'
+	String get reasonVtt => 'WebVTT subtitle conversion';
+
+	/// en: 'Video format'
+	String get reasonVideo => 'Video format';
+
+	/// en: 'Audio format'
+	String get reasonAudio => 'Audio format';
+
+	/// en: 'Tone mapping'
+	String get reasonToneMapping => 'Tone mapping';
+}
+
 // Path: fntv.certificates
 class Translations$fntv$certificates$en {
 	Translations$fntv$certificates$en.internal(this._root);
@@ -8372,6 +8442,15 @@ class Translations$fntv$transcode$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// en: 'NAS custom quality'
+	String get customQuality => 'NAS custom quality';
+
+	/// en: 'Choose a resolution and bitrate provided by the NAS. Choosing a standard preset exits custom mode.'
+	String get customQualityDescription => 'Choose a resolution and bitrate provided by the NAS. Choosing a standard preset exits custom mode.';
+
+	/// en: 'This media has no advertised NAS quality profiles.'
+	String get noQualities => 'This media has no advertised NAS quality profiles.';
 
 	/// en: 'Use NAS proxy for this cloud provider'
 	String get nasProxy => 'Use NAS proxy for this cloud provider';
@@ -10741,6 +10820,26 @@ extension on Translations {
 			'deepLinks.openAsProfile' => ({required Object name}) => 'Open as ${name}',
 			'deepLinks.copy' => 'Copy',
 			'deepLinks.copied' => 'Link copied',
+			'fntv.status.title' => 'NAS transcode status',
+			'fntv.status.software' => 'Software',
+			'fntv.status.mode' => 'Processing',
+			'fntv.status.transcoded' => 'Transcoding',
+			'fntv.status.notTranscoded' => 'No re-encoding',
+			'fntv.status.video' => 'Video codec',
+			'fntv.status.audio' => 'Audio codec',
+			'fntv.status.decode' => 'Decode method',
+			'fntv.status.encode' => 'Encode method',
+			'fntv.status.rate' => 'Transcode rate',
+			'fntv.status.dropped' => 'Dropped frames',
+			'fntv.status.corrupted' => 'Corrupted frames',
+			'fntv.status.reasons' => 'Transcode reasons',
+			'fntv.status.unavailable' => 'Transcode status is not available.',
+			'fntv.status.reasonQuality' => 'Lower quality',
+			'fntv.status.reasonBurn' => 'Subtitle burn-in',
+			'fntv.status.reasonVtt' => 'WebVTT subtitle conversion',
+			'fntv.status.reasonVideo' => 'Video format',
+			'fntv.status.reasonAudio' => 'Audio format',
+			'fntv.status.reasonToneMapping' => 'Tone mapping',
 			'fntv.certificates.title' => 'Server certificate trust',
 			'fntv.certificates.confirmTitle' => 'Trust this server certificate?',
 			'fntv.certificates.warning' => 'Verify the SHA-256 fingerprint through a trusted channel before continuing. This exception applies only to this HTTPS host, port and certificate.',
@@ -10797,6 +10896,9 @@ extension on Translations {
 			'fntv.skip.useRemaining' => 'Use remaining playback time',
 			'fntv.skip.reset' => 'Reset both to zero',
 			'fntv.skip.unavailable' => 'The server did not return a configuration target for this item.',
+			'fntv.transcode.customQuality' => 'NAS custom quality',
+			'fntv.transcode.customQualityDescription' => 'Choose a resolution and bitrate provided by the NAS. Choosing a standard preset exits custom mode.',
+			'fntv.transcode.noQualities' => 'This media has no advertised NAS quality profiles.',
 			'fntv.transcode.nasProxy' => 'Use NAS proxy for this cloud provider',
 			'fntv.transcode.nasProxyDescription' => 'Off uses the provider source. This preference is saved separately for each account and cloud provider.',
 			'fntv.transcode.title' => 'FN TV transcoding',

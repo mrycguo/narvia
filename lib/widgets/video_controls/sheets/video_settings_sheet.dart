@@ -775,10 +775,11 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
     if (showVersions) values.add(_selectedVersionLabel());
     if (_state.serverSupportsTranscoding) {
       values.add(
-        qualityPresetLabel(
-          _state.selectedQualityPreset,
-          sourceBitrateKbps: showVersions ? null : _selectedSourceBitrateKbps(),
-        ),
+        _state.customQualityLabel ??
+            qualityPresetLabel(
+              _state.selectedQualityPreset,
+              sourceBitrateKbps: showVersions ? null : _selectedSourceBitrateKbps(),
+            ),
       );
     }
     return values.join(' / ');
@@ -1269,6 +1270,8 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
       availableVersions: _state.availableVersions,
       selectedMediaIndex: _state.selectedMediaIndex,
       selectedQualityPreset: _state.selectedQualityPreset,
+      customQualityLabel: _state.customQualityLabel,
+      onEditCustomQuality: _state.onEditFnTVTranscode,
       serverSupportsTranscoding: _state.serverSupportsTranscoding,
       sourceDurationMs: _state.sourceDurationMs,
       onVersionSelected: (index) => _state.onSwitchVersion?.call(index),

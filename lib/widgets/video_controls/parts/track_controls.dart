@@ -168,6 +168,7 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
       availableVersions: versionQuality.availableVersions,
       selectedMediaIndex: widget.selectedMediaIndex,
       selectedQualityPreset: widget.selectedQualityPreset,
+      customQualityLabel: _fnTVCustomQualityLabel(),
       serverSupportsTranscoding: versionQuality.serverSupportsTranscoding,
       isTranscoding: versionQuality.isTranscoding,
       sourceAudioTracks: versionQuality.sourceAudioTracks,
@@ -231,6 +232,18 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
     );
   }
 
+  String? _fnTVCustomQualityLabel() {
+    if (widget.metadata.backend != MediaBackend.fntv || widget.isOfflinePlayback) return null;
+    final serverId = widget.metadata.serverId;
+    if (serverId == null) return null;
+    final client = context.read<MultiServerProvider>().serverManager.getClient(ServerId(serverId));
+    if (client is! FnTVClient) return null;
+    final session = client.playback.sessions.values
+        .where((session) => session.itemId == widget.metadata.id && !session.stopped)
+        .lastOrNull;
+    return session?.customQuality?.label;
+  }
+
   Future<void> _editFnTVTranscode() async {
     final serverId = widget.metadata.serverId;
     final reload = widget.onFnTVTranscodeSettingsChanged;
@@ -257,6 +270,16 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
         builder: (_) => FnTVTranscodeDialog(
           preferences: original,
           cloudProvider: cloudProvider,
+          qualities: FnTVQuality.available(session?.stream ?? const {}),
+          loadStatus: session?.playLink == null
+              ? null
+              : () async {
+                  if (!isCurrent()) return null;
+                  final active = client.playback.sessions.values
+                      .where((session) => session.itemId == widget.metadata.id && !session.stopped)
+                      .lastOrNull;
+                  return active == null ? null : await client.playback.transcodeStatus(active.id);
+                },
           onSave: (updated) async {
             if (!isCurrent()) return false;
             if (updated.sameAs(original)) return true;

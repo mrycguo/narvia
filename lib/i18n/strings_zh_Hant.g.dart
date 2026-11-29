@@ -2458,6 +2458,7 @@ class _Translations$fntv$zh_Hant extends Translations$fntv$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Translations$fntv$status$zh_Hant status = _Translations$fntv$status$zh_Hant._(_root);
 	@override late final _Translations$fntv$certificates$zh_Hant certificates = _Translations$fntv$certificates$zh_Hant._(_root);
 	@override String get historyError => '無法讀取或更新登入歷史。';
 	@override String get loginHistory => '登入歷史';
@@ -3409,6 +3410,35 @@ class _Translations$services$libraryFilter$zh_Hant extends Translations$services
 	@override String get noLibraries => '沒有可用的媒體庫';
 }
 
+// Path: fntv.status
+class _Translations$fntv$status$zh_Hant extends Translations$fntv$status$zh {
+	_Translations$fntv$status$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'NAS 轉碼狀態';
+	@override String get software => '軟體';
+	@override String get mode => '處理方式';
+	@override String get transcoded => '正在轉碼';
+	@override String get notTranscoded => '未重新編碼';
+	@override String get video => '視訊編碼';
+	@override String get audio => '音訊編碼';
+	@override String get decode => '解碼方式';
+	@override String get encode => '編碼方式';
+	@override String get rate => '轉碼速度';
+	@override String get dropped => '丟棄影格';
+	@override String get corrupted => '損壞影格';
+	@override String get reasons => '轉碼原因';
+	@override String get unavailable => '暫時無法取得轉碼狀態。';
+	@override String get reasonQuality => '降低畫質';
+	@override String get reasonBurn => '字幕燒錄';
+	@override String get reasonVtt => '字幕轉換為 WebVTT';
+	@override String get reasonVideo => '視訊格式';
+	@override String get reasonAudio => '音訊格式';
+	@override String get reasonToneMapping => '色調對映';
+}
+
 // Path: fntv.certificates
 class _Translations$fntv$certificates$zh_Hant extends Translations$fntv$certificates$zh {
 	_Translations$fntv$certificates$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
@@ -3516,6 +3546,9 @@ class _Translations$fntv$transcode$zh_Hant extends Translations$fntv$transcode$z
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override String get customQuality => 'NAS 自訂畫質';
+	@override String get customQualityDescription => '選擇 NAS 提供的解析度和位元率；選擇一般畫質預設後退出自訂模式。';
+	@override String get noQualities => '此媒體沒有回傳 NAS 自訂畫質參數。';
 	@override String get nasProxy => '此網盤透過 NAS 代理播放';
 	@override String get nasProxyDescription => '關閉時使用網盤來源播放；按帳號和網盤類型分別儲存此設定。';
 	@override String get title => '飛牛影視轉碼';
@@ -5844,6 +5877,26 @@ extension on TranslationsZhHant {
 			'addServer.redirectDifferentHost' => ({required Object product}) => '伺服器重新導向至不同的主機。請直接輸入最終的 ${product} URL。',
 			'addServer.redirectInsecure' => '伺服器從 HTTPS 重新導向至不安全的 URL',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => '伺服器重新導向至不支援的 URL。請直接輸入最終的 ${product} URL。',
+			'fntv.status.title' => 'NAS 轉碼狀態',
+			'fntv.status.software' => '軟體',
+			'fntv.status.mode' => '處理方式',
+			'fntv.status.transcoded' => '正在轉碼',
+			'fntv.status.notTranscoded' => '未重新編碼',
+			'fntv.status.video' => '視訊編碼',
+			'fntv.status.audio' => '音訊編碼',
+			'fntv.status.decode' => '解碼方式',
+			'fntv.status.encode' => '編碼方式',
+			'fntv.status.rate' => '轉碼速度',
+			'fntv.status.dropped' => '丟棄影格',
+			'fntv.status.corrupted' => '損壞影格',
+			'fntv.status.reasons' => '轉碼原因',
+			'fntv.status.unavailable' => '暫時無法取得轉碼狀態。',
+			'fntv.status.reasonQuality' => '降低畫質',
+			'fntv.status.reasonBurn' => '字幕燒錄',
+			'fntv.status.reasonVtt' => '字幕轉換為 WebVTT',
+			'fntv.status.reasonVideo' => '視訊格式',
+			'fntv.status.reasonAudio' => '音訊格式',
+			'fntv.status.reasonToneMapping' => '色調對映',
 			'fntv.certificates.title' => '伺服器憑證信任',
 			'fntv.certificates.confirmTitle' => '信任此伺服器憑證？',
 			'fntv.certificates.warning' => '請先透過可信管道核對 SHA-256 指紋。此信任僅適用於目前 HTTPS 主機、連接埠和憑證。',
@@ -5900,6 +5953,9 @@ extension on TranslationsZhHant {
 			'fntv.skip.useRemaining' => '使用目前剩餘時長',
 			'fntv.skip.reset' => '全部重設為零',
 			'fntv.skip.unavailable' => '伺服器未傳回此項目的跳過設定目標。',
+			'fntv.transcode.customQuality' => 'NAS 自訂畫質',
+			'fntv.transcode.customQualityDescription' => '選擇 NAS 提供的解析度和位元率；選擇一般畫質預設後退出自訂模式。',
+			'fntv.transcode.noQualities' => '此媒體沒有回傳 NAS 自訂畫質參數。',
 			'fntv.transcode.nasProxy' => '此網盤透過 NAS 代理播放',
 			'fntv.transcode.nasProxyDescription' => '關閉時使用網盤來源播放；按帳號和網盤類型分別儲存此設定。',
 			'fntv.transcode.title' => '飛牛影視轉碼',

@@ -17,6 +17,7 @@ class TrackControlsState {
   final List<MediaVersion> availableVersions;
   final int selectedMediaIndex;
   final TranscodeQualityPreset selectedQualityPreset;
+  final String? customQualityLabel;
   final bool serverSupportsTranscoding;
   final bool isTranscoding;
   final List<MediaAudioTrack> sourceAudioTracks;
@@ -91,6 +92,7 @@ class TrackControlsState {
     this.availableVersions = const [],
     this.selectedMediaIndex = 0,
     this.selectedQualityPreset = TranscodeQualityPreset.original,
+    this.customQualityLabel,
     this.serverSupportsTranscoding = false,
     this.isTranscoding = false,
     this.sourceAudioTracks = const [],
