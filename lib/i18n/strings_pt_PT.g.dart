@@ -2506,6 +2506,9 @@ class _Translations$fntv$pt_PT extends Translations$fntv$pt {
 	@override String get liveSources => 'Playback sources';
 	@override late final _Translations$fntv$skip$pt_PT skip = _Translations$fntv$skip$pt_PT._(_root);
 	@override late final _Translations$fntv$transcode$pt_PT transcode = _Translations$fntv$transcode$pt_PT._(_root);
+	@override String get browserSignIn => 'Authorize with fnOS';
+	@override String get browserDescription => 'Use the fnOS address or FN Connect entry. Sign in and authorize FN TV in a private browser window.';
+	@override String get browserUnavailable => 'The authorization page could not load. Check the fnOS address and access code, then retry.';
 }
 
 // Path: appIcon.names
@@ -5832,6 +5835,9 @@ extension on TranslationsPtPt {
 			'fntv.transcode.sdr' => 'Force SDR color',
 			'fntv.transcode.description' => 'Save for this FN TV account on this device and restart at the current position. Either option uses NAS transcoding.',
 			'fntv.transcode.failed' => 'Playback did not restart. The previous options have been restored.',
+			'fntv.browserSignIn' => 'Authorize with fnOS',
+			'fntv.browserDescription' => 'Use the fnOS address or FN Connect entry. Sign in and authorize FN TV in a private browser window.',
+			'fntv.browserUnavailable' => 'The authorization page could not load. Check the fnOS address and access code, then retry.',
 			_ => null,
 		};
 	}

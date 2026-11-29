@@ -2472,6 +2472,9 @@ class _Translations$fntv$zh_Hant extends Translations$fntv$zh {
 	@override String get liveSources => '播放線路';
 	@override late final _Translations$fntv$skip$zh_Hant skip = _Translations$fntv$skip$zh_Hant._(_root);
 	@override late final _Translations$fntv$transcode$zh_Hant transcode = _Translations$fntv$transcode$zh_Hant._(_root);
+	@override String get browserSignIn => '透過 fnOS 授權登入';
+	@override String get browserDescription => '使用 fnOS 位址或 FN Connect 入口，在隔離的網頁中登入並授權飛牛影視。';
+	@override String get browserUnavailable => '授權頁面載入失敗，請檢查 fnOS 位址和存取碼後重試。';
 }
 
 // Path: appIcon.names
@@ -5866,6 +5869,9 @@ extension on TranslationsZhHant {
 			'fntv.transcode.sdr' => '強制 SDR 色彩',
 			'fntv.transcode.description' => '依目前裝置的飛牛帳號儲存，並從目前位置重新播放。開啟任一選項都會使用 NAS 轉碼。',
 			'fntv.transcode.failed' => '播放未能重新啟動，已還原原本的選項。',
+			'fntv.browserSignIn' => '透過 fnOS 授權登入',
+			'fntv.browserDescription' => '使用 fnOS 位址或 FN Connect 入口，在隔離的網頁中登入並授權飛牛影視。',
+			'fntv.browserUnavailable' => '授權頁面載入失敗，請檢查 fnOS 位址和存取碼後重試。',
 			_ => null,
 		};
 	}

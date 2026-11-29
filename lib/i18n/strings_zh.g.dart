@@ -2471,6 +2471,9 @@ class Translations$fntv$zh extends Translations$fntv$en {
 	@override String get liveSources => '播放线路';
 	@override late final Translations$fntv$skip$zh skip = Translations$fntv$skip$zh.internal(_root);
 	@override late final Translations$fntv$transcode$zh transcode = Translations$fntv$transcode$zh.internal(_root);
+	@override String get browserSignIn => '通过 fnOS 授权登录';
+	@override String get browserDescription => '使用 fnOS 地址或 FN Connect 入口，在隔离的网页中登录并授权飞牛影视。';
+	@override String get browserUnavailable => '授权页面加载失败，请检查 fnOS 地址和访问码后重试。';
 }
 
 // Path: appIcon.names
@@ -5865,6 +5868,9 @@ extension on TranslationsZh {
 			'fntv.transcode.sdr' => '强制 SDR 色彩',
 			'fntv.transcode.description' => '按当前设备的飞牛账号保存，并从当前位置重新播放。开启任一选项都会使用 NAS 转码。',
 			'fntv.transcode.failed' => '播放未能重新启动，已恢复原来的选项。',
+			'fntv.browserSignIn' => '通过 fnOS 授权登录',
+			'fntv.browserDescription' => '使用 fnOS 地址或 FN Connect 入口，在隔离的网页中登录并授权飞牛影视。',
+			'fntv.browserUnavailable' => '授权页面加载失败，请检查 fnOS 地址和访问码后重试。',
 			_ => null,
 		};
 	}

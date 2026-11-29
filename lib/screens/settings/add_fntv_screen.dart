@@ -12,6 +12,9 @@ import '../../profiles/profile.dart';
 import '../../profiles/profile_connection.dart';
 import '../../services/fntv/fntv_auth_service.dart';
 import '../../services/fntv/fntv_gateway_service.dart';
+import '../../services/fntv/fntv_nas_authorization.dart';
+import '../../utils/platform_detector.dart';
+import '../fntv/fntv_authorization_screen.dart';
 import '../../services/storage_service.dart';
 import '../../widgets/focused_scroll_scaffold.dart';
 import '../profile/profile_switch_screen.dart';
@@ -31,6 +34,7 @@ class _AddFnTVScreenState extends State<AddFnTVScreen> {
   final _accessCode = TextEditingController();
   final _form = GlobalKey<FormState>();
   bool _fnConnect = false;
+  bool _browserSignIn = false;
   bool _busy = false;
   bool _rememberPassword = false;
   String? _error;
@@ -46,7 +50,10 @@ class _AddFnTVScreenState extends State<AddFnTVScreen> {
 
   Future<void> _signIn() async {
     if (_busy) return;
-    if ([_url.text, _username.text, _password.text].any((value) => value.trim().isEmpty)) {
+    if ([
+      _url.text,
+      if (!_browserSignIn) ...[_username.text, _password.text],
+    ].any((value) => value.trim().isEmpty)) {
       setState(() => _error = t.fntv.requiredField);
       return;
     }
@@ -61,15 +68,27 @@ class _AddFnTVScreenState extends State<AddFnTVScreen> {
       final storage = context.read<StorageService>();
       final input = _url.text.trim();
       final baseUrl = FnTVGatewayService.resolveAddress(input, fnConnect: _fnConnect);
-      connection = await auth.authenticateByName(
-        baseUrl: baseUrl,
-        username: _username.text.trim(),
-        password: _password.text,
-        accessCode: _accessCode.text,
-        deviceId: await storage.getOrCreateClientIdentifier(),
-      );
+      final deviceId = await storage.getOrCreateClientIdentifier();
+      if (_browserSignIn) {
+        final flow = await FnTVNasAuthorization.prepare(baseUrl: baseUrl, accessCode: _accessCode.text);
+        if (!mounted) return;
+        connection = await Navigator.of(context).push<FnTVConnection>(
+          MaterialPageRoute(
+            builder: (_) => FnTVAuthorizationScreen(flow: flow, deviceId: deviceId),
+          ),
+        );
+        if (connection == null) return;
+      } else {
+        connection = await auth.authenticateByName(
+          baseUrl: baseUrl,
+          username: _username.text.trim(),
+          password: _password.text,
+          accessCode: _accessCode.text,
+          deviceId: deviceId,
+        );
+      }
       if (!mounted) return;
-      if (_rememberPassword) connection = connection.copyWith(rememberedPassword: _password.text);
+      if (!_browserSignIn && _rememberPassword) connection = connection.copyWith(rememberedPassword: _password.text);
       final active = context.read<ActiveProfileProvider>();
       await active.initialize();
       if (!mounted) return;
@@ -140,6 +159,19 @@ class _AddFnTVScreenState extends State<AddFnTVScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (!PlatformDetector.isAppleTV())
+                      SwitchListTile(
+                        value: _browserSignIn,
+                        onChanged: _busy
+                            ? null
+                            : (value) => setState(() {
+                                _browserSignIn = value;
+                                _error = null;
+                              }),
+                        title: Text(t.fntv.browserSignIn),
+                        subtitle: Text(t.fntv.browserDescription),
+                        contentPadding: EdgeInsets.zero,
+                      ),
                     SwitchListTile(
                       value: _fnConnect,
                       onChanged: _busy ? null : (value) => setState(() => _fnConnect = value),
@@ -157,22 +189,24 @@ class _AddFnTVScreenState extends State<AddFnTVScreen> {
                       keyboardType: TextInputType.url,
                       textInputAction: TextInputAction.next,
                     ),
-                    const SizedBox(height: 16),
-                    FocusableTextField(
-                      controller: _username,
-                      enabled: !_busy,
-                      decoration: InputDecoration(labelText: t.addServer.username),
-                      textInputAction: TextInputAction.next,
-                    ),
-                    const SizedBox(height: 16),
-                    FocusableTextField(
-                      controller: _password,
-                      enabled: !_busy,
-                      obscureText: true,
-                      decoration: InputDecoration(labelText: t.addServer.password),
-                      textInputAction: TextInputAction.done,
-                      onSubmitted: (_) => _signIn(),
-                    ),
+                    if (!_browserSignIn) ...[
+                      const SizedBox(height: 16),
+                      FocusableTextField(
+                        controller: _username,
+                        enabled: !_busy,
+                        decoration: InputDecoration(labelText: t.addServer.username),
+                        textInputAction: TextInputAction.next,
+                      ),
+                      const SizedBox(height: 16),
+                      FocusableTextField(
+                        controller: _password,
+                        enabled: !_busy,
+                        obscureText: true,
+                        decoration: InputDecoration(labelText: t.addServer.password),
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => _signIn(),
+                      ),
+                    ],
                     const SizedBox(height: 16),
                     FocusableTextField(
                       controller: _accessCode,
@@ -182,12 +216,13 @@ class _AddFnTVScreenState extends State<AddFnTVScreen> {
                       textInputAction: TextInputAction.next,
                     ),
                     const SizedBox(height: 12),
-                    CheckboxListTile(
-                      value: _rememberPassword,
-                      onChanged: _busy ? null : (value) => setState(() => _rememberPassword = value ?? false),
-                      title: Text(t.fntv.rememberPassword),
-                      contentPadding: EdgeInsets.zero,
-                    ),
+                    if (!_browserSignIn)
+                      CheckboxListTile(
+                        value: _rememberPassword,
+                        onChanged: _busy ? null : (value) => setState(() => _rememberPassword = value ?? false),
+                        title: Text(t.fntv.rememberPassword),
+                        contentPadding: EdgeInsets.zero,
+                      ),
                     if (_error != null)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12),

@@ -2619,6 +2619,9 @@
       "sdr": "强制 SDR 色彩",
       "description": "按当前设备的飞牛账号保存，并从当前位置重新播放。开启任一选项都会使用 NAS 转码。",
       "failed": "播放未能重新启动，已恢复原来的选项。"
-    }
+    },
+    "browserSignIn": "通过 fnOS 授权登录",
+    "browserDescription": "使用 fnOS 地址或 FN Connect 入口，在隔离的网页中登录并授权飞牛影视。",
+    "browserUnavailable": "授权页面加载失败，请检查 fnOS 地址和访问码后重试。"
   }
 }

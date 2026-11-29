@@ -100,6 +100,8 @@ dependencies:
   openwatchparty: ^1.1.0
   # The connector passed to openwatchparty, which logs relay connect failures.
   web_socket: ^1.0.1
+  # First upstream version with a Linux WebView backend; pin the full native matrix.
+  flutter_inappwebview: 6.2.0-beta.3
 
 dev_dependencies:
   archive: ^4.0.9

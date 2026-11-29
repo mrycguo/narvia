@@ -6217,6 +6217,15 @@ class Translations$fntv$en {
 
 	late final Translations$fntv$skip$en skip = Translations$fntv$skip$en.internal(_root);
 	late final Translations$fntv$transcode$en transcode = Translations$fntv$transcode$en.internal(_root);
+
+	/// en: 'Authorize with fnOS'
+	String get browserSignIn => 'Authorize with fnOS';
+
+	/// en: 'Use the fnOS address or FN Connect entry. Sign in and authorize FN TV in a private browser window.'
+	String get browserDescription => 'Use the fnOS address or FN Connect entry. Sign in and authorize FN TV in a private browser window.';
+
+	/// en: 'The authorization page could not load. Check the fnOS address and access code, then retry.'
+	String get browserUnavailable => 'The authorization page could not load. Check the fnOS address and access code, then retry.';
 }
 
 // Path: appIcon.names
@@ -10729,6 +10738,9 @@ extension on Translations {
 			'fntv.transcode.sdr' => 'Force SDR color',
 			'fntv.transcode.description' => 'Save for this FN TV account on this device and restart at the current position. Either option uses NAS transcoding.',
 			'fntv.transcode.failed' => 'Playback did not restart. The previous options have been restored.',
+			'fntv.browserSignIn' => 'Authorize with fnOS',
+			'fntv.browserDescription' => 'Use the fnOS address or FN Connect entry. Sign in and authorize FN TV in a private browser window.',
+			'fntv.browserUnavailable' => 'The authorization page could not load. Check the fnOS address and access code, then retry.',
 			_ => null,
 		};
 	}
