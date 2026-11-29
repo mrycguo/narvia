@@ -93,6 +93,7 @@ class TranslationsDa extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$seerr$da seerr = _Translations$seerr$da._(_root);
 	@override late final _Translations$services$da services = _Translations$services$da._(_root);
 	@override late final _Translations$addServer$da addServer = _Translations$addServer$da._(_root);
+	@override late final _Translations$fntv$da fntv = _Translations$fntv$da._(_root);
 }
 
 // Path: app
@@ -2457,6 +2458,16 @@ class _Translations$addServer$da extends Translations$addServer$en {
 	@override String redirectDifferentHost({required Object product}) => 'Serveren videresendte til en anden vært. Indtast den endelige ${product}-URL direkte.';
 	@override String get redirectInsecure => 'Serveren videresendte fra HTTPS til en usikker URL';
 	@override String redirectUnsupportedEnterFinal({required Object product}) => 'Serveren videresendte til en URL, der ikke understøttes. Indtast den endelige ${product}-URL direkte.';
+}
+
+// Path: fntv
+class _Translations$fntv$da extends Translations$fntv$en {
+	_Translations$fntv$da._(TranslationsDa root) : this._root = root, super.internal(root);
+
+	final TranslationsDa _root; // ignore: unused_field
+
+	// Translations
+	@override String get liveSources => 'Playback sources';
 }
 
 // Path: appIcon.names
@@ -5709,6 +5720,7 @@ extension on TranslationsDa {
 			'addServer.redirectDifferentHost' => ({required Object product}) => 'Serveren videresendte til en anden vært. Indtast den endelige ${product}-URL direkte.',
 			'addServer.redirectInsecure' => 'Serveren videresendte fra HTTPS til en usikker URL',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => 'Serveren videresendte til en URL, der ikke understøttes. Indtast den endelige ${product}-URL direkte.',
+			'fntv.liveSources' => 'Playback sources',
 			_ => null,
 		};
 	}

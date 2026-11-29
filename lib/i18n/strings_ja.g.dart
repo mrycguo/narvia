@@ -93,6 +93,7 @@ class TranslationsJa extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$seerr$ja seerr = _Translations$seerr$ja._(_root);
 	@override late final _Translations$services$ja services = _Translations$services$ja._(_root);
 	@override late final _Translations$addServer$ja addServer = _Translations$addServer$ja._(_root);
+	@override late final _Translations$fntv$ja fntv = _Translations$fntv$ja._(_root);
 }
 
 // Path: app
@@ -2447,6 +2448,16 @@ class _Translations$addServer$ja extends Translations$addServer$en {
 	@override String redirectDifferentHost({required Object product}) => 'サーバーから別のホストにリダイレクトされました。最終的な${product}のURLを直接入力してください。';
 	@override String get redirectInsecure => 'サーバーからHTTPSではない安全でないURLにリダイレクトされました';
 	@override String redirectUnsupportedEnterFinal({required Object product}) => 'サーバーからサポートされていないURLにリダイレクトされました。最終的な${product}のURLを直接入力してください。';
+}
+
+// Path: fntv
+class _Translations$fntv$ja extends Translations$fntv$en {
+	_Translations$fntv$ja._(TranslationsJa root) : this._root = root, super.internal(root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get liveSources => 'Playback sources';
 }
 
 // Path: appIcon.names
@@ -5697,6 +5708,7 @@ extension on TranslationsJa {
 			'addServer.redirectDifferentHost' => ({required Object product}) => 'サーバーから別のホストにリダイレクトされました。最終的な${product}のURLを直接入力してください。',
 			'addServer.redirectInsecure' => 'サーバーからHTTPSではない安全でないURLにリダイレクトされました',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => 'サーバーからサポートされていないURLにリダイレクトされました。最終的な${product}のURLを直接入力してください。',
+			'fntv.liveSources' => 'Playback sources',
 			_ => null,
 		};
 	}

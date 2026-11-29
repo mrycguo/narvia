@@ -66,6 +66,7 @@ class TrackControlsState {
   final VoidCallback? onToggleAmbientLighting;
   final bool canControl;
   final bool isLive;
+  final Future<void> Function()? onSelectLiveSource;
   final bool subtitlesVisible;
   final bool showQueueButton;
   final Function(MediaItem)? onQueueItemSelected;
@@ -131,6 +132,7 @@ class TrackControlsState {
     this.onToggleAmbientLighting,
     this.canControl = true,
     this.isLive = false,
+    this.onSelectLiveSource,
     this.subtitlesVisible = true,
     this.showQueueButton = false,
     this.onQueueItemSelected,

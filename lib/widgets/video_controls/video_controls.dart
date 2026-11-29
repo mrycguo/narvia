@@ -653,6 +653,7 @@ class PlexVideoControls extends StatefulWidget {
 
   /// Whether this is a live TV stream (disables seek, progress, etc.)
   final bool isLive;
+  final Future<void> Function()? onSelectLiveSource;
 
   /// Channel name for live TV display
   final String? liveChannelName;
@@ -752,6 +753,7 @@ class PlexVideoControls extends StatefulWidget {
     this.onShaderChanged,
     this.thumbnailDataBuilder,
     this.isLive = false,
+    this.onSelectLiveSource,
     this.liveChannelName,
     this.captureBuffer,
     this.isAtLiveEdge = true,

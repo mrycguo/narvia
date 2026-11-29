@@ -93,6 +93,7 @@ class TranslationsPt extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final Translations$seerr$pt seerr = Translations$seerr$pt.internal(_root);
 	@override late final Translations$services$pt services = Translations$services$pt.internal(_root);
 	@override late final Translations$addServer$pt addServer = Translations$addServer$pt.internal(_root);
+	@override late final Translations$fntv$pt fntv = Translations$fntv$pt.internal(_root);
 }
 
 // Path: app
@@ -2457,6 +2458,16 @@ class Translations$addServer$pt extends Translations$addServer$en {
 	@override String redirectDifferentHost({required Object product}) => 'O servidor redirecionou para outro host. Insira diretamente a URL final do ${product}.';
 	@override String get redirectInsecure => 'O servidor redirecionou de HTTPS para uma URL insegura';
 	@override String redirectUnsupportedEnterFinal({required Object product}) => 'O servidor redirecionou para uma URL não compatível. Insira diretamente a URL final do ${product}.';
+}
+
+// Path: fntv
+class Translations$fntv$pt extends Translations$fntv$en {
+	Translations$fntv$pt.internal(TranslationsPt root) : this._root = root, super.internal(root);
+
+	final TranslationsPt _root; // ignore: unused_field
+
+	// Translations
+	@override String get liveSources => 'Playback sources';
 }
 
 // Path: appIcon.names
@@ -5709,6 +5720,7 @@ extension on TranslationsPt {
 			'addServer.redirectDifferentHost' => ({required Object product}) => 'O servidor redirecionou para outro host. Insira diretamente a URL final do ${product}.',
 			'addServer.redirectInsecure' => 'O servidor redirecionou de HTTPS para uma URL insegura',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => 'O servidor redirecionou para uma URL não compatível. Insira diretamente a URL final do ${product}.',
+			'fntv.liveSources' => 'Playback sources',
 			_ => null,
 		};
 	}

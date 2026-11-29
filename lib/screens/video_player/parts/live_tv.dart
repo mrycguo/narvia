@@ -167,7 +167,7 @@ extension _VideoPlayerLiveTvMethods on VideoPlayerScreenState {
   /// Resolve the owning live-TV server for [channel] and start a playback
   /// session on it — the shared resolution path for initial launch and
   /// channel zapping (Plex tunes a DVR, Jellyfin negotiates a direct URL).
-  Future<LiveTvPlaybackSession?> _startLiveSession(LiveTvChannel channel) async {
+  Future<LiveTvPlaybackSession?> _startLiveSession(LiveTvChannel channel, {String? sourceGuid}) async {
     final multiServer = context.read<MultiServerProvider>();
     final serverInfo = liveTvServerInfoForChannel(multiServer, channel);
     if (serverInfo == null) {
@@ -179,7 +179,11 @@ extension _VideoPlayerLiveTvMethods on VideoPlayerScreenState {
       appLogger.w('Live TV server ${serverInfo.serverId} is not connected');
       return null;
     }
-    return client.liveTv.startPlayback(channel.key, dvrKey: serverInfo.dvrKey, quality: _selectedQualityPreset);
+    final liveTv = client.liveTv;
+    if (sourceGuid != null) {
+      return liveTv is FnTVLiveTvSupport ? liveTv.startSource(channel.key, sourceGuid: sourceGuid) : null;
+    }
+    return liveTv.startPlayback(channel.key, dvrKey: serverInfo.dvrKey, quality: _selectedQualityPreset);
   }
 
   /// The item that stands in for [channel] once a zap adopts its session.
@@ -591,12 +595,52 @@ extension _VideoPlayerLiveTvMethods on VideoPlayerScreenState {
     await _seekLiveToEpoch(_live.captureBuffer!.seekableEndEpoch);
   }
 
-  Future<void> _switchLiveChannel(int delta) async {
+  Future<void> _selectFnTVLiveSource() async {
+    final session = _live.session;
+    if (session is! FnTVLiveSession || _shuttingDown) return;
+    bool isCurrent() => mounted && !_shuttingDown && identical(_live.session, session);
+    _chromeController.cancelAutoHide();
+    try {
+      final sources = (await session.owner.sources(session.channelId)).where((source) => source.canPlay).toList();
+      if (!isCurrent()) return;
+      if (sources.isEmpty) {
+        showErrorSnackBar(context, t.liveTv.failedToStartChannel);
+        return;
+      }
+      final selected = await showOptionPickerDialog<String>(
+        context,
+        title: t.fntv.liveSources,
+        options: [
+          for (var i = 0; i < sources.length; i++)
+            (
+              icon: sources[i].guid == session.source.guid ? Symbols.check_rounded : Symbols.live_tv_rounded,
+              label: sources[i].title.isEmpty ? '${t.fntv.liveSources} ${i + 1}' : sources[i].title,
+              value: sources[i].guid,
+            ),
+        ],
+      );
+      if (!isCurrent() || selected == null || selected == session.source.guid) return;
+      await _switchLiveChannel(0, sourceGuid: selected);
+    } catch (error) {
+      if (isCurrent()) showErrorSnackBar(context, t.liveTv.channelSwitchFailed(reason: localizedErrorReason(error)));
+    } finally {
+      if (mounted && !_shuttingDown) _chromeController.startAutoHide();
+    }
+  }
+
+  Future<void> _switchLiveChannel(int delta, {String? sourceGuid}) async {
     if (_shuttingDown) return;
     final channels = widget.live?.channels;
-    if (channels == null || channels.isEmpty) return;
     final newIndex = _live.channelIndex + delta;
-    if (newIndex < 0 || newIndex >= channels.length) return;
+    final LiveTvChannel channel;
+    if (sourceGuid != null && delta == 0 && (channels == null || newIndex < 0 || newIndex >= channels.length)) {
+      final initial = widget.live?.channel;
+      if (initial == null) return;
+      channel = initial;
+    } else {
+      if (channels == null || newIndex < 0 || newIndex >= channels.length) return;
+      channel = channels[newIndex];
+    }
     final currentPlayer = player;
     if (currentPlayer == null) return;
 
@@ -620,7 +664,6 @@ extension _VideoPlayerLiveTvMethods on VideoPlayerScreenState {
 
     final previousSession = _live.session;
     final previousFirstFrame = _firstFrame.snapshot();
-    final channel = channels[newIndex];
     appLogger.d('Switching to channel: ${channel.displayName} (${channel.key})');
 
     LiveTvPlaybackSession? session;
@@ -633,7 +676,7 @@ extension _VideoPlayerLiveTvMethods on VideoPlayerScreenState {
       // the old session alive until the replacement stream is actually open so
       // a failed zap does not tell the server to reclaim the still-playing
       // tuner/transcode session.
-      session = await _startLiveSession(channel);
+      session = await _startLiveSession(channel, sourceGuid: sourceGuid);
       if (session == null) {
         // Jellyfin's negotiation returns null instead of throwing, so this
         // is not covered by the catch below; without feedback a failed zap

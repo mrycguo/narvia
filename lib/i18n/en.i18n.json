@@ -2612,6 +2612,7 @@
       "deleteFiles": "Remove and delete files",
       "deleteWarning": "This permanently deletes the item and its associated files on the NAS. A folder, show or season includes its children.",
       "completed": "Request accepted"
-    }
+    },
+    "liveSources": "Playback sources"
   }
 }

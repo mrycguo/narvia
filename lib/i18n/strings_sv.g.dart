@@ -93,6 +93,7 @@ class TranslationsSv extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$seerr$sv seerr = _Translations$seerr$sv._(_root);
 	@override late final _Translations$services$sv services = _Translations$services$sv._(_root);
 	@override late final _Translations$addServer$sv addServer = _Translations$addServer$sv._(_root);
+	@override late final _Translations$fntv$sv fntv = _Translations$fntv$sv._(_root);
 }
 
 // Path: app
@@ -2457,6 +2458,16 @@ class _Translations$addServer$sv extends Translations$addServer$en {
 	@override String redirectDifferentHost({required Object product}) => 'Servern omdirigerade till en annan värd. Ange den slutliga URL:en för ${product} direkt.';
 	@override String get redirectInsecure => 'Servern omdirigerade från HTTPS till en osäker URL';
 	@override String redirectUnsupportedEnterFinal({required Object product}) => 'Servern omdirigerade till en URL som inte stöds. Ange den slutliga URL:en för ${product} direkt.';
+}
+
+// Path: fntv
+class _Translations$fntv$sv extends Translations$fntv$en {
+	_Translations$fntv$sv._(TranslationsSv root) : this._root = root, super.internal(root);
+
+	final TranslationsSv _root; // ignore: unused_field
+
+	// Translations
+	@override String get liveSources => 'Playback sources';
 }
 
 // Path: appIcon.names
@@ -5709,6 +5720,7 @@ extension on TranslationsSv {
 			'addServer.redirectDifferentHost' => ({required Object product}) => 'Servern omdirigerade till en annan värd. Ange den slutliga URL:en för ${product} direkt.',
 			'addServer.redirectInsecure' => 'Servern omdirigerade från HTTPS till en osäker URL',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => 'Servern omdirigerade till en URL som inte stöds. Ange den slutliga URL:en för ${product} direkt.',
+			'fntv.liveSources' => 'Playback sources',
 			_ => null,
 		};
 	}

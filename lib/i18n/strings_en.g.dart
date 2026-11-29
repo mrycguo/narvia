@@ -6211,6 +6211,9 @@ class Translations$fntv$en {
 
 	late final Translations$fntv$subtitles$en subtitles = Translations$fntv$subtitles$en.internal(_root);
 	late final Translations$fntv$manage$en manage = Translations$fntv$manage$en.internal(_root);
+
+	/// en: 'Playback sources'
+	String get liveSources => 'Playback sources';
 }
 
 // Path: appIcon.names
@@ -10648,6 +10651,7 @@ extension on Translations {
 			'fntv.manage.deleteFiles' => 'Remove and delete files',
 			'fntv.manage.deleteWarning' => 'This permanently deletes the item and its associated files on the NAS. A folder, show or season includes its children.',
 			'fntv.manage.completed' => 'Request accepted',
+			'fntv.liveSources' => 'Playback sources',
 			_ => null,
 		};
 	}

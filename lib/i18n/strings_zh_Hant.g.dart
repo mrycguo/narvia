@@ -2469,6 +2469,7 @@ class _Translations$fntv$zh_Hant extends Translations$fntv$zh {
 	@override String get accessCode => '訪問碼（選填）';
 	@override late final _Translations$fntv$subtitles$zh_Hant subtitles = _Translations$fntv$subtitles$zh_Hant._(_root);
 	@override late final _Translations$fntv$manage$zh_Hant manage = _Translations$fntv$manage$zh_Hant._(_root);
+	@override String get liveSources => '播放線路';
 }
 
 // Path: appIcon.names
@@ -5816,6 +5817,7 @@ extension on TranslationsZhHant {
 			'fntv.manage.deleteFiles' => '移除並刪除檔案',
 			'fntv.manage.deleteWarning' => '這會永久刪除項目及其關聯的 NAS 檔案。資料夾、影集和季的操作會包含其子項目。',
 			'fntv.manage.completed' => '請求已提交',
+			'fntv.liveSources' => '播放線路',
 			_ => null,
 		};
 	}

@@ -2612,6 +2612,7 @@
       "deleteFiles": "",
       "deleteWarning": "",
       "completed": ""
-    }
+    },
+    "liveSources": "Playback sources"
   }
 }

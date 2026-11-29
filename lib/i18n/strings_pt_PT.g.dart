@@ -95,6 +95,7 @@ class TranslationsPtPt extends TranslationsPt with BaseTranslations<AppLocale, T
 	@override late final _Translations$services$pt_PT services = _Translations$services$pt_PT._(_root);
 	@override late final _Translations$addServer$pt_PT addServer = _Translations$addServer$pt_PT._(_root);
 	@override late final _Translations$deepLinks$pt_PT deepLinks = _Translations$deepLinks$pt_PT._(_root);
+	@override late final _Translations$fntv$pt_PT fntv = _Translations$fntv$pt_PT._(_root);
 }
 
 // Path: app
@@ -2493,6 +2494,16 @@ class _Translations$deepLinks$pt_PT extends Translations$deepLinks$en {
 	@override String openAsProfile({required Object name}) => 'Abrir como ${name}';
 	@override String get copy => 'Copiar';
 	@override String get copied => 'Link copiado';
+}
+
+// Path: fntv
+class _Translations$fntv$pt_PT extends Translations$fntv$pt {
+	_Translations$fntv$pt_PT._(TranslationsPtPt root) : this._root = root, super.internal(root);
+
+	final TranslationsPtPt _root; // ignore: unused_field
+
+	// Translations
+	@override String get liveSources => 'Playback sources';
 }
 
 // Path: appIcon.names
@@ -5772,6 +5783,7 @@ extension on TranslationsPtPt {
 			'deepLinks.openAsProfile' => ({required Object name}) => 'Abrir como ${name}',
 			'deepLinks.copy' => 'Copiar',
 			'deepLinks.copied' => 'Link copiado',
+			'fntv.liveSources' => 'Playback sources',
 			_ => null,
 		};
 	}

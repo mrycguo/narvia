@@ -2600,6 +2600,7 @@
       "deleteFiles": "移除並刪除檔案",
       "deleteWarning": "這會永久刪除項目及其關聯的 NAS 檔案。資料夾、影集和季的操作會包含其子項目。",
       "completed": "請求已提交"
-    }
+    },
+    "liveSources": "播放線路"
   }
 }

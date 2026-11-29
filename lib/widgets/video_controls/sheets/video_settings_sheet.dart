@@ -842,6 +842,18 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
             onTap: () => _navigateTo(_SettingsView.zoom),
           ),
 
+        if (_state.isLive && _state.canControl && _state.onSelectLiveSource != null)
+          _SettingsMenuItem(
+            icon: Symbols.live_tv_rounded,
+            title: t.fntv.liveSources,
+            valueText: '',
+            onTap: () {
+              final selectSource = _state.onSelectLiveSource!;
+              OverlaySheetController.of(context).close();
+              unawaited(selectSource());
+            },
+          ),
+
         if (_hasVersionQuality)
           _SettingsMenuItem(
             icon: Symbols.art_track_rounded,

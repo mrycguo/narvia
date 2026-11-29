@@ -39,6 +39,11 @@ void main() {
       }),
     );
     addTearDown(client.closeGracefully);
+    final picked = (await client.liveTv.startSource('channel', sourceGuid: 'line-b'))!;
+    expect(await picked.streamUrlAt(), 'rtsp://viewer:line-password@live.test/b');
+    await picked.discard();
+    expect(await picked.streamUrlAt(), isNull);
+    expect(await client.liveTv.startSource('channel', sourceGuid: 'unavailable'), isNull);
     final first = (await client.liveTv.startPlayback('channel'))!;
     expect(await first.streamUrlAt(), 'https://live.test/a');
     final second = (await first.recover(directStream: false, directStreamAudio: false))!;

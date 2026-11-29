@@ -114,7 +114,7 @@ class FnTVLiveTvSupport extends LiveTvSupport {
     final selected = sourceGuid == null
         ? available.firstOrNull
         : available.where((source) => source.guid == sourceGuid).firstOrNull;
-    return selected == null ? null : _FnTVLiveSession(this, channelKey, selected, excludedSources);
+    return selected == null ? null : FnTVLiveSession(this, channelKey, selected, excludedSources);
   }
 
   @override
@@ -176,8 +176,8 @@ class FnTVLiveSource {
   final bool canPlay;
 }
 
-class _FnTVLiveSession extends LiveTvPlaybackSession implements LiveTvResourceHeaders {
-  _FnTVLiveSession(this.owner, this.channelId, this.source, Set<String> excluded) : _failedSources = Set.of(excluded);
+class FnTVLiveSession extends LiveTvPlaybackSession implements LiveTvResourceHeaders {
+  FnTVLiveSession(this.owner, this.channelId, this.source, Set<String> excluded) : _failedSources = Set.of(excluded);
   final FnTVLiveTvSupport owner;
   final String channelId;
   final FnTVLiveSource source;

@@ -2468,6 +2468,7 @@ class Translations$fntv$zh extends Translations$fntv$en {
 	@override String get accessCode => '访问码（选填）';
 	@override late final Translations$fntv$subtitles$zh subtitles = Translations$fntv$subtitles$zh.internal(_root);
 	@override late final Translations$fntv$manage$zh manage = Translations$fntv$manage$zh.internal(_root);
+	@override String get liveSources => '播放线路';
 }
 
 // Path: appIcon.names
@@ -5815,6 +5816,7 @@ extension on TranslationsZh {
 			'fntv.manage.deleteFiles' => '移除并删除文件',
 			'fntv.manage.deleteWarning' => '这会永久删除条目及其关联的 NAS 文件。文件夹、剧集和季的操作会包含其子条目。',
 			'fntv.manage.completed' => '请求已提交',
+			'fntv.liveSources' => '播放线路',
 			_ => null,
 		};
 	}

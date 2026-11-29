@@ -154,6 +154,7 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
     );
     final canSwitchSourceSubtitles = versionQuality.canSwitch && versionQuality.sourceSubtitleTracks.isNotEmpty;
     return TrackControlsState(
+      onSelectLiveSource: widget.onSelectLiveSource,
       availableVersions: versionQuality.availableVersions,
       selectedMediaIndex: widget.selectedMediaIndex,
       selectedQualityPreset: widget.selectedQualityPreset,
