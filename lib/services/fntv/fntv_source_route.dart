@@ -56,7 +56,11 @@ class FnTVSourceRoute {
     final quality = qualities[index];
     final raw = FnTVMediaInfoMapper.string(quality['url']);
     final uri = Uri.tryParse(raw);
-    if (uri == null || !uri.hasAuthority || uri.userInfo.isNotEmpty || !const {'http', 'https'}.contains(uri.scheme)) {
+    if (uri == null ||
+        !uri.hasAuthority ||
+        uri.host.isEmpty ||
+        (uri.userInfo.isNotEmpty && provider != 9001) ||
+        !const {'http', 'https'}.contains(uri.scheme)) {
       throw const MediaServerUrlException('FN TV cloud media has no usable playback URL');
     }
     final expires = FnTVMediaInfoMapper.number(quality['expired_at']);

@@ -107,6 +107,7 @@ extension _VideoPlayerPlaybackStartMethods on VideoPlayerScreenState {
           currentPlayer,
           streamUrl,
           targetEpoch: targetEpoch,
+          requestSession: session,
           play: !holdPlaybackStart && !PlatformDetector.isAutomotive(),
           timeShifted: offsetSeconds != null,
         );

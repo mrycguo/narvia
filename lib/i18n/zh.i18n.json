@@ -2581,6 +2581,25 @@
     "requiredField": "请填写此项",
     "signInError": "登录失败，请检查服务器地址、账号和密码。",
     "fnId": "FN ID 或 FN Connect 地址",
-    "accessCode": "访问码（选填）"
+    "accessCode": "访问码（选填）",
+    "subtitles": {
+      "title": "管理飞牛字幕",
+      "nasFiles": "添加 NAS 字幕",
+      "localFiles": "上传本地字幕",
+      "similar": "为其他集下载相似字幕",
+      "similarQueued": "已创建相似字幕下载任务",
+      "confirmDelete": "从 NAS 删除这条外挂字幕？",
+      "selectionLimit": "每次最多选择 20 个字幕文件。",
+      "cannotReadFile": "无法读取所选字幕文件。"
+    },
+    "manage": {
+      "refreshMetadata": "刷新元数据",
+      "reidentify": "重新识别",
+      "removeOnly": "仅从媒体库移除",
+      "removeWarning": "从媒体库移除“${title}”及其子条目？NAS 上的文件会保留。",
+      "deleteFiles": "移除并删除文件",
+      "deleteWarning": "这会永久删除条目及其关联的 NAS 文件。文件夹、剧集和季的操作会包含其子条目。",
+      "completed": "请求已提交"
+    }
   }
 }

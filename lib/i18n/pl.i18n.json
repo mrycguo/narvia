@@ -2617,6 +2617,25 @@
     "requiredField": "",
     "signInError": "",
     "fnId": "",
-    "accessCode": ""
+    "accessCode": "",
+    "subtitles": {
+      "title": "",
+      "nasFiles": "",
+      "localFiles": "",
+      "similar": "",
+      "similarQueued": "",
+      "confirmDelete": "",
+      "selectionLimit": "",
+      "cannotReadFile": ""
+    },
+    "manage": {
+      "refreshMetadata": "",
+      "reidentify": "",
+      "removeOnly": "",
+      "removeWarning": "",
+      "deleteFiles": "",
+      "deleteWarning": "",
+      "completed": ""
+    }
   }
 }

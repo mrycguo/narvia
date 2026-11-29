@@ -35,6 +35,7 @@ class SubtitleSearchSheet extends StatefulWidget {
   final String ratingKey;
   final String serverId;
   final String? mediaTitle;
+  final ExternalSubtitleSupport? support;
   final Future<SubtitleDownloadApplyOutcome> Function({required String serverId, required String ratingKey})?
   onSubtitleDownloaded;
 
@@ -43,6 +44,7 @@ class SubtitleSearchSheet extends StatefulWidget {
     required this.ratingKey,
     required this.serverId,
     this.mediaTitle,
+    this.support,
     this.onSubtitleDownloaded,
   });
 
@@ -104,7 +106,8 @@ class _SubtitleSearchSheetState extends State<SubtitleSearchSheet> with Controll
     });
 
     try {
-      final client = externalSubtitlesFor(context.tryGetMediaClientForServer(ServerId(widget.serverId)));
+      final client =
+          widget.support ?? externalSubtitlesFor(context.tryGetMediaClientForServer(ServerId(widget.serverId)));
       if (client == null) {
         if (!mounted || generation != _searchGeneration) return;
         setState(() => _isSearching = false);
@@ -185,7 +188,8 @@ class _SubtitleSearchSheetState extends State<SubtitleSearchSheet> with Controll
     setState(() => _downloadingKey = result.key);
 
     try {
-      final client = externalSubtitlesFor(context.tryGetMediaClientForServer(ServerId(widget.serverId)));
+      final client =
+          widget.support ?? externalSubtitlesFor(context.tryGetMediaClientForServer(ServerId(widget.serverId)));
       if (client == null) {
         if (!mounted) return;
         setState(() => _downloadingKey = null);

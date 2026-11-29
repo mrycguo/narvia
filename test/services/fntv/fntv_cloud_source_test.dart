@@ -47,6 +47,20 @@ void main() {
       expect(jsonEncode(result.headers), isNot(contains('nas-grant')));
     }
   });
+  test('STRM retains explicit network credentials without converting them into NAS authentication', () {
+    final data = stream(9001);
+    (data['direct_link_qualities'] as List).first['url'] = 'https://viewer:source-password@cdn.test/media.mkv';
+    final result = FnTVSourceRoute.resolve(
+      baseUrl: 'https://nas.test',
+      mediaGuid: 'file',
+      stream: data,
+      preset: TranscodeQualityPreset.original,
+    );
+    expect(result.url, 'https://viewer:source-password@cdn.test/media.mkv');
+    expect(result.headers.containsKey('authorization'), isFalse);
+    expect(result.headers['cookie'], 'provider_session=grant');
+  });
+
   test('115 HLS preserves signed URL query and selects audio through the NAS rewriter', () {
     final result = route(3, hls: true);
     final uri = Uri.parse(result.url);

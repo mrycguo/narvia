@@ -99,6 +99,21 @@ class FilePickerService {
     );
   }
 
+  /// Multi-file streams share the same native-dialog lock as other pickers.
+  Future<FilePickerResult?> pickMultipleFiles({
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    bool withReadStream = false,
+  }) => _guard(
+    'pickMultipleFiles',
+    () => FilePicker.pickFiles(
+      type: type,
+      allowedExtensions: allowedExtensions,
+      allowMultiple: true,
+      withReadStream: withReadStream,
+    ),
+  );
+
   Future<String?> getDirectoryPath({String? dialogTitle}) {
     return _guard('getDirectoryPath', () => _delegate.getDirectoryPath(dialogTitle: dialogTitle));
   }

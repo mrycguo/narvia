@@ -16,6 +16,8 @@ import '../media/media_server_client.dart';
 import '../metadata_edit/metadata_edit_adapters.dart';
 import '../metadata_edit/metadata_edit_models.dart';
 import '../services/plex_client.dart';
+import '../services/fntv/fntv_client.dart';
+import '../screens/fntv/fntv_subtitles_screen.dart';
 import '../services/media_list_playback_launcher.dart';
 import '../services/music/music_playback_service.dart';
 import '../services/offline_watch_sync_service.dart';
@@ -552,7 +554,10 @@ class MediaContextMenuState extends State<MediaContextMenu> {
         mediaKind == MediaKind.movie ||
         mediaKind == MediaKind.show ||
         mediaKind == MediaKind.season;
+    // FN TV exposes no deletion-permission probe. Its separate remove/delete
+    // commands follow the reference client and let the server enforce grants.
     final canDeleteFromServer =
+        itemBackend != MediaBackend.fntv &&
         isDeletableKind &&
         (itemBackend != MediaBackend.plex || isAdmin) &&
         isMediaDeletionAllowed(
@@ -657,6 +662,11 @@ class MediaContextMenuState extends State<MediaContextMenu> {
       if (widget.isInContinueWatching && isVideoKind)
         _MenuAction(value: 'details', icon: Symbols.info_rounded, label: t.mediaMenu.viewDetails),
       if (isVideoKind) _MenuAction(value: 'rate', icon: Symbols.star_rounded, label: t.mediaMenu.rate),
+      if (menu.itemBackend == MediaBackend.fntv &&
+          mediaKind.hasFileInfo &&
+          mediaItem.raw?['fntvType'] != 'LiveChannel' &&
+          menu.itemServerOnline)
+        _MenuAction(value: 'fntv_subtitles', icon: Symbols.subtitles_rounded, label: t.fntv.subtitles.title),
       // Edit Metadata — admin-only and backend-capability gated.
       if (menu.canEditMetadata)
         _MenuAction(value: 'edit_metadata', icon: Symbols.edit_rounded, label: t.metadataEdit.editMetadata),
@@ -664,6 +674,26 @@ class MediaContextMenuState extends State<MediaContextMenu> {
       // the kinds whose schema carries a 'label' field on both backends.
       if (menu.canEditMetadata && isMovieOrShow)
         _MenuAction(value: 'quick_tag', icon: Symbols.label_rounded, label: t.metadataEdit.quickTag),
+      if (menu.itemBackend == MediaBackend.fntv && menu.itemServerOnline) ...[
+        _MenuAction(value: 'fntv_refresh', icon: Symbols.refresh_rounded, label: t.fntv.manage.refreshMetadata),
+        if (mediaItem.raw?['fntvType'] != 'LiveChannel')
+          _MenuAction(value: 'fntv_reidentify', icon: Symbols.search_rounded, label: t.fntv.manage.reidentify),
+        if (mediaItem.id != mediaItem.libraryId) ...[
+          _MenuAction(
+            value: 'fntv_remove',
+            icon: Symbols.remove_circle_outline_rounded,
+            label: t.fntv.manage.removeOnly,
+            destructive: true,
+          ),
+          if (mediaItem.raw?['fntvType'] != 'LiveChannel')
+            _MenuAction(
+              value: 'fntv_delete_files',
+              icon: Symbols.delete_forever_rounded,
+              label: t.fntv.manage.deleteFiles,
+              destructive: true,
+            ),
+        ],
+      ],
       // Match / Unmatch — Plex-only (MediaBrowser servers don't expose match agents).
       if (menu.isPlex && menu.isAdmin && isMovieOrShow) ...[
         _MenuAction(
@@ -910,6 +940,47 @@ class MediaContextMenuState extends State<MediaContextMenu> {
       case 'details':
         outcome.didNavigate = true;
         if (context.mounted) await navigateToMediaItemDetails(context, mediaItem, onRefresh: _notifyRefresh);
+        break;
+      case 'fntv_refresh' || 'fntv_reidentify':
+        final client = _getMediaClientForItem();
+        if (client is FnTVClient) {
+          await _executeAction(
+            context,
+            () => selected == 'fntv_refresh' ? client.refreshItem(mediaItem.id) : client.reidentifyItem(mediaItem),
+            t.fntv.manage.completed,
+          );
+        }
+        break;
+      case 'fntv_remove':
+        final client = _getMediaClientForItem();
+        if (client is FnTVClient) {
+          final confirmed = await showDeleteConfirmation(
+            context,
+            title: t.fntv.manage.removeOnly,
+            message: t.fntv.manage.removeWarning(title: formatMediaTargetLabel(mediaItem)),
+          );
+          if (confirmed && context.mounted) {
+            await _executeAction(context, () async {
+              await client.removeItem(mediaItem.id, deleteFile: false);
+              DeletionNotifier().notifyDeletedItem(item: mediaItem);
+              _notifyListRefresh();
+            }, t.fntv.manage.completed);
+          }
+        }
+        break;
+      case 'fntv_delete_files':
+        await _handleDeleteMediaItem(context, mediaItem.kind);
+        break;
+      case 'fntv_subtitles':
+        final client = _getMediaClientForItem();
+        if (client is FnTVClient && context.mounted) {
+          outcome.didNavigate = true;
+          await _pushAndRefresh(
+            context,
+            mediaItem,
+            FnTVSubtitlesScreen(client: client, itemId: mediaItem.id, mediaTitle: mediaItem.title),
+          );
+        }
         break;
       case 'rate':
         if (context.mounted) await _handleRate(context, mediaItem);
@@ -1981,7 +2052,10 @@ class MediaContextMenuState extends State<MediaContextMenu> {
 
     // Shows and seasons are known-broad by definition; probing their parts
     // would be a per-episode fan-out to restate what the copy already says.
-    final probesImpact = mediaKind == MediaKind.episode || mediaKind == MediaKind.movie;
+    final probesImpact =
+        mediaKind == MediaKind.episode ||
+        mediaKind == MediaKind.movie ||
+        (item.backend == MediaBackend.fntv && mediaKind == MediaKind.clip);
     DeleteImpact? impact;
     if (probesImpact) {
       showLoadingDialog(context);
@@ -1999,10 +2073,16 @@ class MediaContextMenuState extends State<MediaContextMenu> {
 
     final confirmed = await showDeleteConfirmation(
       context,
-      title: _deleteDialogTitle(mediaKind),
+      title: item.backend == MediaBackend.fntv ? t.fntv.manage.deleteFiles : _deleteDialogTitle(mediaKind),
       message: t.mediaMenu.confirmDeleteTarget(title: formatMediaTargetLabel(item)),
-      warning: _deleteWarning(item, mediaKind, impact),
-      confirmText: impact != null && impact.isUnverified ? t.mediaMenu.deleteAnyway : _deleteConfirmLabel(mediaKind),
+      warning: item.backend == MediaBackend.fntv
+          ? [t.fntv.manage.deleteWarning, ?_deleteWarning(item, mediaKind, impact)].join('\n\n')
+          : _deleteWarning(item, mediaKind, impact),
+      confirmText: impact != null && impact.isUnverified
+          ? t.mediaMenu.deleteAnyway
+          : item.backend == MediaBackend.fntv
+          ? t.fntv.manage.deleteFiles
+          : _deleteConfirmLabel(mediaKind),
     );
 
     if (!confirmed || !context.mounted) return;

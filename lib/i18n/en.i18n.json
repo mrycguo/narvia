@@ -2593,6 +2593,25 @@
     "requiredField": "Enter a value",
     "signInError": "Sign-in failed. Check the server address, username and password.",
     "fnId": "FN ID or FN Connect address",
-    "accessCode": "Access code (optional)"
+    "accessCode": "Access code (optional)",
+    "subtitles": {
+      "title": "Manage FN TV subtitles",
+      "nasFiles": "Add NAS subtitles",
+      "localFiles": "Upload local subtitles",
+      "similar": "Download similar subtitles for other episodes",
+      "similarQueued": "Similar subtitle download task queued",
+      "confirmDelete": "Delete this external subtitle from the NAS?",
+      "selectionLimit": "Select up to 20 subtitle files.",
+      "cannotReadFile": "Cannot read the selected subtitle file."
+    },
+    "manage": {
+      "refreshMetadata": "Refresh metadata",
+      "reidentify": "Identify again",
+      "removeOnly": "Remove from library",
+      "removeWarning": "Remove \"${title}\" and its child items from the library? Files on the NAS will be kept.",
+      "deleteFiles": "Remove and delete files",
+      "deleteWarning": "This permanently deletes the item and its associated files on the NAS. A folder, show or season includes its children.",
+      "completed": "Request accepted"
+    }
   }
 }

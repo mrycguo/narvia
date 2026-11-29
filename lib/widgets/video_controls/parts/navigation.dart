@@ -77,11 +77,9 @@ extension _PlexVideoControlsNavigationMethods on _PlexVideoControlsState {
   }) async {
     if (!mounted) return SubtitleDownloadApplyOutcome.unavailable;
 
-    // Plex-only: the OpenSubtitles polling flow uses [getVideoPlaybackData]
-    // and the Plex token. Jellyfin has no analogue and the entry point
-    // (`subtitleSearchSupported`) is already gated on backend, but guard
-    // here too in case a future caller wires the same handler elsewhere.
-    if (widget.metadata.backend != MediaBackend.plex) return SubtitleDownloadApplyOutcome.unavailable;
+    if (widget.metadata.backend != MediaBackend.plex && widget.metadata.backend != MediaBackend.fntv) {
+      return SubtitleDownloadApplyOutcome.unavailable;
+    }
     if (widget.metadata.serverId != serverId || widget.metadata.id != ratingKey) {
       return SubtitleDownloadApplyOutcome.superseded;
     }
@@ -96,6 +94,17 @@ extension _PlexVideoControlsNavigationMethods on _PlexVideoControlsState {
         widget.metadata.id == ratingKey;
 
     try {
+      if (widget.metadata.backend == MediaBackend.fntv) {
+        final client = context.tryGetMediaClientForServer(ServerId(serverId));
+        if (client is! FnTVClient) return SubtitleDownloadApplyOutcome.unavailable;
+        // FN TV's sync_download response already names the attached stream;
+        // select it through the normal player reload instead of Plex polling.
+        final attached = await client.lastAttachedSubtitle(ratingKey);
+        if (!targetIsCurrent()) return SubtitleDownloadApplyOutcome.superseded;
+        if (attached == null) return SubtitleDownloadApplyOutcome.failed;
+        final outcome = await switchSource(newSubtitleChoice: PlaybackSourceSubtitleChoice.source(attached.id));
+        return subtitleDownloadApplyOutcomeFor(outcome);
+      }
       final client = context.getPlexClientForServer(ServerId(serverId));
 
       // Plex's OpenSubtitles download is asynchronous: the PUT returns immediately

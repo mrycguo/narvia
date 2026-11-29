@@ -2467,6 +2467,8 @@ class _Translations$fntv$zh_Hant extends Translations$fntv$zh {
 	@override String get signInError => '登入失敗，請檢查伺服器位址、帳號和密碼。';
 	@override String get fnId => 'FN ID 或 FN Connect 位址';
 	@override String get accessCode => '訪問碼（選填）';
+	@override late final _Translations$fntv$subtitles$zh_Hant subtitles = _Translations$fntv$subtitles$zh_Hant._(_root);
+	@override late final _Translations$fntv$manage$zh_Hant manage = _Translations$fntv$manage$zh_Hant._(_root);
 }
 
 // Path: appIcon.names
@@ -3426,6 +3428,39 @@ class _Translations$fntv$sort$zh_Hant extends Translations$fntv$sort$zh {
 	@override String get added => '新增時間';
 	@override String get year => '上映日期';
 	@override String get rating => '評分';
+}
+
+// Path: fntv.subtitles
+class _Translations$fntv$subtitles$zh_Hant extends Translations$fntv$subtitles$zh {
+	_Translations$fntv$subtitles$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '管理飛牛字幕';
+	@override String get nasFiles => '新增 NAS 字幕';
+	@override String get localFiles => '上傳本機字幕';
+	@override String get similar => '為其他集下載相似字幕';
+	@override String get similarQueued => '已建立相似字幕下載工作';
+	@override String get confirmDelete => '從 NAS 刪除這條外掛字幕？';
+	@override String get selectionLimit => '每次最多選擇 20 個字幕檔案。';
+	@override String get cannotReadFile => '無法讀取所選字幕檔案。';
+}
+
+// Path: fntv.manage
+class _Translations$fntv$manage$zh_Hant extends Translations$fntv$manage$zh {
+	_Translations$fntv$manage$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get refreshMetadata => '重新整理中繼資料';
+	@override String get reidentify => '重新識別';
+	@override String get removeOnly => '僅從媒體庫移除';
+	@override String removeWarning({required Object title}) => '從媒體庫移除「${title}」及其子項目？NAS 上的檔案會保留。';
+	@override String get deleteFiles => '移除並刪除檔案';
+	@override String get deleteWarning => '這會永久刪除項目及其關聯的 NAS 檔案。資料夾、影集和季的操作會包含其子項目。';
+	@override String get completed => '請求已提交';
 }
 
 /// The flat map containing all translations for locale <zh-Hant>.
@@ -5766,6 +5801,21 @@ extension on TranslationsZhHant {
 			'fntv.signInError' => '登入失敗，請檢查伺服器位址、帳號和密碼。',
 			'fntv.fnId' => 'FN ID 或 FN Connect 位址',
 			'fntv.accessCode' => '訪問碼（選填）',
+			'fntv.subtitles.title' => '管理飛牛字幕',
+			'fntv.subtitles.nasFiles' => '新增 NAS 字幕',
+			'fntv.subtitles.localFiles' => '上傳本機字幕',
+			'fntv.subtitles.similar' => '為其他集下載相似字幕',
+			'fntv.subtitles.similarQueued' => '已建立相似字幕下載工作',
+			'fntv.subtitles.confirmDelete' => '從 NAS 刪除這條外掛字幕？',
+			'fntv.subtitles.selectionLimit' => '每次最多選擇 20 個字幕檔案。',
+			'fntv.subtitles.cannotReadFile' => '無法讀取所選字幕檔案。',
+			'fntv.manage.refreshMetadata' => '重新整理中繼資料',
+			'fntv.manage.reidentify' => '重新識別',
+			'fntv.manage.removeOnly' => '僅從媒體庫移除',
+			'fntv.manage.removeWarning' => ({required Object title}) => '從媒體庫移除「${title}」及其子項目？NAS 上的檔案會保留。',
+			'fntv.manage.deleteFiles' => '移除並刪除檔案',
+			'fntv.manage.deleteWarning' => '這會永久刪除項目及其關聯的 NAS 檔案。資料夾、影集和季的操作會包含其子項目。',
+			'fntv.manage.completed' => '請求已提交',
 			_ => null,
 		};
 	}

@@ -5,6 +5,7 @@ import '../../models/livetv_capture_buffer.dart';
 import '../../models/livetv_channel.dart';
 import '../../models/livetv_program.dart';
 import '../../models/transcode_quality_preset.dart';
+import '../../utils/log_redaction_manager.dart';
 import 'fntv_client.dart';
 import 'fntv_mappers.dart';
 import 'fntv_media_info_mapper.dart';
@@ -46,6 +47,7 @@ class FnTVLiveTvSupport extends LiveTvSupport {
               thumb: item.thumbPath,
               serverId: client.serverId,
               serverName: client.serverName,
+              liveDvrKey: 'fntv',
               liveTvSourceTitle: library.title,
               favoriteSource: source,
               favoriteStoreKey: favoriteStoreKey,
@@ -75,10 +77,11 @@ class FnTVLiveTvSupport extends LiveTvSupport {
       final uri = Uri.tryParse(FnTVMediaInfoMapper.string(row['path']));
       if (uri == null ||
           !uri.hasAuthority ||
-          uri.userInfo.isNotEmpty ||
-          (uri.scheme != 'http' && uri.scheme != 'https')) {
+          uri.host.isEmpty ||
+          !const {'http', 'https', 'rtsp', 'rtmp', 'udp', 'rtp', 'tcp', 'srt'}.contains(uri.scheme)) {
         continue;
       }
+      LogRedactionManager.registerCustomValue(uri.toString());
       result.add(
         FnTVLiveSource(
           guid: FnTVMediaInfoMapper.string(row['guid']),
@@ -100,10 +103,18 @@ class FnTVLiveTvSupport extends LiveTvSupport {
     TranscodeQualityPreset quality = TranscodeQualityPreset.original,
   }) => startSource(channelKey);
 
-  Future<LiveTvPlaybackSession?> startSource(String channelKey, {String? sourceGuid}) async {
-    final available = (await sources(channelKey)).where((source) => source.canPlay).toList();
-    final selected = available.where((source) => source.guid == sourceGuid).firstOrNull ?? available.firstOrNull;
-    return selected == null ? null : _FnTVLiveSession(this, channelKey, selected);
+  Future<LiveTvPlaybackSession?> startSource(
+    String channelKey, {
+    String? sourceGuid,
+    Set<String> excludedSources = const {},
+  }) async {
+    final available = (await sources(
+      channelKey,
+    )).where((source) => source.canPlay && !excludedSources.contains(source.guid)).toList();
+    final selected = sourceGuid == null
+        ? available.firstOrNull
+        : available.where((source) => source.guid == sourceGuid).firstOrNull;
+    return selected == null ? null : _FnTVLiveSession(this, channelKey, selected, excludedSources);
   }
 
   @override
@@ -165,12 +176,15 @@ class FnTVLiveSource {
   final bool canPlay;
 }
 
-class _FnTVLiveSession extends LiveTvPlaybackSession {
-  _FnTVLiveSession(this.owner, this.channelId, this.source);
+class _FnTVLiveSession extends LiveTvPlaybackSession implements LiveTvResourceHeaders {
+  _FnTVLiveSession(this.owner, this.channelId, this.source, Set<String> excluded) : _failedSources = Set.of(excluded);
   final FnTVLiveTvSupport owner;
   final String channelId;
   final FnTVLiveSource source;
+  final Set<String> _failedSources;
   bool _closed = false;
+  @override
+  Map<String, String> resourceHeadersFor(String url) => owner.client.resourceHeadersFor(url);
   @override
   LiveProgramInfo get program => LiveProgramInfo.none;
   @override
@@ -210,6 +224,6 @@ class _FnTVLiveSession extends LiveTvPlaybackSession {
   @override
   Future<LiveTvPlaybackSession?> recover({required bool directStream, required bool directStreamAudio}) async {
     await discard();
-    return owner.startSource(channelId, sourceGuid: source.guid);
+    return owner.startSource(channelId, excludedSources: {..._failedSources, source.guid});
   }
 }

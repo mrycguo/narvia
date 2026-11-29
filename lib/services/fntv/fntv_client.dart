@@ -48,7 +48,6 @@ class FnTVClient extends MediaServerClient
         ScopedMediaServerClient,
         GracefullyCloseable,
         SeasonEpisodePagingClient,
-        MediaDeletionPermissionClient,
         ResourceScopedMediaServerClient,
         ExternalSubtitleSupport {
   FnTVClient({required this.connection, http.Client? httpClient, FnTVApiCache? apiCache})
@@ -443,6 +442,12 @@ class FnTVClient extends MediaServerClient
       transport.delete('/v/api/v1/play/record', body: {'item_guid': item.id});
 
   Future<void> refreshItem(String id) async => transport.post('/v/api/v1/item/refresh', body: {'item_guid': id});
+  Future<void> reidentifyItem(MediaItem item) async {
+    final type = item.raw?['fntvType'] as String? ?? FnTVMappers.wireKind(item.kind);
+    await transport.post('/v/api/v1/scrap/rescrap', body: {'item_guid': item.id, 'type': type});
+    await cache.deleteForItem(serverId, item.id);
+  }
+
   Future<void> removeItem(String id, {required bool deleteFile}) async {
     await transport.delete('/v/api/v1/item/${Uri.encodeComponent(id)}', body: {'delete_file': deleteFile ? 1 : 0});
     await cache.deleteForItem(serverId, id);
@@ -453,9 +458,6 @@ class FnTVClient extends MediaServerClient
     await removeItem(item.id, deleteFile: true);
     return true;
   }
-
-  @override
-  Future<bool?> fetchDeletePermission(MediaItem item) async => connection.isAdministrator;
 
   @override
   Future<void> refreshLibraryMetadata(String libraryId) => refreshItem(libraryId);
@@ -488,8 +490,9 @@ class FnTVClient extends MediaServerClient
   @override
   Map<String, String> resourceHeadersFor(String url) {
     final uri = Uri.tryParse(url);
-    if (uri == null || !uri.hasScheme || uri.userInfo.isNotEmpty) return const {};
+    if (uri == null || !const {'http', 'https'}.contains(uri.scheme)) return const {};
     final scoped = playback.resourceHeadersFor(url);
+    if (uri.userInfo.isNotEmpty) return scoped;
     return uri.origin == transport.baseUri.origin
         ? {...transport.resourceHeaders, 'X-Wp-Header': ?scoped['X-Wp-Header']}
         : scoped;
@@ -528,6 +531,20 @@ class FnTVClient extends MediaServerClient
     final media = FnTVMediaInfoMapper.string(info['media_guid']);
     if (media.isEmpty) throw const FormatException('FN TV did not resolve a media file');
     return media;
+  }
+
+  Future<MediaSubtitleTrack?> lastAttachedSubtitle(String itemId) async {
+    final media = await mediaGuidForItem(itemId);
+    final row = subtitles.lastAttachedByMedia[media];
+    if (row == null || FnTVMappers.integer(row['index']) == null) return null;
+    return FnTVMediaInfoMapper.source(
+      {
+        'file_stream': {'guid': media},
+        'subtitle_streams': [row],
+      },
+      videoUrl: '',
+      baseUrl: connection.baseUrl,
+    ).subtitleTracks.single;
   }
 
   @override

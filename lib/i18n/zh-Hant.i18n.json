@@ -2581,6 +2581,25 @@
     "requiredField": "請填寫此項",
     "signInError": "登入失敗，請檢查伺服器位址、帳號和密碼。",
     "fnId": "FN ID 或 FN Connect 位址",
-    "accessCode": "訪問碼（選填）"
+    "accessCode": "訪問碼（選填）",
+    "subtitles": {
+      "title": "管理飛牛字幕",
+      "nasFiles": "新增 NAS 字幕",
+      "localFiles": "上傳本機字幕",
+      "similar": "為其他集下載相似字幕",
+      "similarQueued": "已建立相似字幕下載工作",
+      "confirmDelete": "從 NAS 刪除這條外掛字幕？",
+      "selectionLimit": "每次最多選擇 20 個字幕檔案。",
+      "cannotReadFile": "無法讀取所選字幕檔案。"
+    },
+    "manage": {
+      "refreshMetadata": "重新整理中繼資料",
+      "reidentify": "重新識別",
+      "removeOnly": "僅從媒體庫移除",
+      "removeWarning": "從媒體庫移除「${title}」及其子項目？NAS 上的檔案會保留。",
+      "deleteFiles": "移除並刪除檔案",
+      "deleteWarning": "這會永久刪除項目及其關聯的 NAS 檔案。資料夾、影集和季的操作會包含其子項目。",
+      "completed": "請求已提交"
+    }
   }
 }

@@ -1,7 +1,12 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../media/media_source_info.dart';
+import '../../../media/ids.dart';
+import '../../../utils/provider_extensions.dart';
+import '../../../services/fntv/fntv_client.dart';
+import '../../../screens/fntv/fntv_subtitles_screen.dart';
 import '../../../mpv/mpv.dart';
 import '../../../services/playback_subtitle_resolver.dart';
 import '../../../services/track_selection_service.dart';
@@ -493,8 +498,31 @@ class _SubtitleColumn extends StatelessWidget {
 List<Widget> _buildSubtitleSearchFooter(BuildContext context, TrackControlsState state) {
   if (!state.canSearchSubtitles) return const [];
 
+  final client = context.tryGetMediaClientForServer(ServerId(state.serverId!));
   return [
     Divider(height: 1, color: Theme.of(context).dividerColor),
+    if (client is FnTVClient)
+      FocusableListTile(
+        leading: const AppIcon(Symbols.subtitles_rounded),
+        title: Text(t.fntv.subtitles.title),
+        onTap: () {
+          final navigator = Navigator.of(context);
+          OverlaySheetController.of(context).close();
+          unawaited(
+            navigator.push(
+              MaterialPageRoute(
+                builder: (_) => FnTVSubtitlesScreen(
+                  client: client,
+                  itemId: state.ratingKey,
+                  mediaTitle: state.mediaTitle,
+                  onSubtitleDownloaded: state.onSubtitleDownloaded,
+                  onChanged: () => state.onSwitchVersion?.call(state.selectedMediaIndex),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     FocusableListTile(
       leading: const AppIcon(Symbols.search_rounded),
       title: Text(t.videoControls.searchSubtitles),

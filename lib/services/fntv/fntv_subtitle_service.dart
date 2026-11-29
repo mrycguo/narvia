@@ -18,9 +18,19 @@ class FnTVNasEntry {
 }
 
 class FnTVSubtitleService implements ExternalSubtitleSupport {
-  FnTVSubtitleService({required this.transport, required this.mediaGuidForItem});
+  FnTVSubtitleService({
+    required this.transport,
+    required this.mediaGuidForItem,
+    Map<String, Map<String, dynamic>>? attached,
+  }) : lastAttachedByMedia = attached ?? {};
+  FnTVSubtitleService forMedia(String mediaGuid) => FnTVSubtitleService(
+    transport: transport,
+    mediaGuidForItem: (_) async => mediaGuid,
+    attached: lastAttachedByMedia,
+  );
   final FnTVTransport transport;
   final Future<String> Function(String itemId) mediaGuidForItem;
+  final Map<String, Map<String, dynamic>> lastAttachedByMedia;
   static const extensions = {'ass', 'srt', 'vtt', 'sub', 'ssa', 'sup'};
 
   @override
@@ -72,13 +82,16 @@ class FnTVSubtitleService implements ExternalSubtitleSupport {
     return true;
   }
 
-  Future<Map<String, dynamic>> download({required String mediaGuid, required String trimId}) async =>
-      FnTVPlaybackService.object(
-        await transport.post(
-          '/v/api/v1/subtitle/download',
-          body: {'media_guid': mediaGuid, 'trim_id': trimId, 'sync_download': 1},
-        ),
-      );
+  Future<Map<String, dynamic>> download({required String mediaGuid, required String trimId}) async {
+    final attached = FnTVPlaybackService.object(
+      await transport.post(
+        '/v/api/v1/subtitle/download',
+        body: {'media_guid': mediaGuid, 'trim_id': trimId, 'sync_download': 1},
+      ),
+    );
+    lastAttachedByMedia[mediaGuid] = attached;
+    return attached;
+  }
 
   Future<void> downloadSimilar({required String mediaGuid, required String subtitleGuid}) async {
     await transport.post(
@@ -148,9 +161,11 @@ class FnTVSubtitleService implements ExternalSubtitleSupport {
       throw ArgumentError('Select between one and twenty subtitle files');
     }
     await _requireAuthorized(files);
-    return FnTVPlaybackService.object(
+    final attached = FnTVPlaybackService.object(
       await transport.put('/v/api/v1/subtitle/mark', body: {'media_guid': mediaGuid, 'filepaths': files}),
     );
+    lastAttachedByMedia[mediaGuid] = attached;
+    return attached;
   }
 
   Future<Map<String, dynamic>> upload({
@@ -164,8 +179,10 @@ class FnTVSubtitleService implements ExternalSubtitleSupport {
       throw ArgumentError('Select a supported subtitle file');
     }
     final file = http.MultipartFile('file', bytes, length, filename: path.basename(filename));
-    return FnTVPlaybackService.object(
+    final attached = FnTVPlaybackService.object(
       await transport.upload('/v/api/v1/subtitle/upload/${Uri.encodeComponent(mediaGuid)}', file: file, abort: abort),
     );
+    lastAttachedByMedia[mediaGuid] = attached;
+    return attached;
   }
 }

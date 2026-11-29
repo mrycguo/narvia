@@ -2466,6 +2466,8 @@ class Translations$fntv$zh extends Translations$fntv$en {
 	@override String get signInError => '登录失败，请检查服务器地址、账号和密码。';
 	@override String get fnId => 'FN ID 或 FN Connect 地址';
 	@override String get accessCode => '访问码（选填）';
+	@override late final Translations$fntv$subtitles$zh subtitles = Translations$fntv$subtitles$zh.internal(_root);
+	@override late final Translations$fntv$manage$zh manage = Translations$fntv$manage$zh.internal(_root);
 }
 
 // Path: appIcon.names
@@ -3425,6 +3427,39 @@ class Translations$fntv$sort$zh extends Translations$fntv$sort$en {
 	@override String get added => '添加时间';
 	@override String get year => '上映日期';
 	@override String get rating => '评分';
+}
+
+// Path: fntv.subtitles
+class Translations$fntv$subtitles$zh extends Translations$fntv$subtitles$en {
+	Translations$fntv$subtitles$zh.internal(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '管理飞牛字幕';
+	@override String get nasFiles => '添加 NAS 字幕';
+	@override String get localFiles => '上传本地字幕';
+	@override String get similar => '为其他集下载相似字幕';
+	@override String get similarQueued => '已创建相似字幕下载任务';
+	@override String get confirmDelete => '从 NAS 删除这条外挂字幕？';
+	@override String get selectionLimit => '每次最多选择 20 个字幕文件。';
+	@override String get cannotReadFile => '无法读取所选字幕文件。';
+}
+
+// Path: fntv.manage
+class Translations$fntv$manage$zh extends Translations$fntv$manage$en {
+	Translations$fntv$manage$zh.internal(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get refreshMetadata => '刷新元数据';
+	@override String get reidentify => '重新识别';
+	@override String get removeOnly => '仅从媒体库移除';
+	@override String removeWarning({required Object title}) => '从媒体库移除“${title}”及其子条目？NAS 上的文件会保留。';
+	@override String get deleteFiles => '移除并删除文件';
+	@override String get deleteWarning => '这会永久删除条目及其关联的 NAS 文件。文件夹、剧集和季的操作会包含其子条目。';
+	@override String get completed => '请求已提交';
 }
 
 /// The flat map containing all translations for locale <zh>.
@@ -5765,6 +5800,21 @@ extension on TranslationsZh {
 			'fntv.signInError' => '登录失败，请检查服务器地址、账号和密码。',
 			'fntv.fnId' => 'FN ID 或 FN Connect 地址',
 			'fntv.accessCode' => '访问码（选填）',
+			'fntv.subtitles.title' => '管理飞牛字幕',
+			'fntv.subtitles.nasFiles' => '添加 NAS 字幕',
+			'fntv.subtitles.localFiles' => '上传本地字幕',
+			'fntv.subtitles.similar' => '为其他集下载相似字幕',
+			'fntv.subtitles.similarQueued' => '已创建相似字幕下载任务',
+			'fntv.subtitles.confirmDelete' => '从 NAS 删除这条外挂字幕？',
+			'fntv.subtitles.selectionLimit' => '每次最多选择 20 个字幕文件。',
+			'fntv.subtitles.cannotReadFile' => '无法读取所选字幕文件。',
+			'fntv.manage.refreshMetadata' => '刷新元数据',
+			'fntv.manage.reidentify' => '重新识别',
+			'fntv.manage.removeOnly' => '仅从媒体库移除',
+			'fntv.manage.removeWarning' => ({required Object title}) => '从媒体库移除“${title}”及其子条目？NAS 上的文件会保留。',
+			'fntv.manage.deleteFiles' => '移除并删除文件',
+			'fntv.manage.deleteWarning' => '这会永久删除条目及其关联的 NAS 文件。文件夹、剧集和季的操作会包含其子条目。',
+			'fntv.manage.completed' => '请求已提交',
 			_ => null,
 		};
 	}

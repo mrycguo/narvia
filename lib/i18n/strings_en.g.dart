@@ -6208,6 +6208,9 @@ class Translations$fntv$en {
 
 	/// en: 'Access code (optional)'
 	String get accessCode => 'Access code (optional)';
+
+	late final Translations$fntv$subtitles$en subtitles = Translations$fntv$subtitles$en.internal(_root);
+	late final Translations$fntv$manage$en manage = Translations$fntv$manage$en.internal(_root);
 }
 
 // Path: appIcon.names
@@ -8200,6 +8203,69 @@ class Translations$fntv$sort$en {
 
 	/// en: 'Rating'
 	String get rating => 'Rating';
+}
+
+// Path: fntv.subtitles
+class Translations$fntv$subtitles$en {
+	Translations$fntv$subtitles$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Manage FN TV subtitles'
+	String get title => 'Manage FN TV subtitles';
+
+	/// en: 'Add NAS subtitles'
+	String get nasFiles => 'Add NAS subtitles';
+
+	/// en: 'Upload local subtitles'
+	String get localFiles => 'Upload local subtitles';
+
+	/// en: 'Download similar subtitles for other episodes'
+	String get similar => 'Download similar subtitles for other episodes';
+
+	/// en: 'Similar subtitle download task queued'
+	String get similarQueued => 'Similar subtitle download task queued';
+
+	/// en: 'Delete this external subtitle from the NAS?'
+	String get confirmDelete => 'Delete this external subtitle from the NAS?';
+
+	/// en: 'Select up to 20 subtitle files.'
+	String get selectionLimit => 'Select up to 20 subtitle files.';
+
+	/// en: 'Cannot read the selected subtitle file.'
+	String get cannotReadFile => 'Cannot read the selected subtitle file.';
+}
+
+// Path: fntv.manage
+class Translations$fntv$manage$en {
+	Translations$fntv$manage$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Refresh metadata'
+	String get refreshMetadata => 'Refresh metadata';
+
+	/// en: 'Identify again'
+	String get reidentify => 'Identify again';
+
+	/// en: 'Remove from library'
+	String get removeOnly => 'Remove from library';
+
+	/// en: 'Remove "${title}" and its child items from the library? Files on the NAS will be kept.'
+	String removeWarning({required Object title}) => 'Remove "${title}" and its child items from the library? Files on the NAS will be kept.';
+
+	/// en: 'Remove and delete files'
+	String get deleteFiles => 'Remove and delete files';
+
+	/// en: 'This permanently deletes the item and its associated files on the NAS. A folder, show or season includes its children.'
+	String get deleteWarning => 'This permanently deletes the item and its associated files on the NAS. A folder, show or season includes its children.';
+
+	/// en: 'Request accepted'
+	String get completed => 'Request accepted';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -10567,6 +10633,21 @@ extension on Translations {
 			'fntv.signInError' => 'Sign-in failed. Check the server address, username and password.',
 			'fntv.fnId' => 'FN ID or FN Connect address',
 			'fntv.accessCode' => 'Access code (optional)',
+			'fntv.subtitles.title' => 'Manage FN TV subtitles',
+			'fntv.subtitles.nasFiles' => 'Add NAS subtitles',
+			'fntv.subtitles.localFiles' => 'Upload local subtitles',
+			'fntv.subtitles.similar' => 'Download similar subtitles for other episodes',
+			'fntv.subtitles.similarQueued' => 'Similar subtitle download task queued',
+			'fntv.subtitles.confirmDelete' => 'Delete this external subtitle from the NAS?',
+			'fntv.subtitles.selectionLimit' => 'Select up to 20 subtitle files.',
+			'fntv.subtitles.cannotReadFile' => 'Cannot read the selected subtitle file.',
+			'fntv.manage.refreshMetadata' => 'Refresh metadata',
+			'fntv.manage.reidentify' => 'Identify again',
+			'fntv.manage.removeOnly' => 'Remove from library',
+			'fntv.manage.removeWarning' => ({required Object title}) => 'Remove "${title}" and its child items from the library? Files on the NAS will be kept.',
+			'fntv.manage.deleteFiles' => 'Remove and delete files',
+			'fntv.manage.deleteWarning' => 'This permanently deletes the item and its associated files on the NAS. A folder, show or season includes its children.',
+			'fntv.manage.completed' => 'Request accepted',
 			_ => null,
 		};
 	}

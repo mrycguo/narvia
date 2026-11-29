@@ -122,6 +122,12 @@ abstract class LiveTvPlaybackSession {
   Future<LiveTvPlaybackSession?> recover({required bool directStream, required bool directStreamAudio});
 }
 
+/// Optional credentials for one live session's resources. A replacement
+/// session owns its headers before the player adopts its channel identity.
+abstract interface class LiveTvResourceHeaders {
+  Map<String, String> resourceHeadersFor(String url);
+}
+
 enum LiveTvBackgroundPolicy {
   /// Keep the tuned session alive so its capture buffer can be resumed.
   retainSession,

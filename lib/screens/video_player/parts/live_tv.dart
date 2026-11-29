@@ -255,9 +255,11 @@ extension _VideoPlayerLiveTvMethods on VideoPlayerScreenState {
     // video outranks keeping subtitles — a failed burn re-apply drops them.
     MediaSubtitleTrack? recoveredSubtitle;
     CaptureBuffer? recoveredCaptureBuffer;
+    LiveTvPlaybackSession? openingSession;
     final result = await runLiveStreamRetry<LiveTvPlaybackSession>(
       recover: () => session.recover(directStream: ds, directStreamAudio: dsa),
       lookupStreamUrl: (recovered) async {
+        openingSession = recovered;
         recoveredCaptureBuffer = recovered.captureBuffer;
         recoveredSubtitle = LiveTvSessionState.remapSubtitleSelection(recovered.subtitleTracks, _live.selectedSubtitle);
         if (recoveredSubtitle != null) {
@@ -272,7 +274,13 @@ extension _VideoPlayerLiveTvMethods on VideoPlayerScreenState {
       open: (streamUrl) async {
         _live.markStreamRestartedAtLiveEdge(recoveredCaptureBuffer);
         final targetEpoch = recoveredCaptureBuffer == null ? null : _live.streamStartEpoch.round();
-        await _openLiveStream(currentPlayer, streamUrl, targetEpoch: targetEpoch, applyOptions: false);
+        await _openLiveStream(
+          currentPlayer,
+          streamUrl,
+          targetEpoch: targetEpoch,
+          applyOptions: false,
+          requestSession: openingSession,
+        );
       },
       isCurrent: isCurrent,
       adoptSession: (recovered) {
@@ -319,10 +327,19 @@ extension _VideoPlayerLiveTvMethods on VideoPlayerScreenState {
     bool applyOptions = true,
     bool timeShifted = false,
     void Function()? onOpenStarted,
+    LiveTvPlaybackSession? requestSession,
   }) async {
     if (_shuttingDown || !_launchCurrent) return false;
     _live.streamGeneration++;
-    final media = Media(streamUrl, headers: const {'Accept-Language': 'en'});
+    final resourceOwner = requestSession ?? _live.session;
+    final media = Media(
+      streamUrl,
+      headers: {
+        'Accept-Language': 'en',
+        if (resourceOwner is LiveTvResourceHeaders)
+          ...(resourceOwner as LiveTvResourceHeaders).resourceHeadersFor(streamUrl),
+      },
+    );
     final playNow = play ?? automotivePlaybackAllowedNow();
     if (targetEpoch == null || player is! PlayerNative) {
       if (applyOptions) await _setLiveStreamOptions(player);
@@ -648,6 +665,7 @@ extension _VideoPlayerLiveTvMethods on VideoPlayerScreenState {
         currentPlayer,
         streamUrl,
         targetEpoch: targetEpoch,
+        requestSession: session,
         play: (frameRatePlan?.holdPlaybackStart ?? false) ? false : null,
         onOpenStarted: () {
           replacementOpenStarted = true;
