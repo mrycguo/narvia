@@ -2504,6 +2504,7 @@ class _Translations$fntv$pt_PT extends Translations$fntv$pt {
 
 	// Translations
 	@override String get liveSources => 'Playback sources';
+	@override late final _Translations$fntv$skip$pt_PT skip = _Translations$fntv$skip$pt_PT._(_root);
 }
 
 // Path: appIcon.names
@@ -3436,6 +3437,24 @@ class _Translations$services$libraryFilter$pt_PT extends Translations$services$l
 	@override String get modeHintWhitelist => 'Sincronizar apenas as bibliotecas marcadas abaixo.';
 	@override String get libraries => 'Bibliotecas';
 	@override String get noLibraries => 'Nenhuma biblioteca disponível';
+}
+
+// Path: fntv.skip
+class _Translations$fntv$skip$pt_PT extends Translations$fntv$skip$pt {
+	_Translations$fntv$skip$pt_PT._(TranslationsPtPt root) : this._root = root, super.internal(root);
+
+	final TranslationsPtPt _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Skip opening and ending';
+	@override String get opening => 'Opening';
+	@override String get ending => 'Ending';
+	@override String seconds({required Object value}) => '${value} seconds';
+	@override String get scope => 'These timings are saved on the server for the returned item, season or show configuration.';
+	@override String get usePosition => 'Use current playback position';
+	@override String get useRemaining => 'Use remaining playback time';
+	@override String get reset => 'Reset both to zero';
+	@override String get unavailable => 'The server did not return a configuration target for this item.';
 }
 
 /// The flat map containing all translations for locale <pt-PT>.
@@ -5784,6 +5803,15 @@ extension on TranslationsPtPt {
 			'deepLinks.copy' => 'Copiar',
 			'deepLinks.copied' => 'Link copiado',
 			'fntv.liveSources' => 'Playback sources',
+			'fntv.skip.title' => 'Skip opening and ending',
+			'fntv.skip.opening' => 'Opening',
+			'fntv.skip.ending' => 'Ending',
+			'fntv.skip.seconds' => ({required Object value}) => '${value} seconds',
+			'fntv.skip.scope' => 'These timings are saved on the server for the returned item, season or show configuration.',
+			'fntv.skip.usePosition' => 'Use current playback position',
+			'fntv.skip.useRemaining' => 'Use remaining playback time',
+			'fntv.skip.reset' => 'Reset both to zero',
+			'fntv.skip.unavailable' => 'The server did not return a configuration target for this item.',
 			_ => null,
 		};
 	}

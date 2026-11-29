@@ -2458,6 +2458,7 @@ class _Translations$fntv$ko extends Translations$fntv$en {
 
 	// Translations
 	@override String get liveSources => 'Playback sources';
+	@override late final _Translations$fntv$skip$ko skip = _Translations$fntv$skip$ko._(_root);
 }
 
 // Path: appIcon.names
@@ -3387,6 +3388,24 @@ class _Translations$services$libraryFilter$ko extends Translations$services$libr
 	@override String get modeHintWhitelist => '아래에 선택한 라이브러리만 동기화합니다.';
 	@override String get libraries => '라이브러리';
 	@override String get noLibraries => '사용 가능한 라이브러리가 없습니다';
+}
+
+// Path: fntv.skip
+class _Translations$fntv$skip$ko extends Translations$fntv$skip$en {
+	_Translations$fntv$skip$ko._(TranslationsKo root) : this._root = root, super.internal(root);
+
+	final TranslationsKo _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Skip opening and ending';
+	@override String get opening => 'Opening';
+	@override String get ending => 'Ending';
+	@override String seconds({required Object value}) => '${value} seconds';
+	@override String get scope => 'These timings are saved on the server for the returned item, season or show configuration.';
+	@override String get usePosition => 'Use current playback position';
+	@override String get useRemaining => 'Use remaining playback time';
+	@override String get reset => 'Reset both to zero';
+	@override String get unavailable => 'The server did not return a configuration target for this item.';
 }
 
 /// The flat map containing all translations for locale <ko>.
@@ -5709,6 +5728,15 @@ extension on TranslationsKo {
 			'addServer.redirectInsecure' => '서버가 HTTPS에서 안전하지 않은 URL로 리디렉션했습니다',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => '서버가 지원되지 않는 URL로 리디렉션했습니다. 최종 ${product} URL을 직접 입력하세요.',
 			'fntv.liveSources' => 'Playback sources',
+			'fntv.skip.title' => 'Skip opening and ending',
+			'fntv.skip.opening' => 'Opening',
+			'fntv.skip.ending' => 'Ending',
+			'fntv.skip.seconds' => ({required Object value}) => '${value} seconds',
+			'fntv.skip.scope' => 'These timings are saved on the server for the returned item, season or show configuration.',
+			'fntv.skip.usePosition' => 'Use current playback position',
+			'fntv.skip.useRemaining' => 'Use remaining playback time',
+			'fntv.skip.reset' => 'Reset both to zero',
+			'fntv.skip.unavailable' => 'The server did not return a configuration target for this item.',
 			_ => null,
 		};
 	}

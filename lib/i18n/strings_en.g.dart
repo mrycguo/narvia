@@ -6214,6 +6214,8 @@ class Translations$fntv$en {
 
 	/// en: 'Playback sources'
 	String get liveSources => 'Playback sources';
+
+	late final Translations$fntv$skip$en skip = Translations$fntv$skip$en.internal(_root);
 }
 
 // Path: appIcon.names
@@ -8269,6 +8271,42 @@ class Translations$fntv$manage$en {
 
 	/// en: 'Request accepted'
 	String get completed => 'Request accepted';
+}
+
+// Path: fntv.skip
+class Translations$fntv$skip$en {
+	Translations$fntv$skip$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Skip opening and ending'
+	String get title => 'Skip opening and ending';
+
+	/// en: 'Opening'
+	String get opening => 'Opening';
+
+	/// en: 'Ending'
+	String get ending => 'Ending';
+
+	/// en: '${value} seconds'
+	String seconds({required Object value}) => '${value} seconds';
+
+	/// en: 'These timings are saved on the server for the returned item, season or show configuration.'
+	String get scope => 'These timings are saved on the server for the returned item, season or show configuration.';
+
+	/// en: 'Use current playback position'
+	String get usePosition => 'Use current playback position';
+
+	/// en: 'Use remaining playback time'
+	String get useRemaining => 'Use remaining playback time';
+
+	/// en: 'Reset both to zero'
+	String get reset => 'Reset both to zero';
+
+	/// en: 'The server did not return a configuration target for this item.'
+	String get unavailable => 'The server did not return a configuration target for this item.';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -10652,6 +10690,15 @@ extension on Translations {
 			'fntv.manage.deleteWarning' => 'This permanently deletes the item and its associated files on the NAS. A folder, show or season includes its children.',
 			'fntv.manage.completed' => 'Request accepted',
 			'fntv.liveSources' => 'Playback sources',
+			'fntv.skip.title' => 'Skip opening and ending',
+			'fntv.skip.opening' => 'Opening',
+			'fntv.skip.ending' => 'Ending',
+			'fntv.skip.seconds' => ({required Object value}) => '${value} seconds',
+			'fntv.skip.scope' => 'These timings are saved on the server for the returned item, season or show configuration.',
+			'fntv.skip.usePosition' => 'Use current playback position',
+			'fntv.skip.useRemaining' => 'Use remaining playback time',
+			'fntv.skip.reset' => 'Reset both to zero',
+			'fntv.skip.unavailable' => 'The server did not return a configuration target for this item.',
 			_ => null,
 		};
 	}

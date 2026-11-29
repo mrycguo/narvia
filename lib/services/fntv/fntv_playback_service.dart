@@ -57,6 +57,13 @@ class FnTVPlaybackSession {
   bool stopped = false;
 }
 
+class FnTVSkipConfig {
+  const FnTVSkipConfig({required this.guid, required this.openingSeconds, required this.endingSeconds});
+  final String guid;
+  final int openingSeconds;
+  final int endingSeconds;
+}
+
 class FnTVPlaybackService {
   FnTVPlaybackService({required this.connection, required this.transport, required this.cache});
   final FnTVConnection connection;
@@ -357,6 +364,47 @@ class FnTVPlaybackService {
     );
   }
 
+  Future<FnTVSkipConfig?> skipConfig(String itemId) async {
+    final info = object(await transport.post('/v/api/v1/play/info', body: {'item_guid': itemId}));
+    await _cacheExtras(itemId, info);
+    final config = info['play_config'] is Map<String, dynamic>
+        ? object(info['play_config'])
+        : const <String, dynamic>{};
+    // FN TV stores episode skip settings on the returned parent/config GUID.
+    // Saving against the episode GUID loses the settings on the next episode.
+    final guid = FnTVMediaInfoMapper.string(config['guid']).trim();
+    final parentGuid = FnTVMediaInfoMapper.string(info['parent_guid']).trim();
+    final target = guid.isNotEmpty ? guid : parentGuid;
+    if (target.isEmpty) return null;
+    return FnTVSkipConfig(
+      guid: target,
+      openingSeconds: FnTVMediaInfoMapper.number(config['skip_opening']).clamp(0, 600),
+      endingSeconds: FnTVMediaInfoMapper.number(config['skip_ending']).clamp(0, 600),
+    );
+  }
+
+  Future<void> saveSkipConfig(String itemId, FnTVSkipConfig config) async {
+    if (config.guid.trim().isEmpty ||
+        config.openingSeconds < 0 ||
+        config.openingSeconds > 600 ||
+        config.endingSeconds < 0 ||
+        config.endingSeconds > 600) {
+      throw ArgumentError('Invalid FN TV skip configuration');
+    }
+    await transport.post(
+      '/v/api/v1/play/setConfigByItem',
+      body: {'guid': config.guid, 'skip_opening': config.openingSeconds, 'skip_ending': config.endingSeconds},
+    );
+    final scope = ServerId(connection.scopedServerId);
+    final previous = await cache.get(scope, '/fntv/skip/$itemId') ?? const <String, dynamic>{};
+    await cache.put(scope, '/fntv/skip/$itemId', {
+      ...previous,
+      'guid': config.guid,
+      'opening': config.openingSeconds,
+      'ending': config.endingSeconds,
+    });
+  }
+
   Future<PlaybackExtras> extras(String id, {bool cacheOnly = false}) async {
     final scope = ServerId(connection.scopedServerId);
     if (!cacheOnly) {
@@ -386,6 +434,7 @@ class FnTVPlaybackService {
     final config = playInfo['play_config'] as Map<String, dynamic>? ?? const {};
     final item = playInfo['item'] as Map<String, dynamic>? ?? const {};
     await cache.put(ServerId(connection.scopedServerId), '/fntv/skip/$id', {
+      'guid': config['guid'] ?? playInfo['parent_guid'],
       'opening': config['skip_opening'],
       'ending': config['skip_ending'],
       'duration': item['duration'],

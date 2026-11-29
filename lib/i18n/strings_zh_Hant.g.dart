@@ -2470,6 +2470,7 @@ class _Translations$fntv$zh_Hant extends Translations$fntv$zh {
 	@override late final _Translations$fntv$subtitles$zh_Hant subtitles = _Translations$fntv$subtitles$zh_Hant._(_root);
 	@override late final _Translations$fntv$manage$zh_Hant manage = _Translations$fntv$manage$zh_Hant._(_root);
 	@override String get liveSources => '播放線路';
+	@override late final _Translations$fntv$skip$zh_Hant skip = _Translations$fntv$skip$zh_Hant._(_root);
 }
 
 // Path: appIcon.names
@@ -3462,6 +3463,24 @@ class _Translations$fntv$manage$zh_Hant extends Translations$fntv$manage$zh {
 	@override String get deleteFiles => '移除並刪除檔案';
 	@override String get deleteWarning => '這會永久刪除項目及其關聯的 NAS 檔案。資料夾、影集和季的操作會包含其子項目。';
 	@override String get completed => '請求已提交';
+}
+
+// Path: fntv.skip
+class _Translations$fntv$skip$zh_Hant extends Translations$fntv$skip$zh {
+	_Translations$fntv$skip$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '跳過片頭片尾';
+	@override String get opening => '片頭';
+	@override String get ending => '片尾';
+	@override String seconds({required Object value}) => '${value} 秒';
+	@override String get scope => '時長將儲存至伺服器傳回的影片、季或影集設定，適用於該設定下的媒體。';
+	@override String get usePosition => '使用目前播放位置';
+	@override String get useRemaining => '使用目前剩餘時長';
+	@override String get reset => '全部重設為零';
+	@override String get unavailable => '伺服器未傳回此項目的跳過設定目標。';
 }
 
 /// The flat map containing all translations for locale <zh-Hant>.
@@ -5818,6 +5837,15 @@ extension on TranslationsZhHant {
 			'fntv.manage.deleteWarning' => '這會永久刪除項目及其關聯的 NAS 檔案。資料夾、影集和季的操作會包含其子項目。',
 			'fntv.manage.completed' => '請求已提交',
 			'fntv.liveSources' => '播放線路',
+			'fntv.skip.title' => '跳過片頭片尾',
+			'fntv.skip.opening' => '片頭',
+			'fntv.skip.ending' => '片尾',
+			'fntv.skip.seconds' => ({required Object value}) => '${value} 秒',
+			'fntv.skip.scope' => '時長將儲存至伺服器傳回的影片、季或影集設定，適用於該設定下的媒體。',
+			'fntv.skip.usePosition' => '使用目前播放位置',
+			'fntv.skip.useRemaining' => '使用目前剩餘時長',
+			'fntv.skip.reset' => '全部重設為零',
+			'fntv.skip.unavailable' => '伺服器未傳回此項目的跳過設定目標。',
 			_ => null,
 		};
 	}

@@ -2601,6 +2601,17 @@
       "deleteWarning": "这会永久删除条目及其关联的 NAS 文件。文件夹、剧集和季的操作会包含其子条目。",
       "completed": "请求已提交"
     },
-    "liveSources": "播放线路"
+    "liveSources": "播放线路",
+    "skip": {
+      "title": "跳过片头片尾",
+      "opening": "片头",
+      "ending": "片尾",
+      "seconds": "${value} 秒",
+      "scope": "时长将保存到服务器返回的影片、季或剧集配置，适用于该配置下的媒体。",
+      "usePosition": "使用当前播放位置",
+      "useRemaining": "使用当前剩余时长",
+      "reset": "全部重置为零",
+      "unavailable": "服务器未返回此条目的跳过设置目标。"
+    }
   }
 }

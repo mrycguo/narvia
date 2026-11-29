@@ -854,6 +854,18 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
             },
           ),
 
+        if (_state.canControl && _state.onEditFnTVSkipConfig != null)
+          _SettingsMenuItem(
+            icon: Symbols.skip_next_rounded,
+            title: t.fntv.skip.title,
+            valueText: '',
+            onTap: () {
+              final edit = _state.onEditFnTVSkipConfig!;
+              OverlaySheetController.of(context).close();
+              unawaited(edit());
+            },
+          ),
+
         if (_hasVersionQuality)
           _SettingsMenuItem(
             icon: Symbols.art_track_rounded,

@@ -67,6 +67,7 @@ class TrackControlsState {
   final bool canControl;
   final bool isLive;
   final Future<void> Function()? onSelectLiveSource;
+  final Future<void> Function()? onEditFnTVSkipConfig;
   final bool subtitlesVisible;
   final bool showQueueButton;
   final Function(MediaItem)? onQueueItemSelected;
@@ -133,6 +134,7 @@ class TrackControlsState {
     this.canControl = true,
     this.isLive = false,
     this.onSelectLiveSource,
+    this.onEditFnTVSkipConfig,
     this.subtitlesVisible = true,
     this.showQueueButton = false,
     this.onQueueItemSelected,

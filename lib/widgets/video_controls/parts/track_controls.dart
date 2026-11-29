@@ -155,6 +155,9 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
     final canSwitchSourceSubtitles = versionQuality.canSwitch && versionQuality.sourceSubtitleTracks.isNotEmpty;
     return TrackControlsState(
       onSelectLiveSource: widget.onSelectLiveSource,
+      onEditFnTVSkipConfig: widget.metadata.backend == MediaBackend.fntv && !widget.isLive && !widget.isOfflinePlayback
+          ? _editFnTVSkipConfig
+          : null,
       availableVersions: versionQuality.availableVersions,
       selectedMediaIndex: widget.selectedMediaIndex,
       selectedQualityPreset: widget.selectedQualityPreset,
@@ -219,6 +222,48 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
       // this metadata's serverId.
       subtitleSearchSupported: _isPlexBackedMetadata(),
     );
+  }
+
+  Future<void> _editFnTVSkipConfig() async {
+    final serverId = widget.metadata.serverId;
+    if (serverId == null) return;
+    final metadata = widget.metadata;
+    final manager = context.read<MultiServerProvider>().serverManager;
+    final client = manager.getClient(ServerId(serverId));
+    if (client is! FnTVClient) return;
+    bool isCurrent() =>
+        mounted &&
+        widget.metadata.globalKey == metadata.globalKey &&
+        identical(manager.getClient(ServerId(serverId)), client);
+    widget.chromeController.cancelAutoHide();
+    try {
+      final config = await client.playback.skipConfig(metadata.id);
+      if (!mounted || !isCurrent()) return;
+      if (config == null) {
+        showAppSnackBar(context, t.fntv.skip.unavailable);
+        return;
+      }
+      final saved = await showScopedDialog<bool>(
+        context: context,
+        builder: (_) => FnTVSkipConfigDialog(
+          config: config,
+          position: widget.player.state.position,
+          duration: widget.player.state.duration,
+          onSave: (updated) async {
+            if (!isCurrent()) return false;
+            await client.playback.saveSkipConfig(metadata.id, updated);
+            return true;
+          },
+        ),
+      );
+      if (saved == true && isCurrent()) await _loadPlaybackExtras(forceRefresh: true);
+    } catch (error) {
+      if (mounted && isCurrent()) {
+        showErrorSnackBar(context, t.messages.errorLoading(error: localizedErrorReason(error)));
+      }
+    } finally {
+      if (mounted) _startHideTimer();
+    }
   }
 
   /// True when the active server supports external subtitle search (Plex

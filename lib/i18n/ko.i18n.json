@@ -2601,6 +2601,17 @@
       "deleteWarning": "",
       "completed": ""
     },
-    "liveSources": "Playback sources"
+    "liveSources": "Playback sources",
+    "skip": {
+      "title": "Skip opening and ending",
+      "opening": "Opening",
+      "ending": "Ending",
+      "seconds": "${value} seconds",
+      "scope": "These timings are saved on the server for the returned item, season or show configuration.",
+      "usePosition": "Use current playback position",
+      "useRemaining": "Use remaining playback time",
+      "reset": "Reset both to zero",
+      "unavailable": "The server did not return a configuration target for this item."
+    }
   }
 }

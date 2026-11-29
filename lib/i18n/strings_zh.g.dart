@@ -2469,6 +2469,7 @@ class Translations$fntv$zh extends Translations$fntv$en {
 	@override late final Translations$fntv$subtitles$zh subtitles = Translations$fntv$subtitles$zh.internal(_root);
 	@override late final Translations$fntv$manage$zh manage = Translations$fntv$manage$zh.internal(_root);
 	@override String get liveSources => '播放线路';
+	@override late final Translations$fntv$skip$zh skip = Translations$fntv$skip$zh.internal(_root);
 }
 
 // Path: appIcon.names
@@ -3461,6 +3462,24 @@ class Translations$fntv$manage$zh extends Translations$fntv$manage$en {
 	@override String get deleteFiles => '移除并删除文件';
 	@override String get deleteWarning => '这会永久删除条目及其关联的 NAS 文件。文件夹、剧集和季的操作会包含其子条目。';
 	@override String get completed => '请求已提交';
+}
+
+// Path: fntv.skip
+class Translations$fntv$skip$zh extends Translations$fntv$skip$en {
+	Translations$fntv$skip$zh.internal(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '跳过片头片尾';
+	@override String get opening => '片头';
+	@override String get ending => '片尾';
+	@override String seconds({required Object value}) => '${value} 秒';
+	@override String get scope => '时长将保存到服务器返回的影片、季或剧集配置，适用于该配置下的媒体。';
+	@override String get usePosition => '使用当前播放位置';
+	@override String get useRemaining => '使用当前剩余时长';
+	@override String get reset => '全部重置为零';
+	@override String get unavailable => '服务器未返回此条目的跳过设置目标。';
 }
 
 /// The flat map containing all translations for locale <zh>.
@@ -5817,6 +5836,15 @@ extension on TranslationsZh {
 			'fntv.manage.deleteWarning' => '这会永久删除条目及其关联的 NAS 文件。文件夹、剧集和季的操作会包含其子条目。',
 			'fntv.manage.completed' => '请求已提交',
 			'fntv.liveSources' => '播放线路',
+			'fntv.skip.title' => '跳过片头片尾',
+			'fntv.skip.opening' => '片头',
+			'fntv.skip.ending' => '片尾',
+			'fntv.skip.seconds' => ({required Object value}) => '${value} 秒',
+			'fntv.skip.scope' => '时长将保存到服务器返回的影片、季或剧集配置，适用于该配置下的媒体。',
+			'fntv.skip.usePosition' => '使用当前播放位置',
+			'fntv.skip.useRemaining' => '使用当前剩余时长',
+			'fntv.skip.reset' => '全部重置为零',
+			'fntv.skip.unavailable' => '服务器未返回此条目的跳过设置目标。',
 			_ => null,
 		};
 	}
