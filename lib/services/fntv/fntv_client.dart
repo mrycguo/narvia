@@ -33,6 +33,7 @@ import '../../utils/media_server_http_client.dart';
 import '../playback_initialization_types.dart';
 import '../scrub_preview_source.dart';
 import 'fntv_api_cache.dart';
+import 'fntv_browse_preferences.dart';
 import 'fntv_library_service.dart';
 import 'fntv_live_tv_support.dart';
 import 'fntv_mappers.dart';
@@ -58,6 +59,7 @@ class FnTVClient extends MediaServerClient
         cookie: connection.cookie,
         client: httpClient,
       ) {
+    browsePreferences = FnTVBrowsePreferencesService(transport);
     library = FnTVLibraryService(connection: connection, transport: transport, cache: cache);
     playback = FnTVPlaybackService(connection: connection, transport: transport, cache: cache);
     liveTv = FnTVLiveTvSupport(this);
@@ -69,6 +71,7 @@ class FnTVClient extends MediaServerClient
   @override
   final FnTVApiCache cache;
   late final FnTVLibraryService library;
+  late final FnTVBrowsePreferencesService browsePreferences;
   late final FnTVPlaybackService playback;
   late final FnTVSubtitleService subtitles;
   @override
@@ -181,15 +184,26 @@ class FnTVClient extends MediaServerClient
     String? libraryId,
     String? libraryTitle,
     void Function(List<MediaItem>)? onPage,
-  }) => drainPages(
-    (start, size) => library.fetchPage(
-      libraryId ?? folder.libraryId ?? '',
-      parentId: folder.id,
-      query: LibraryQuery(offset: start, limit: size),
-    ),
-    pageSize: 100,
-    onPage: onPage,
-  );
+  }) async {
+    final scope = libraryId ?? folder.libraryId;
+    FnTVBrowsePreferences? preferences;
+    if (scope != null && scope.isNotEmpty) {
+      try {
+        preferences = await browsePreferences.read(libraryId: scope, itemId: folder.id);
+      } catch (error) {
+        appLogger.w('FN TV folder preferences unavailable', error: error.runtimeType);
+      }
+    }
+    return drainPages(
+      (start, size) => library.fetchPage(
+        scope ?? '',
+        parentId: folder.id,
+        query: LibraryQuery(offset: start, limit: size, sort: preferences?.sort),
+      ),
+      pageSize: 100,
+      onPage: onPage,
+    );
+  }
 
   @override
   Future<LibraryPage<MediaItem>> fetchChildrenPage(

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -76,6 +77,15 @@ class FnTVPlaybackService {
   final FnTVTransport transport;
   final FnTVApiCache cache;
   final Map<String, FnTVPlaybackSession> sessions = {};
+  final Set<Future<void>> _initializations = {};
+  bool _closed = false;
+  Future<void>? _closeFuture;
+
+  void _ensureOpen() {
+    if (_closed) {
+      throw MediaServerHttpException(type: MediaServerHttpErrorType.cancelled, message: 'FN TV playback closed');
+    }
+  }
 
   String absolute(String path) =>
       '${connection.baseUrl.replaceFirst(RegExp(r"/+$"), "")}/${path.replaceFirst(RegExp(r"^/+"), "")}';
@@ -94,8 +104,27 @@ class FnTVPlaybackService {
     PlaybackInitializationOptions options, {
     bool useRangeBridge = true,
     bool honorPlaybackPreferences = true,
+  }) {
+    final result = _initialize(
+      options,
+      useRangeBridge: useRangeBridge,
+      honorPlaybackPreferences: honorPlaybackPreferences,
+    );
+    // Observe both outcomes without altering the caller's original result.
+    final settled = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    _initializations.add(settled);
+    unawaited(settled.then((_) => _initializations.remove(settled)));
+    return result;
+  }
+
+  Future<PlaybackInitializationResult> _initialize(
+    PlaybackInitializationOptions options, {
+    required bool useRangeBridge,
+    required bool honorPlaybackPreferences,
   }) async {
+    _ensureOpen();
     final available = await versions(options.metadata.id);
+    _ensureOpen();
     final selected =
         options.selectedMediaSourceId ??
         (options.selectedMediaIndex > 0 && options.selectedMediaIndex < available.length
@@ -104,6 +133,7 @@ class FnTVPlaybackService {
     final playInfo = object(
       await transport.post('/v/api/v1/play/info', body: {'item_guid': options.metadata.id, 'media_guid': ?selected}),
     );
+    _ensureOpen();
     final mediaGuid = FnTVMediaInfoMapper.string(playInfo['media_guid']);
     if (mediaGuid.isEmpty) throw const FormatException('FN TV did not resolve a media file');
     final stream = object(
@@ -119,6 +149,7 @@ class FnTVPlaybackService {
         },
       ),
     );
+    _ensureOpen();
     final item = playInfo['item'] is Map<String, dynamic>
         ? playInfo['item'] as Map<String, dynamic>
         : <String, dynamic>{};
@@ -322,6 +353,13 @@ class FnTVPlaybackService {
       duration: FnTVMediaInfoMapper.number(video['duration']),
     );
     sessions[id] = session;
+    if (_closed) {
+      try {
+        await discard(id);
+      } finally {
+        _ensureOpen();
+      }
+    }
     try {
       await cache.put(ServerId(connection.scopedServerId), '/fntv/streams/${options.metadata.id}', {
         'file_stream': file,
@@ -333,6 +371,13 @@ class FnTVPlaybackService {
       await _cacheExtras(options.metadata.id, playInfo);
     } catch (error) {
       appLogger.w('FN TV playback metadata cache unavailable', error: error.runtimeType);
+    }
+    if (_closed) {
+      try {
+        await discard(id);
+      } finally {
+        _ensureOpen();
+      }
     }
     final info = FnTVMediaInfoMapper.source(
       stream,
@@ -549,7 +594,13 @@ class FnTVPlaybackService {
     });
   }
 
-  Future<void> close() async {
+  Future<void> close() => _closeFuture ??= _close();
+
+  Future<void> _close() async {
+    _closed = true;
+    // A late /play/play response still owns a NAS session that must be quit
+    // before the transport is released by FnTVClient.closeGracefully.
+    await Future.wait(_initializations.toList());
     Object? failure;
     for (final id in sessions.keys.toList()) {
       try {

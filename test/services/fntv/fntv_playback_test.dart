@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/native.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:plezy/database/app_database.dart';
+import 'package:plezy/exceptions/media_server_exceptions.dart';
 import 'package:plezy/media/ids.dart';
 import 'package:plezy/media/media_item.dart';
 import 'package:plezy/media/media_kind.dart';
@@ -63,6 +65,8 @@ void main() {
   late FnTVClient client;
   final requests = <http.Request>[];
   int transcodeCode = 0;
+  Completer<void>? playGate;
+  Completer<void>? playStarted;
   bool failRecord = false;
   int? cloudProvider;
   var colorRange = 'hdr10';
@@ -78,6 +82,8 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     FnTVApiCache.initialize(db);
     requests.clear();
+    playGate = null;
+    playStarted = null;
     transcodeCode = 0;
     failRecord = false;
     cloudProvider = null;
@@ -129,6 +135,8 @@ void main() {
           });
         }
         if (path.endsWith('/play/play')) {
+          playStarted?.complete();
+          if (playGate != null) await playGate!.future;
           return envelope({'play_link': '/hls/session/master.m3u8'}, code: transcodeCode);
         }
         if (path.endsWith('/media/p') && jsonDecode(request.body)['req'] == 'media.transcodeStatis') {
@@ -398,6 +406,38 @@ void main() {
     );
     final count = requests.length;
     expect(await client.playback.transcodeStatus(result.playSessionId!), isNull);
+    expect(requests, hasLength(count));
+  });
+
+  test('closing while HLS starts quits the late session and rejects new playback', () async {
+    playGate = Completer<void>();
+    playStarted = Completer<void>();
+    final pending = client.getPlaybackInitialization(
+      PlaybackInitializationOptions(
+        metadata: item(),
+        selectedMediaIndex: 0,
+        qualityPreset: TranscodeQualityPreset.p720_2mbps,
+      ),
+    );
+    final cancelled = expectLater(
+      pending,
+      throwsA(
+        isA<MediaServerHttpException>().having((error) => error.type, 'type', MediaServerHttpErrorType.cancelled),
+      ),
+    );
+    await playStarted!.future;
+    final closing = client.closeGracefully();
+    playGate!.complete();
+    await cancelled;
+    await closing;
+    expect(client.playback.sessions, isEmpty);
+    final quits = requests.where((r) => r.url.path.endsWith('/media/p') && jsonDecode(r.body)['req'] == 'media.quit');
+    expect(quits, hasLength(1));
+    final count = requests.length;
+    await expectLater(
+      client.getPlaybackInitialization(PlaybackInitializationOptions(metadata: item(), selectedMediaIndex: 0)),
+      throwsA(isA<MediaServerHttpException>()),
+    );
     expect(requests, hasLength(count));
   });
 

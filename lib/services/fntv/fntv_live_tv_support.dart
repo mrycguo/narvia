@@ -7,6 +7,8 @@ import '../../models/livetv_program.dart';
 import '../../models/transcode_quality_preset.dart';
 import '../../utils/log_redaction_manager.dart';
 import 'fntv_client.dart';
+import 'fntv_browse_preferences.dart';
+import '../../utils/app_logger.dart';
 import 'fntv_mappers.dart';
 import 'fntv_media_info_mapper.dart';
 import 'fntv_playback_service.dart';
@@ -33,11 +35,21 @@ class FnTVLiveTvSupport extends LiveTvSupport {
   Future<List<LiveTvChannel>> fetchChannels({String? lineup}) async {
     final result = <LiveTvChannel>[];
     final source = await buildFavoriteChannelSource();
+    FnTVBrowsePreferences? preferences;
+    try {
+      preferences = await client.browsePreferences.read();
+    } catch (error) {
+      appLogger.w('FN TV IPTV preferences unavailable', error: error.runtimeType);
+    }
+    final sort = preferences?.sort ?? const LibrarySort(field: 'sort_title', direction: LibrarySortDirection.ascending);
     for (final library in await client.fetchLibraries()) {
       if (client.library.libraryCategories[library.id] != 'IPTV') continue;
       var offset = 0;
       while (true) {
-        final page = await client.library.fetchPage(library.id, query: LibraryQuery(offset: offset, limit: 100));
+        final page = await client.library.fetchPage(
+          library.id,
+          query: LibraryQuery(offset: offset, limit: 100, sort: sort),
+        );
         for (final item in page.items) {
           result.add(
             LiveTvChannel(
