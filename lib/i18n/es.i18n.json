@@ -2571,6 +2571,18 @@
     "copied": ""
   },
   "fntv": {
+    "certificates": {
+      "title": "",
+      "confirmTitle": "",
+      "warning": "",
+      "trust": "",
+      "inspect": "",
+      "revoke": "",
+      "expired": "",
+      "systemTrusted": "",
+      "empty": "",
+      "failed": ""
+    },
     "historyError": "",
     "loginHistory": "",
     "name": "",

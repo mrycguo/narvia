@@ -15,6 +15,8 @@ import '../../services/fntv/fntv_auth_service.dart';
 import '../../services/fntv/fntv_gateway_service.dart';
 import '../../services/fntv/fntv_nas_authorization.dart';
 import '../../services/fntv/fntv_login_history.dart';
+import '../../services/fntv/fntv_certificate_store.dart';
+import '../fntv/fntv_certificates_screen.dart';
 import '../../widgets/app_icon.dart';
 import '../../utils/platform_detector.dart';
 import '../fntv/fntv_authorization_screen.dart';
@@ -121,6 +123,26 @@ class _AddFnTVScreenState extends State<AddFnTVScreen> {
     super.dispose();
   }
 
+  Future<bool> _confirmCertificate(Object error) async {
+    final message = error.toString().toLowerCase();
+    if (!message.contains('certificate') && !message.contains('handshake')) return false;
+    try {
+      final address = FnTVGatewayService.resolveAddress(_url.text.trim(), fnConnect: _fnConnect);
+      final uri = Uri.parse(address);
+      if (uri.scheme != 'https') return false;
+      final certificate = await FnTVCertificateStore.inspect(uri);
+      if (certificate == null || !mounted) return false;
+      final known = await FnTVCertificateStore.list();
+      if (known.any((entry) => entry.origin == certificate.origin && entry.fingerprint == certificate.fingerprint)) {
+        return false;
+      }
+      if (!mounted) return false;
+      return await confirmFnTVServerCertificate(context, certificate);
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> _signIn() async {
     if (_busy) return;
     if ([
@@ -137,6 +159,7 @@ class _AddFnTVScreenState extends State<AddFnTVScreen> {
     final auth = FnTVAuthService();
     FnTVConnection? connection;
     var persisted = false;
+    var retryWithTrustedCertificate = false;
     try {
       final storage = context.read<StorageService>();
       final input = _url.text.trim();
@@ -215,9 +238,10 @@ class _AddFnTVScreenState extends State<AddFnTVScreen> {
       if (!mounted) return;
       await context.read<ActiveProfileBinder>().rebindIfActive(profile.id);
       if (mounted) Navigator.of(context).pop(true);
-    } catch (_) {
+    } catch (error) {
+      retryWithTrustedCertificate = await _confirmCertificate(error);
       // Server error bodies and entered credentials are never reflected in UI.
-      if (mounted) setState(() => _error = t.fntv.signInError);
+      if (mounted && !retryWithTrustedCertificate) setState(() => _error = t.fntv.signInError);
     } finally {
       if (!persisted && connection != null) {
         try {
@@ -228,6 +252,7 @@ class _AddFnTVScreenState extends State<AddFnTVScreen> {
       }
       if (mounted) setState(() => _busy = false);
     }
+    if (retryWithTrustedCertificate && mounted) await _signIn();
   }
 
   @override
@@ -245,6 +270,19 @@ class _AddFnTVScreenState extends State<AddFnTVScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: _busy
+                            ? null
+                            : () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => FnTVCertificatesScreen(initialAddress: _url.text.trim()),
+                                ),
+                              ),
+                        child: Text(t.fntv.certificates.title),
+                      ),
+                    ),
                     if (_history.isNotEmpty)
                       ExpansionTile(
                         title: Text(t.fntv.loginHistory),

@@ -88,6 +88,7 @@ import 'database/tvos_database_recovery_store.dart';
 import 'screens/video_player_screen.dart';
 import 'utils/app_logger.dart';
 import 'utils/certificate_trust.dart';
+import 'services/fntv/fntv_certificate_store.dart';
 import 'utils/managed_http_client.dart';
 import 'utils/media_server_http_client.dart';
 import 'utils/media_server_timeouts.dart';
@@ -278,6 +279,7 @@ Future<void> _optionalGatePhase(
 
 Future<_StartupDependencies> _initializeApplication() async {
   final settings = await _gatePhase(StartupPhase.preferences, SettingsService.getInstance);
+  await FnTVCertificateStore.load();
   setLoggerLevel(settings.read(SettingsService.enableDebugLogging));
 
   if (_enableSentry) {

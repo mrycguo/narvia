@@ -2571,6 +2571,18 @@
     "copied": "Link copied"
   },
   "fntv": {
+    "certificates": {
+      "title": "Server certificate trust",
+      "confirmTitle": "Trust this server certificate?",
+      "warning": "Verify the SHA-256 fingerprint through a trusted channel before continuing. This exception applies only to this HTTPS host, port and certificate.",
+      "trust": "Trust certificate",
+      "inspect": "Inspect certificate",
+      "revoke": "Revoke trust",
+      "expired": "This certificate is outside its validity period. Update the server certificate before continuing.",
+      "systemTrusted": "The system already trusts this server certificate. No exception is needed.",
+      "empty": "No server certificate exceptions.",
+      "failed": "Could not inspect or update certificate trust."
+    },
     "historyError": "Could not read or update login history.",
     "loginHistory": "Login history",
     "name": "FN TV",

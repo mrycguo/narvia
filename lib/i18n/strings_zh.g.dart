@@ -2457,6 +2457,7 @@ class Translations$fntv$zh extends Translations$fntv$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
+	@override late final Translations$fntv$certificates$zh certificates = Translations$fntv$certificates$zh.internal(_root);
 	@override String get historyError => '无法读取或更新登录历史。';
 	@override String get loginHistory => '登录历史';
 	@override String get name => '飞牛影视';
@@ -3405,6 +3406,25 @@ class Translations$services$libraryFilter$zh extends Translations$services$libra
 	@override String get modeHintWhitelist => '仅同步下方勾选的媒体库。';
 	@override String get libraries => '媒体库';
 	@override String get noLibraries => '没有可用的媒体库';
+}
+
+// Path: fntv.certificates
+class Translations$fntv$certificates$zh extends Translations$fntv$certificates$en {
+	Translations$fntv$certificates$zh.internal(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '服务器证书信任';
+	@override String get confirmTitle => '信任此服务器证书？';
+	@override String get warning => '请先通过可信渠道核对 SHA-256 指纹。此信任仅适用于当前 HTTPS 主机、端口和证书。';
+	@override String get trust => '信任证书';
+	@override String get inspect => '检查证书';
+	@override String get revoke => '撤销信任';
+	@override String get expired => '此证书不在有效期内，请先更新服务器证书。';
+	@override String get systemTrusted => '系统已信任此服务器证书，无需添加例外。';
+	@override String get empty => '没有服务器证书信任例外。';
+	@override String get failed => '无法检查或更新证书信任。';
 }
 
 // Path: fntv.filters
@@ -5823,6 +5843,16 @@ extension on TranslationsZh {
 			'addServer.redirectDifferentHost' => ({required Object product}) => '服务器重定向到了其他主机。请直接输入最终的 ${product} URL。',
 			'addServer.redirectInsecure' => '服务器从 HTTPS 重定向到了不安全的 URL',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => '服务器重定向到了不受支持的 URL。请直接输入最终的 ${product} URL。',
+			'fntv.certificates.title' => '服务器证书信任',
+			'fntv.certificates.confirmTitle' => '信任此服务器证书？',
+			'fntv.certificates.warning' => '请先通过可信渠道核对 SHA-256 指纹。此信任仅适用于当前 HTTPS 主机、端口和证书。',
+			'fntv.certificates.trust' => '信任证书',
+			'fntv.certificates.inspect' => '检查证书',
+			'fntv.certificates.revoke' => '撤销信任',
+			'fntv.certificates.expired' => '此证书不在有效期内，请先更新服务器证书。',
+			'fntv.certificates.systemTrusted' => '系统已信任此服务器证书，无需添加例外。',
+			'fntv.certificates.empty' => '没有服务器证书信任例外。',
+			'fntv.certificates.failed' => '无法检查或更新证书信任。',
 			'fntv.historyError' => '无法读取或更新登录历史。',
 			'fntv.loginHistory' => '登录历史',
 			'fntv.name' => '飞牛影视',

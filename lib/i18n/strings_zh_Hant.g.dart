@@ -2458,6 +2458,7 @@ class _Translations$fntv$zh_Hant extends Translations$fntv$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Translations$fntv$certificates$zh_Hant certificates = _Translations$fntv$certificates$zh_Hant._(_root);
 	@override String get historyError => '無法讀取或更新登入歷史。';
 	@override String get loginHistory => '登入歷史';
 	@override String get name => '飛牛影視';
@@ -3406,6 +3407,25 @@ class _Translations$services$libraryFilter$zh_Hant extends Translations$services
 	@override String get modeHintWhitelist => '僅同步下方已勾選的媒體庫。';
 	@override String get libraries => '媒體庫';
 	@override String get noLibraries => '沒有可用的媒體庫';
+}
+
+// Path: fntv.certificates
+class _Translations$fntv$certificates$zh_Hant extends Translations$fntv$certificates$zh {
+	_Translations$fntv$certificates$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '伺服器憑證信任';
+	@override String get confirmTitle => '信任此伺服器憑證？';
+	@override String get warning => '請先透過可信管道核對 SHA-256 指紋。此信任僅適用於目前 HTTPS 主機、連接埠和憑證。';
+	@override String get trust => '信任憑證';
+	@override String get inspect => '檢查憑證';
+	@override String get revoke => '撤銷信任';
+	@override String get expired => '此憑證不在有效期間內，請先更新伺服器憑證。';
+	@override String get systemTrusted => '系統已信任此伺服器憑證，無需新增例外。';
+	@override String get empty => '沒有伺服器憑證信任例外。';
+	@override String get failed => '無法檢查或更新憑證信任。';
 }
 
 // Path: fntv.filters
@@ -5824,6 +5844,16 @@ extension on TranslationsZhHant {
 			'addServer.redirectDifferentHost' => ({required Object product}) => '伺服器重新導向至不同的主機。請直接輸入最終的 ${product} URL。',
 			'addServer.redirectInsecure' => '伺服器從 HTTPS 重新導向至不安全的 URL',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => '伺服器重新導向至不支援的 URL。請直接輸入最終的 ${product} URL。',
+			'fntv.certificates.title' => '伺服器憑證信任',
+			'fntv.certificates.confirmTitle' => '信任此伺服器憑證？',
+			'fntv.certificates.warning' => '請先透過可信管道核對 SHA-256 指紋。此信任僅適用於目前 HTTPS 主機、連接埠和憑證。',
+			'fntv.certificates.trust' => '信任憑證',
+			'fntv.certificates.inspect' => '檢查憑證',
+			'fntv.certificates.revoke' => '撤銷信任',
+			'fntv.certificates.expired' => '此憑證不在有效期間內，請先更新伺服器憑證。',
+			'fntv.certificates.systemTrusted' => '系統已信任此伺服器憑證，無需新增例外。',
+			'fntv.certificates.empty' => '沒有伺服器憑證信任例外。',
+			'fntv.certificates.failed' => '無法檢查或更新憑證信任。',
 			'fntv.historyError' => '無法讀取或更新登入歷史。',
 			'fntv.loginHistory' => '登入歷史',
 			'fntv.name' => '飛牛影視',

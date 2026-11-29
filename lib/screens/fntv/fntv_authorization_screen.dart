@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../i18n/strings.g.dart';
+import '../../utils/certificate_trust.dart';
 import '../../services/fntv/fntv_auth_service.dart';
 import '../../services/fntv/fntv_authorization_script.dart';
 import '../../services/fntv/fntv_nas_authorization.dart';
@@ -184,6 +185,19 @@ class _FnTVAuthorizationScreenState extends State<FnTVAuthorizationScreen> {
                 onLoadStop: (controller, url) => _redirect(url == null ? null : Uri.parse(url.toString())),
                 onReceivedError: (controller, request, error) {
                   if (request.isForMainFrame == true && mounted) setState(() => _error = t.fntv.browserUnavailable);
+                },
+                onReceivedServerTrustAuthRequest: (controller, challenge) async {
+                  final space = challenge.protectionSpace;
+                  final der = space.sslCertificate?.x509Certificate?.encoded;
+                  final port = space.port ?? 443;
+                  final allowed =
+                      der != null &&
+                      space.host == widget.flow.origin.host &&
+                      port == widget.flow.origin.port &&
+                      CertificateTrust.acceptsServerCertificateDer(der, space.host, port);
+                  return ServerTrustAuthResponse(
+                    action: allowed ? ServerTrustAuthResponseAction.PROCEED : ServerTrustAuthResponseAction.CANCEL,
+                  );
                 },
                 onCreateWindow: (controller, action) async => false,
               );

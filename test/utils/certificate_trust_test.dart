@@ -46,6 +46,11 @@ JS8seSTHEf5c0SbWphL3bkaJkJrmwkG2zLeztPkpcShdhF9NhmFDuFiV
 -----END PRIVATE KEY-----
 ''';
 
+// Shared public test material; never used for a real server.
+SecurityContext privateTestServerContext() => SecurityContext()
+  ..useCertificateChainBytes(utf8.encode('$_serverLeafPem$_privateAuthorityPem'))
+  ..usePrivateKeyBytes(utf8.encode(_serverKeyPem));
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

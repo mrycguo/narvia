@@ -2559,6 +2559,18 @@
     "copied": ""
   },
   "fntv": {
+    "certificates": {
+      "title": "服务器证书信任",
+      "confirmTitle": "信任此服务器证书？",
+      "warning": "请先通过可信渠道核对 SHA-256 指纹。此信任仅适用于当前 HTTPS 主机、端口和证书。",
+      "trust": "信任证书",
+      "inspect": "检查证书",
+      "revoke": "撤销信任",
+      "expired": "此证书不在有效期内，请先更新服务器证书。",
+      "systemTrusted": "系统已信任此服务器证书，无需添加例外。",
+      "empty": "没有服务器证书信任例外。",
+      "failed": "无法检查或更新证书信任。"
+    },
     "historyError": "无法读取或更新登录历史。",
     "loginHistory": "登录历史",
     "name": "飞牛影视",

@@ -2559,6 +2559,18 @@
     "copied": ""
   },
   "fntv": {
+    "certificates": {
+      "title": "伺服器憑證信任",
+      "confirmTitle": "信任此伺服器憑證？",
+      "warning": "請先透過可信管道核對 SHA-256 指紋。此信任僅適用於目前 HTTPS 主機、連接埠和憑證。",
+      "trust": "信任憑證",
+      "inspect": "檢查憑證",
+      "revoke": "撤銷信任",
+      "expired": "此憑證不在有效期間內，請先更新伺服器憑證。",
+      "systemTrusted": "系統已信任此伺服器憑證，無需新增例外。",
+      "empty": "沒有伺服器憑證信任例外。",
+      "failed": "無法檢查或更新憑證信任。"
+    },
     "historyError": "無法讀取或更新登入歷史。",
     "loginHistory": "登入歷史",
     "name": "飛牛影視",

@@ -6184,6 +6184,7 @@ class Translations$fntv$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+	late final Translations$fntv$certificates$en certificates = Translations$fntv$certificates$en.internal(_root);
 
 	/// en: 'Could not read or update login history.'
 	String get historyError => 'Could not read or update login history.';
@@ -8170,6 +8171,45 @@ class Translations$services$libraryFilter$en {
 
 	/// en: 'No libraries available'
 	String get noLibraries => 'No libraries available';
+}
+
+// Path: fntv.certificates
+class Translations$fntv$certificates$en {
+	Translations$fntv$certificates$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Server certificate trust'
+	String get title => 'Server certificate trust';
+
+	/// en: 'Trust this server certificate?'
+	String get confirmTitle => 'Trust this server certificate?';
+
+	/// en: 'Verify the SHA-256 fingerprint through a trusted channel before continuing. This exception applies only to this HTTPS host, port and certificate.'
+	String get warning => 'Verify the SHA-256 fingerprint through a trusted channel before continuing. This exception applies only to this HTTPS host, port and certificate.';
+
+	/// en: 'Trust certificate'
+	String get trust => 'Trust certificate';
+
+	/// en: 'Inspect certificate'
+	String get inspect => 'Inspect certificate';
+
+	/// en: 'Revoke trust'
+	String get revoke => 'Revoke trust';
+
+	/// en: 'This certificate is outside its validity period. Update the server certificate before continuing.'
+	String get expired => 'This certificate is outside its validity period. Update the server certificate before continuing.';
+
+	/// en: 'The system already trusts this server certificate. No exception is needed.'
+	String get systemTrusted => 'The system already trusts this server certificate. No exception is needed.';
+
+	/// en: 'No server certificate exceptions.'
+	String get empty => 'No server certificate exceptions.';
+
+	/// en: 'Could not inspect or update certificate trust.'
+	String get failed => 'Could not inspect or update certificate trust.';
 }
 
 // Path: fntv.filters
@@ -10701,6 +10741,16 @@ extension on Translations {
 			'deepLinks.openAsProfile' => ({required Object name}) => 'Open as ${name}',
 			'deepLinks.copy' => 'Copy',
 			'deepLinks.copied' => 'Link copied',
+			'fntv.certificates.title' => 'Server certificate trust',
+			'fntv.certificates.confirmTitle' => 'Trust this server certificate?',
+			'fntv.certificates.warning' => 'Verify the SHA-256 fingerprint through a trusted channel before continuing. This exception applies only to this HTTPS host, port and certificate.',
+			'fntv.certificates.trust' => 'Trust certificate',
+			'fntv.certificates.inspect' => 'Inspect certificate',
+			'fntv.certificates.revoke' => 'Revoke trust',
+			'fntv.certificates.expired' => 'This certificate is outside its validity period. Update the server certificate before continuing.',
+			'fntv.certificates.systemTrusted' => 'The system already trusts this server certificate. No exception is needed.',
+			'fntv.certificates.empty' => 'No server certificate exceptions.',
+			'fntv.certificates.failed' => 'Could not inspect or update certificate trust.',
 			'fntv.historyError' => 'Could not read or update login history.',
 			'fntv.loginHistory' => 'Login history',
 			'fntv.name' => 'FN TV',
