@@ -132,6 +132,9 @@ dev_dependencies:
   analyzer: 10.2.0
 
 dependency_overrides:
+  # Match Narvia's macOS 14 target; see packages/flutter_inappwebview_macos/NARVIA_PATCH.md.
+  flutter_inappwebview_macos:
+    path: packages/flutter_inappwebview_macos
   # background_downloader 9.6.2 requires hosted connectivity_plus; keep the
   # pinned git source for every consumer.
   connectivity_plus:
