@@ -4,6 +4,8 @@ import '../../media/library_query.dart';
 import '../../media/ids.dart';
 import '../../media/media_item.dart';
 import '../../media/media_library.dart';
+import '../../media/media_kind.dart';
+import '../../media/media_role.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/media_server_http_client.dart';
 import 'fntv_api_cache.dart';
@@ -18,6 +20,7 @@ class FnTVLibraryService {
   final FnTVTransport transport;
   final FnTVApiCache? cache;
   final Map<String, String> libraryCategories = {};
+  Future<Map<String, String>>? _genreNames;
 
   Future<List<MediaLibrary>> fetchLibraries() async {
     final rows = rowsOf(await transport.get('/v/api/v1/mediadb/list'));
@@ -97,10 +100,105 @@ class FnTVLibraryService {
   Future<MediaItem> fetchItem(String id, {AbortController? abort}) async {
     final value = await transport.get('/v/api/v1/item/${Uri.encodeComponent(id)}', abort: abort);
     if (value is! Map<String, dynamic>) throw const FormatException('FN TV item detail has an invalid shape');
-    final item = FnTVMappers.item(value, connection);
+    var item = FnTVMappers.item(value, connection);
+    if (const {MediaKind.movie, MediaKind.show, MediaKind.season, MediaKind.episode}.contains(item.kind)) {
+      item = await _withDetailMetadata(item, value, abort: abort);
+    }
     await _cache(item);
     abort?.throwIfAborted();
     return item;
+  }
+
+  Future<Map<String, String>> genreNames() => _genreNames ??= () async {
+    try {
+      final rows = rowsOf(await transport.get('/v/api/v1/tag/genres'));
+      return {
+        for (final row in rows)
+          if (row['id'] != null && FnTVMappers.text(row['value']) != null)
+            '${row['id']}': FnTVMappers.text(row['value'])!,
+      };
+    } catch (_) {
+      _genreNames = null;
+      rethrow;
+    }
+  }();
+
+  Future<MediaItem> _withDetailMetadata(MediaItem item, Map<String, dynamic> row, {AbortController? abort}) async {
+    // Each optional section fails independently: a missing taxonomy must not
+    // hide cast, and an unavailable cast endpoint must not prevent playback.
+    final sections = await Future.wait([
+      () async {
+        try {
+          final value = await transport.post(
+            '/v/api/v1/person/list/${Uri.encodeComponent(item.id)}',
+            body: const <String, dynamic>{},
+            abort: abort,
+          );
+          return rowsOf(value is Map ? value['list'] : value);
+        } catch (error) {
+          abort?.throwIfAborted();
+          appLogger.d('FN TV cast unavailable', error: error.runtimeType);
+          return null;
+        }
+      }(),
+      () async {
+        try {
+          return await genreNames();
+        } catch (error) {
+          abort?.throwIfAborted();
+          appLogger.d('FN TV genres unavailable', error: error.runtimeType);
+          return null;
+        }
+      }(),
+    ]);
+    abort?.throwIfAborted();
+    final people = sections[0] as List<Map<String, dynamic>>?;
+    final genres = sections[1] as Map<String, String>?;
+    final credits = people?.toList();
+    credits?.sort((a, b) => (FnTVMappers.integer(a['order']) ?? 0).compareTo(FnTVMappers.integer(b['order']) ?? 0));
+    MediaItem? previous;
+    if (people == null || genres == null) {
+      try {
+        previous = await cache?.getMetadata(ServerId(connection.scopedServerId), item.id);
+      } catch (error) {
+        appLogger.d('FN TV cached detail unavailable', error: error.runtimeType);
+      }
+    }
+    abort?.throwIfAborted();
+    String? name(Map<String, dynamic> person) =>
+        FnTVMappers.text(person['name']) ?? FnTVMappers.text(person['original_name']);
+    return item.copyWith(
+      roles: credits == null
+          ? previous?.roles
+          : [
+              for (final person in credits)
+                if (person['job'] == 'Actor' && name(person) != null && FnTVMappers.text(person['person_guid']) != null)
+                  MediaRole(
+                    id: FnTVMappers.text(person['person_guid']),
+                    tag: name(person)!,
+                    role: FnTVMappers.text(person['role']),
+                    thumbPath: FnTVMappers.imagePath(person['profile_path']),
+                  ),
+            ],
+      directors: credits == null
+          ? previous?.directors
+          : {
+              for (final person in credits)
+                if (person['job'] == 'Director' && name(person) != null) name(person)!,
+            }.toList(),
+      writers: credits == null
+          ? previous?.writers
+          : {
+              for (final person in credits)
+                if (const {'Screenplay', 'Writer'}.contains(person['job']) && name(person) != null) name(person)!,
+            }.toList(),
+      genres: genres == null
+          ? previous?.genres
+          : [
+              for (final id in row['genres'] is List ? row['genres'] as List : const [])
+                if (genres['$id'] != null) genres['$id']!,
+            ],
+    );
   }
 
   Future<List<MediaItem>> fetchSeasons(String seriesId, {AbortController? abort}) async {

@@ -24,7 +24,18 @@ class FnTVApiCache extends ApiCache {
     if (item.backend != MediaBackend.fntv || item.serverId != scope) {
       throw ArgumentError('FN TV metadata must belong to its exact account cache scope');
     }
-    await put(scope, itemEndpoint(item.id), {'item': item.toJson()});
+    final previous = await getMetadata(scope, item.id);
+    // Browse rows omit optional detail sections. Preserve an already-fetched
+    // cast/taxonomy when those thin rows refresh progress or artwork.
+    final merged = previous == null
+        ? item
+        : item.copyWith(
+            roles: item.roles ?? previous.roles,
+            directors: item.directors ?? previous.directors,
+            writers: item.writers ?? previous.writers,
+            genres: item.genres ?? previous.genres,
+          );
+    await put(scope, itemEndpoint(item.id), {'item': merged.toJson()});
   }
 
   @override

@@ -387,7 +387,7 @@ class FnTVClient extends MediaServerClient
     AbortController? abort,
   }) async {
     final all = <MediaItem>[];
-    for (final job in ['Actor', 'Director', 'Writer']) {
+    for (final job in ['Actor', 'Director', 'Screenplay']) {
       var page = 1;
       while (true) {
         final result = await transport.post(
@@ -725,8 +725,7 @@ class FnTVClient extends MediaServerClient
   @override
   Future<LibraryFilterResult> fetchLibraryFiltersWithValues(String libraryId, {MediaKind? libraryKind}) async {
     final tags = FnTVPlaybackService.object(await transport.get('/v/api/v1/tag/list'));
-    final genres = FnTVLibraryService.rowsOf(await transport.get('/v/api/v1/tag/genres'));
-    final genreNames = {for (final row in genres) '${row['id']}': '${row['value']}'};
+    final genreNames = await library.genreNames();
     final values = <String, List<MediaFilterValue>>{};
     final fields = <String, (String, String)>{
       'genre': ('genres', t.libraries.filterCategories.genre),
