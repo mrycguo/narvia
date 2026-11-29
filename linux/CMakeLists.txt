@@ -11,10 +11,10 @@ endif()
 # registered by the runner subdirectory.
 include(CTest)
 
-set(BINARY_NAME "plezy")
+set(BINARY_NAME "narvia")
 # The unique GTK application identifier for this application. See:
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
-set(APPLICATION_ID "com.edde746.plezy")
+set(APPLICATION_ID "io.github.mrycguo.narvia")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.

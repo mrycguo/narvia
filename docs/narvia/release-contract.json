@@ -125,7 +125,10 @@
     "displayName": "Narvia",
     "bundleId": "io.github.mrycguo.narvia",
     "urlScheme": "narvia",
-    "updatePublicKey": "6IZKeya8Va5+D0fEAGodVb9sXWB8BIhz2oIm+Jzpxwg="
+    "updatePublicKey": "6IZKeya8Va5+D0fEAGodVb9sXWB8BIhz2oIm+Jzpxwg=",
+    "windowsInstallerGuid": "6a58d1a3-e341-594f-a24f-a0b7498da213",
+    "windowsMsixIdentity": "mrycguo.Narvia",
+    "windowsPublisher": "CN=mrycguo"
   },
   "channels": [
     "stable",
