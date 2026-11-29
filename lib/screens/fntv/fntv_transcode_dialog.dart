@@ -5,8 +5,9 @@ import '../../services/fntv/fntv_playback_preferences.dart';
 import '../../utils/error_message_utils.dart';
 
 class FnTVTranscodeDialog extends StatefulWidget {
-  const FnTVTranscodeDialog({super.key, required this.preferences, required this.onSave});
+  const FnTVTranscodeDialog({super.key, required this.preferences, required this.onSave, this.cloudProvider});
   final FnTVPlaybackPreferences preferences;
+  final int? cloudProvider;
   final Future<bool> Function(FnTVPlaybackPreferences preferences) onSave;
 
   @override
@@ -16,6 +17,7 @@ class FnTVTranscodeDialog extends StatefulWidget {
 class _FnTVTranscodeDialogState extends State<FnTVTranscodeDialog> {
   late bool _h264 = widget.preferences.forceH264;
   late bool _sdr = widget.preferences.forceSdr;
+  late bool _nasProxy = widget.preferences.useNasProxy(widget.cloudProvider);
   bool _saving = false;
   String? _error;
 
@@ -25,7 +27,16 @@ class _FnTVTranscodeDialogState extends State<FnTVTranscodeDialog> {
       _error = null;
     });
     try {
-      final saved = await widget.onSave(FnTVPlaybackPreferences(forceH264: _h264, forceSdr: _sdr));
+      final saved = await widget.onSave(
+        FnTVPlaybackPreferences(
+          forceH264: _h264,
+          forceSdr: _sdr,
+          nasProxyProviders: {
+            ...widget.preferences.nasProxyProviders.where((provider) => provider != widget.cloudProvider),
+            if (_nasProxy && widget.cloudProvider != null) widget.cloudProvider!,
+          },
+        ),
+      );
       if (!mounted) return;
       if (saved) {
         Navigator.of(context).pop(true);
@@ -67,6 +78,13 @@ class _FnTVTranscodeDialogState extends State<FnTVTranscodeDialog> {
                 value: _sdr,
                 onChanged: _saving ? null : (value) => setState(() => _sdr = value),
               ),
+              if (widget.cloudProvider != null)
+                SwitchListTile(
+                  title: Text(t.fntv.transcode.nasProxy),
+                  subtitle: Text(t.fntv.transcode.nasProxyDescription),
+                  value: _nasProxy,
+                  onChanged: _saving ? null : (value) => setState(() => _nasProxy = value),
+                ),
               if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ],
           ),

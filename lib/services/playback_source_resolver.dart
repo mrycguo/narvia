@@ -5,6 +5,7 @@ import '../media/media_kind.dart';
 import '../media/media_server_client.dart';
 import 'multi_server_manager.dart';
 import 'fntv/fntv_playback_preferences.dart';
+import 'fntv/fntv_client.dart';
 import 'playback_context.dart';
 import 'playback_initialization_service.dart';
 
@@ -29,7 +30,14 @@ class PlaybackSourceResolver {
     final fnPreferences = reportingClient?.backend == MediaBackend.fntv
         ? FnTVPlaybackPreferences.read(reportingClient!.serverId)
         : const FnTVPlaybackPreferences();
-    final requiresFnTranscode = fnPreferences.forceH264 || fnPreferences.forceSdr;
+    int? cloudProvider;
+    if (reportingClient is FnTVClient && fnPreferences.nasProxyProviders.isNotEmpty && !offlineLibraryMode) {
+      final cached = await reportingClient.cache.get(reportingClient.serverId, '/fntv/streams/${metadata.id}');
+      final provider = cached?['cloud_storage_type'];
+      if (provider is num) cloudProvider = provider.toInt();
+    }
+    final requiresFnTranscode =
+        fnPreferences.forceH264 || fnPreferences.forceSdr || fnPreferences.useNasProxy(cloudProvider);
     final service = PlaybackInitializationService(client: reportingClient, database: database);
     final result = await service.getPlaybackData(
       options,

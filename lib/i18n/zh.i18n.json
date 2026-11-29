@@ -2616,6 +2616,8 @@
       "unavailable": "服务器未返回此条目的跳过设置目标。"
     },
     "transcode": {
+      "nasProxy": "此网盘通过 NAS 代理播放",
+      "nasProxyDescription": "关闭时使用网盘源播放；按账号和网盘类型分别保存此设置。",
       "title": "飞牛影视转码",
       "h264": "强制 H.264",
       "sdr": "强制 SDR 色彩",

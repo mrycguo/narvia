@@ -2559,6 +2559,8 @@
     "copied": ""
   },
   "fntv": {
+    "historyError": "",
+    "loginHistory": "",
     "name": "",
     "filters": {
       "resolution": "",
@@ -2614,6 +2616,8 @@
       "unavailable": "The server did not return a configuration target for this item."
     },
     "transcode": {
+      "nasProxy": "",
+      "nasProxyDescription": "",
       "title": "FN TV transcoding",
       "h264": "Force H.264",
       "sdr": "Force SDR color",

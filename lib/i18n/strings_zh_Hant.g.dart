@@ -3496,6 +3496,8 @@ class _Translations$fntv$transcode$zh_Hant extends Translations$fntv$transcode$z
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override String get nasProxy => '此網盤透過 NAS 代理播放';
+	@override String get nasProxyDescription => '關閉時使用網盤來源播放；按帳號和網盤類型分別儲存此設定。';
 	@override String get title => '飛牛影視轉碼';
 	@override String get h264 => '強制 H.264';
 	@override String get sdr => '強制 SDR 色彩';
@@ -5868,6 +5870,8 @@ extension on TranslationsZhHant {
 			'fntv.skip.useRemaining' => '使用目前剩餘時長',
 			'fntv.skip.reset' => '全部重設為零',
 			'fntv.skip.unavailable' => '伺服器未傳回此項目的跳過設定目標。',
+			'fntv.transcode.nasProxy' => '此網盤透過 NAS 代理播放',
+			'fntv.transcode.nasProxyDescription' => '關閉時使用網盤來源播放；按帳號和網盤類型分別儲存此設定。',
 			'fntv.transcode.title' => '飛牛影視轉碼',
 			'fntv.transcode.h264' => '強制 H.264',
 			'fntv.transcode.sdr' => '強制 SDR 色彩',

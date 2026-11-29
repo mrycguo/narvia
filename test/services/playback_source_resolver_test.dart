@@ -1,4 +1,7 @@
 import 'dart:io';
+import 'package:plezy/connection/connection.dart';
+import 'package:plezy/services/fntv/fntv_client.dart';
+import 'package:plezy/services/fntv/fntv_api_cache.dart';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -54,6 +57,34 @@ class _PlaybackClient implements MediaServerClient {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FnTVPlaybackClient extends FnTVClient {
+  _FnTVPlaybackClient()
+    : super(
+        connection: FnTVConnection(
+          id: 'srv',
+          baseUrl: 'https://nas.test',
+          serverMachineId: 'nas',
+          serverName: 'NAS',
+          userId: 'viewer',
+          userName: 'Viewer',
+          accessToken: 'test-token',
+          deviceId: 'test-device',
+          createdAt: DateTime.utc(2026),
+        ),
+      );
+
+  @override
+  ServerId get serverId => ServerId('srv');
+
+  @override
+  Future<PlaybackInitializationResult> getPlaybackInitialization(PlaybackInitializationOptions options) async =>
+      PlaybackInitializationResult(
+        availableVersions: const [],
+        videoUrl: 'https://nas.test/hls/video.m3u8',
+        isTranscoding: true,
+      );
 }
 
 void main() {
@@ -292,6 +323,30 @@ void main() {
         final offline = await resolver.resolve(options, offlineLibraryMode: true);
         expect(offline.sourceKind, PlaybackSourceKind.localFile);
         expect(offline.result.videoUrl, 'content://sdcard/movie-1.mkv');
+      },
+    );
+
+    test(
+      'cloud NAS mode overrides a download only for that provider and preserves explicit offline playback',
+      () async {
+        FnTVApiCache.initialize(db);
+        manager.debugRegisterClientForTesting(_FnTVPlaybackClient(), online: true);
+        await const FnTVPlaybackPreferences(nasProxyProviders: {2}).save('srv');
+        final cache = FnTVApiCache.instance;
+        final resolver = PlaybackSourceResolver(serverManager: manager, database: db);
+        final options = PlaybackInitializationOptions(
+          metadata: testMediaItem(id: 'movie-1', backend: MediaBackend.fntv, kind: MediaKind.movie, serverId: 'srv'),
+          selectedMediaIndex: 0,
+        );
+        await cache.put(ServerId('srv'), '/fntv/streams/movie-1', {'cloud_storage_type': 2});
+        final online = await resolver.resolve(options, offlineLibraryMode: false);
+        expect(online.sourceKind, PlaybackSourceKind.remoteTranscode);
+        await cache.put(ServerId('srv'), '/fntv/streams/movie-1', {'cloud_storage_type': 5});
+        final otherProvider = await resolver.resolve(options, offlineLibraryMode: false);
+        expect(otherProvider.sourceKind, PlaybackSourceKind.localFile);
+        await cache.put(ServerId('srv'), '/fntv/streams/movie-1', {'cloud_storage_type': 2});
+        final offline = await resolver.resolve(options, offlineLibraryMode: true);
+        expect(offline.sourceKind, PlaybackSourceKind.localFile);
       },
     );
 

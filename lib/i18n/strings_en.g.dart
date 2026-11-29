@@ -8333,6 +8333,12 @@ class Translations$fntv$transcode$en {
 
 	// Translations
 
+	/// en: 'Use NAS proxy for this cloud provider'
+	String get nasProxy => 'Use NAS proxy for this cloud provider';
+
+	/// en: 'Off uses the provider source. This preference is saved separately for each account and cloud provider.'
+	String get nasProxyDescription => 'Off uses the provider source. This preference is saved separately for each account and cloud provider.';
+
 	/// en: 'FN TV transcoding'
 	String get title => 'FN TV transcoding';
 
@@ -10741,6 +10747,8 @@ extension on Translations {
 			'fntv.skip.useRemaining' => 'Use remaining playback time',
 			'fntv.skip.reset' => 'Reset both to zero',
 			'fntv.skip.unavailable' => 'The server did not return a configuration target for this item.',
+			'fntv.transcode.nasProxy' => 'Use NAS proxy for this cloud provider',
+			'fntv.transcode.nasProxyDescription' => 'Off uses the provider source. This preference is saved separately for each account and cloud provider.',
 			'fntv.transcode.title' => 'FN TV transcoding',
 			'fntv.transcode.h264' => 'Force H.264',
 			'fntv.transcode.sdr' => 'Force SDR color',

@@ -2628,6 +2628,8 @@
       "unavailable": "The server did not return a configuration target for this item."
     },
     "transcode": {
+      "nasProxy": "Use NAS proxy for this cloud provider",
+      "nasProxyDescription": "Off uses the provider source. This preference is saved separately for each account and cloud provider.",
       "title": "FN TV transcoding",
       "h264": "Force H.264",
       "sdr": "Force SDR color",

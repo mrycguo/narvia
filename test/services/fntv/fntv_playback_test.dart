@@ -8,6 +8,8 @@ import 'package:plezy/database/app_database.dart';
 import 'package:plezy/media/ids.dart';
 import 'package:plezy/media/media_item.dart';
 import 'package:plezy/media/media_kind.dart';
+import 'package:plezy/mpv/mpv.dart' show AudioTrack, SubtitleTrack;
+import 'package:plezy/services/subtitle_preference.dart';
 import 'package:plezy/media/media_server_client.dart';
 import 'package:plezy/models/transcode_quality_preset.dart';
 import 'package:plezy/services/fntv/fntv_api_cache.dart';
@@ -64,11 +66,15 @@ void main() {
   bool failRecord = false;
   int? cloudProvider;
   var colorRange = 'hdr10';
+  var serverSubtitleGuid = 'subtitle-zh';
+  var subtitleIsExternal = 1;
   setUp(() async {
     resetSharedPreferencesForTest();
     SettingsService.resetForTesting();
     await SettingsService.getInstance();
     colorRange = 'hdr10';
+    serverSubtitleGuid = 'subtitle-zh';
+    subtitleIsExternal = 1;
     db = AppDatabase.forTesting(NativeDatabase.memory());
     FnTVApiCache.initialize(db);
     requests.clear();
@@ -85,14 +91,16 @@ void main() {
             'files': [file],
             'video_streams': [video],
             'audio_streams': audio,
-            'subtitle_streams': subtitles,
+            'subtitle_streams': [
+              for (final row in subtitles) {...row, 'is_external': subtitleIsExternal},
+            ],
           });
         }
         if (path.endsWith('/play/info')) {
           return envelope({
             'media_guid': 'file',
             'audio_guid': 'audio-en',
-            'subtitle_guid': 'subtitle-zh',
+            'subtitle_guid': serverSubtitleGuid,
             'play_config': {'skip_opening': 5, 'skip_ending': 10},
             'item': {'duration': 90},
           });
@@ -102,7 +110,9 @@ void main() {
             'file_stream': file,
             'video_stream': {...video, 'color_range_type': colorRange},
             'audio_streams': audio,
-            'subtitle_streams': subtitles,
+            'subtitle_streams': [
+              for (final row in subtitles) {...row, 'is_external': subtitleIsExternal},
+            ],
             'header': {
               'Cookie': cloudProvider == null ? ['CDN-secret'] : ['provider_session=grant', 'Trim-MC-token=test-token'],
             },
@@ -154,6 +164,96 @@ void main() {
     expect(requests.any((request) => request.url.path.endsWith('/play/play')), isFalse);
   });
 
+  test('semantic audio carry resolves the current file GUID before starting HLS', () async {
+    final result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(
+        metadata: item(),
+        selectedMediaIndex: 0,
+        qualityPreset: TranscodeQualityPreset.p720_2mbps,
+        preferredAudioTrack: const AudioTrack(id: 'old-episode:1', language: 'chi', codec: 'aac'),
+      ),
+    );
+    expect(result.activeAudioStreamId, 3);
+    final play = requests.singleWhere((request) => request.url.path.endsWith('/play/play'));
+    expect(jsonDecode(play.body)['audio_guid'], 'audio-zh');
+  });
+
+  test('an explicit current audio pick wins over carried semantics', () async {
+    final result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(
+        metadata: item(),
+        selectedMediaIndex: 0,
+        selectedAudioStreamId: 1,
+        preferredAudioTrack: const AudioTrack(id: 'old-episode:1', language: 'zho'),
+      ),
+    );
+    expect(result.activeAudioStreamId, 1);
+  });
+
+  test('subtitle intent resolves languages and rejects a reused incompatible source index', () async {
+    serverSubtitleGuid = '';
+    var result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(
+        metadata: item(),
+        selectedMediaIndex: 0,
+        preferredSubtitleTrack: const SubtitlePreference.intent(SubtitleIntent(language: 'chi', forced: false)),
+      ),
+    );
+    expect(result.mediaInfo!.subtitleTracks.single.selected, isTrue);
+    result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(
+        metadata: item(),
+        selectedMediaIndex: 0,
+        preferredSubtitleTrack: const SubtitlePreference.track(SubtitleTrack(id: 'source:7', language: 'eng')),
+      ),
+    );
+    expect(result.mediaInfo!.subtitleTracks.single.selected, isFalse);
+  });
+
+  test('subtitle off remains off even when the NAS remembers a subtitle GUID', () async {
+    final result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(
+        metadata: item(),
+        selectedMediaIndex: 0,
+        preferredSubtitleTrack: const SubtitlePreference.off(),
+      ),
+    );
+    expect(result.mediaInfo!.subtitleTracks.single.selected, isFalse);
+    await client.reportPlaybackProgress(
+      itemId: 'movie',
+      position: Duration.zero,
+      duration: const Duration(seconds: 90),
+      playSessionId: result.playSessionId,
+    );
+    final record = requests.lastWhere((request) => request.url.path.endsWith('/play/record'));
+    expect(jsonDecode(record.body)['subtitle_guid'], isNull);
+  });
+
+  test('embedded subtitles enter the HLS request and off removes them on reload', () async {
+    subtitleIsExternal = 0;
+    var result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(
+        metadata: item(),
+        selectedMediaIndex: 0,
+        qualityPreset: TranscodeQualityPreset.p720_2mbps,
+      ),
+    );
+    var play = requests.lastWhere((request) => request.url.path.endsWith('/play/play'));
+    expect(jsonDecode(play.body)['subtitle_guid'], 'subtitle-zh');
+    expect(result.externalSubtitles, isEmpty);
+    result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(
+        metadata: item(),
+        selectedMediaIndex: 0,
+        qualityPreset: TranscodeQualityPreset.p720_2mbps,
+        preferredSubtitleTrack: const SubtitlePreference.off(),
+      ),
+    );
+    play = requests.lastWhere((request) => request.url.path.endsWith('/play/play'));
+    expect(jsonDecode(play.body)['subtitle_guid'], '');
+    expect(result.mediaInfo!.subtitleTracks.single.selected, isFalse);
+  });
+
   test('transcoding maps Plezy resolution to FN labels and quits even when final report fails', () async {
     final result = await client.getPlaybackInitialization(
       PlaybackInitializationOptions(
@@ -165,6 +265,8 @@ void main() {
     );
     final request = requests.singleWhere((request) => request.url.path.endsWith('/play/play'));
     final body = jsonDecode(request.body) as Map;
+    expect(body['subtitle_guid'], '');
+    expect(result.externalSubtitles, hasLength(1));
     expect(body['resolution'], '720p');
     expect(body['bitrate'], 2000000);
     expect(body['startTimestamp'], 11);
@@ -227,7 +329,12 @@ void main() {
     );
     expect(result.isTranscoding, isFalse);
     expect(result.videoUrl, contains('/media/range/file'));
-    await client.reportPlaybackStopped(itemId: 'movie', position: Duration.zero, playSessionId: result.playSessionId);
+    await client.reportPlaybackStopped(
+      itemId: 'movie',
+      position: Duration.zero,
+      duration: const Duration(seconds: 90),
+      playSessionId: result.playSessionId,
+    );
     expect(requests.any((request) => request.url.path.endsWith('/media/p')), isFalse);
     expect(client.playback.sessions, isEmpty);
   });
@@ -262,6 +369,49 @@ void main() {
     );
   });
 
+  test('NAS proxy preference is isolated by provider and downloads ignore it', () async {
+    await const FnTVPlaybackPreferences(nasProxyProviders: {2}).save(connection().accountScope);
+    cloudProvider = 2;
+    final result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(
+        metadata: item(),
+        selectedMediaIndex: 0,
+        startPosition: const Duration(seconds: 14),
+      ),
+    );
+    expect(result.isTranscoding, isTrue);
+    final play = requests.lastWhere((request) => request.url.path.endsWith('/play/play'));
+    expect(jsonDecode(play.body)['startTimestamp'], 14);
+    final cached = await client.cache.get(ServerId(connection().scopedServerId), '/fntv/streams/movie');
+    expect((cached as Map)['cloud_storage_type'], 2);
+    expect(FnTVPlaybackPreferences.read('another-account').nasProxyProviders, isEmpty);
+    cloudProvider = 5;
+    final otherProvider = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(metadata: item(), selectedMediaIndex: 0),
+    );
+    expect(otherProvider.isTranscoding, isFalse);
+    cloudProvider = 2;
+    final download = await client.resolveDownload(item());
+    expect(download.videoUrl, 'https://cdn.test/movie.mp4');
+  });
+
+  test('NAS proxy refusal stays explicit and direct playback can be restored', () async {
+    cloudProvider = 2;
+    await const FnTVPlaybackPreferences(nasProxyProviders: {2}).save(connection().accountScope);
+    transcodeCode = 8192;
+    await expectLater(
+      client.getPlaybackInitialization(PlaybackInitializationOptions(metadata: item(), selectedMediaIndex: 0)),
+      throwsException,
+    );
+    expect(FnTVPlaybackPreferences.read(connection().accountScope).useNasProxy(2), isTrue);
+    await const FnTVPlaybackPreferences().save(connection().accountScope);
+    final result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(metadata: item(), selectedMediaIndex: 0),
+    );
+    expect(result.isTranscoding, isFalse);
+    expect(result.videoUrl, 'https://cdn.test/movie.mp4');
+  });
+
   test('cloud quality uses its direct CDN source and session-scoped provider credentials', () async {
     cloudProvider = 2;
     final result = await client.getPlaybackInitialization(
@@ -276,7 +426,12 @@ void main() {
     expect(requests.any((request) => request.url.path.endsWith('/play/play')), isFalse);
     expect(client.streamHeadersFor(result.videoUrl!), {'cookie': 'provider_session=grant'});
     expect(client.streamHeadersFor('https://cdn.test/another.mp4'), isEmpty);
-    await client.reportPlaybackStopped(itemId: 'movie', position: Duration.zero, playSessionId: result.playSessionId);
+    await client.reportPlaybackStopped(
+      itemId: 'movie',
+      position: Duration.zero,
+      duration: const Duration(seconds: 90),
+      playSessionId: result.playSessionId,
+    );
     expect(client.streamHeadersFor(result.videoUrl!), isEmpty);
   });
 

@@ -2616,6 +2616,8 @@
       "unavailable": "伺服器未傳回此項目的跳過設定目標。"
     },
     "transcode": {
+      "nasProxy": "此網盤透過 NAS 代理播放",
+      "nasProxyDescription": "關閉時使用網盤來源播放；按帳號和網盤類型分別儲存此設定。",
       "title": "飛牛影視轉碼",
       "h264": "強制 H.264",
       "sdr": "強制 SDR 色彩",

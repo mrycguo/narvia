@@ -13,6 +13,7 @@ import '../../utils/app_logger.dart';
 import '../../utils/log_redaction_manager.dart';
 import '../playback_initialization_types.dart';
 import '../subtitle_preference.dart';
+import '../track_selection_service.dart';
 import 'fntv_api_cache.dart';
 import 'fntv_playback_preferences.dart';
 import 'fntv_media_info_mapper.dart';
@@ -127,9 +128,16 @@ class FnTVPlaybackService {
     stream['video_stream'] = video;
     final audio = FnTVMediaInfoMapper.rows(stream['audio_streams']);
     final subtitles = FnTVMediaInfoMapper.rows(stream['subtitle_streams']);
+    final catalog = FnTVMediaInfoMapper.source(stream, videoUrl: '', baseUrl: connection.baseUrl);
     var audioGuid = FnTVMediaInfoMapper.string(playInfo['audio_guid']);
-    if (options.selectedAudioStreamId case final index?) {
-      audioGuid = FnTVMediaInfoMapper.string(audio.where((row) => row['index'] == index).firstOrNull?['guid']);
+    final requestedAudioIndex =
+        options.selectedAudioStreamId ??
+        (options.preferredAudioTrack == null
+            ? null
+            : findSourceAudioTrackForIntent(options.preferredAudioTrack!, catalog.audioTracks)?.id);
+    if (requestedAudioIndex != null) {
+      final requested = audio.where((row) => row['index'] == requestedAudioIndex).firstOrNull;
+      if (requested != null) audioGuid = FnTVMediaInfoMapper.string(requested['guid']);
     }
     if (!audio.any((row) => row['guid'] == audioGuid)) {
       audioGuid = FnTVMediaInfoMapper.string(
@@ -137,21 +145,69 @@ class FnTVPlaybackService {
       );
     }
     var subtitleGuid = FnTVMediaInfoMapper.string(playInfo['subtitle_guid']);
-    if (options.preferredSubtitleTrack is SubtitleOffPreference) subtitleGuid = '';
+    if (!subtitles.any((row) => row['guid'] == subtitleGuid)) subtitleGuid = '';
+    final subtitlePreference = options.preferredSubtitleTrack;
+    if (subtitlePreference is SubtitleOffPreference) {
+      subtitleGuid = '';
+    } else {
+      final intent = switch (subtitlePreference) {
+        SubtitleIntentPreference(:final intent) => intent,
+        SubtitleTrackPreference(:final track) => SubtitleIntent.fromTrack(track),
+        _ => null,
+      };
+      int? subtitleIndex;
+      if (intent != null) {
+        subtitleIndex = findSourceTrackForIntent(intent, catalog.subtitleTracks)?.id;
+      }
+      if (subtitleIndex == null && subtitlePreference is SubtitleTrackPreference) {
+        final track = subtitlePreference.track;
+        if (track.id.startsWith('source:')) {
+          final explicit = int.tryParse(track.id.substring('source:'.length));
+          final row = catalog.subtitleTracks.where((row) => row.id == explicit).firstOrNull;
+          // A source id only settles a semantic tie when the chosen row passes
+          // the same language/forced gates. Raw native ids are never reused.
+          if (row != null &&
+              (intent == null || findSourceTrackForIntent(intent, [row]) != null) &&
+              !catalog.subtitleTracks.any(
+                (other) =>
+                    other.id != row.id &&
+                    intent != null &&
+                    findSourceTrackForIntent(intent, [row, other])?.id == other.id,
+              )) {
+            subtitleIndex = explicit;
+          }
+        }
+      }
+      if (subtitleIndex != null) {
+        subtitleGuid = FnTVMediaInfoMapper.string(
+          subtitles.where((row) => row['index'] == subtitleIndex).firstOrNull?['guid'],
+        );
+      }
+    }
     final preferences = honorPlaybackPreferences
         ? FnTVPlaybackPreferences.read(connection.accountScope)
         : const FnTVPlaybackPreferences();
-    final route = FnTVSourceRoute.resolve(
-      baseUrl: connection.baseUrl,
-      mediaGuid: mediaGuid,
-      stream: stream,
-      preset: options.qualityPreset,
-      audioIndex: options.selectedAudioStreamId ?? FnTVMediaInfoMapper.number(playInfo['direct_link_audio_index']),
-    );
+    final cloud = stream['cloud_storage_info'];
+    final provider = cloud is Map ? FnTVMediaInfoMapper.number(cloud['cloud_storage_type']) : null;
+    final nasProxy = preferences.useNasProxy(provider);
+    final route = nasProxy
+        ? FnTVSourceRoute(url: absolute('/v/api/v1/media/range/${Uri.encodeComponent(mediaGuid)}'))
+        : FnTVSourceRoute.resolve(
+            baseUrl: connection.baseUrl,
+            mediaGuid: mediaGuid,
+            stream: stream,
+            preset: options.qualityPreset,
+            audioIndex: audio.any((row) => row['index'] == requestedAudioIndex)
+                ? requestedAudioIndex
+                : playInfo['direct_link_audio_index'] == null
+                ? null
+                : FnTVMediaInfoMapper.number(playInfo['direct_link_audio_index']),
+          );
     final transcode =
         options.forceTranscode ||
         preferences.forceH264 ||
         preferences.forceSdr ||
+        nasProxy ||
         (route.qualityIndex == null && !options.qualityPreset.isOriginal);
     final sourceResolution = FnTVMediaInfoMapper.string(video['resolution_type']);
     final resolution = options.qualityPreset.resolutionHeight == null
@@ -160,6 +216,13 @@ class FnTVPlaybackService {
     final bitrate = options.qualityPreset.videoBitrateKbps == null
         ? FnTVMediaInfoMapper.number(video['bps'])
         : options.qualityPreset.videoBitrateKbps! * 1000;
+    final selectedSubtitle = subtitles.where((row) => row['guid'] == subtitleGuid).firstOrNull;
+    // Embedded captions have to enter the server rendition (HLS text track or
+    // bitmap burn-in). Real external files remain native sidecars.
+    final renditionSubtitleGuid =
+        selectedSubtitle != null && FnTVMediaInfoMapper.number(selectedSubtitle['is_external']) != 1
+        ? subtitleGuid
+        : '';
     String? playLink;
     var url = route.url;
     if (transcode) {
@@ -185,7 +248,7 @@ class FnTVPlaybackService {
               'startTimestamp': options.startPosition?.inSeconds ?? 0,
               'audio_encoder': 'aac',
               'audio_guid': audioGuid,
-              'subtitle_guid': '',
+              'subtitle_guid': renditionSubtitleGuid,
               'channels': 2,
               'forced_sdr':
                   preferences.forceSdr && FnTVMediaInfoMapper.string(video['color_range_type']).toLowerCase() != 'sdr'
@@ -198,7 +261,11 @@ class FnTVPlaybackService {
         if (playLink.isEmpty) throw const FormatException('FN TV returned an empty transcode link');
         url = Uri.tryParse(playLink)?.hasScheme == true ? playLink : absolute(playLink);
       } on FnTVApiException catch (error) {
-        if (error.code != 8192 || preferences.forceH264 || preferences.forceSdr || !options.qualityPreset.isOriginal) {
+        if (error.code != 8192 ||
+            preferences.forceH264 ||
+            preferences.forceSdr ||
+            nasProxy ||
+            !options.qualityPreset.isOriginal) {
           rethrow;
         }
       }
@@ -246,6 +313,7 @@ class FnTVPlaybackService {
     try {
       await cache.put(ServerId(connection.scopedServerId), '/fntv/streams/${options.metadata.id}', {
         'file_stream': file,
+        'cloud_storage_type': ?provider,
         'video_stream': video,
         'audio_streams': audio,
         'subtitle_streams': subtitles,

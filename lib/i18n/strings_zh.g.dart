@@ -3495,6 +3495,8 @@ class Translations$fntv$transcode$zh extends Translations$fntv$transcode$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
+	@override String get nasProxy => '此网盘通过 NAS 代理播放';
+	@override String get nasProxyDescription => '关闭时使用网盘源播放；按账号和网盘类型分别保存此设置。';
 	@override String get title => '飞牛影视转码';
 	@override String get h264 => '强制 H.264';
 	@override String get sdr => '强制 SDR 色彩';
@@ -5867,6 +5869,8 @@ extension on TranslationsZh {
 			'fntv.skip.useRemaining' => '使用当前剩余时长',
 			'fntv.skip.reset' => '全部重置为零',
 			'fntv.skip.unavailable' => '服务器未返回此条目的跳过设置目标。',
+			'fntv.transcode.nasProxy' => '此网盘通过 NAS 代理播放',
+			'fntv.transcode.nasProxyDescription' => '关闭时使用网盘源播放；按账号和网盘类型分别保存此设置。',
 			'fntv.transcode.title' => '飞牛影视转码',
 			'fntv.transcode.h264' => '强制 H.264',
 			'fntv.transcode.sdr' => '强制 SDR 色彩',

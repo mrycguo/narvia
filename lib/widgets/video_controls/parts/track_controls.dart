@@ -242,15 +242,24 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
     bool isCurrent() =>
         mounted && widget.metadata.globalKey == key && identical(manager.getClient(ServerId(serverId)), client);
     final original = FnTVPlaybackPreferences.read(client.connection.accountScope);
+    final session = client.playback.sessions.values
+        .where((session) => session.itemId == widget.metadata.id && !session.stopped)
+        .lastOrNull;
+    final cloud = session?.stream['cloud_storage_info'];
+    final rawProvider = cloud is Map ? cloud['cloud_storage_type'] : null;
+    final cloudProvider = cloud is Map
+        ? (rawProvider is num ? rawProvider.toInt() : int.tryParse('$rawProvider') ?? 0)
+        : null;
     widget.chromeController.cancelAutoHide();
     try {
       await showScopedDialog<bool>(
         context: context,
         builder: (_) => FnTVTranscodeDialog(
           preferences: original,
+          cloudProvider: cloudProvider,
           onSave: (updated) async {
             if (!isCurrent()) return false;
-            if (updated.forceH264 == original.forceH264 && updated.forceSdr == original.forceSdr) return true;
+            if (updated.sameAs(original)) return true;
             await updated.save(client.connection.accountScope);
             try {
               if (!isCurrent() || !await reload()) {
