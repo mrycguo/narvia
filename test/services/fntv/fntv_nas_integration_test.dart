@@ -85,6 +85,9 @@ void main() {
       try {
         final libraries = await client.fetchLibraries();
         expect(libraries, isNotEmpty);
+        for (final library in libraries) {
+          await client.browsePreferences.read(libraryId: library.id);
+        }
         final items = await client.searchItems('Narvia');
         expect(items, isNotEmpty);
         final playable = items
@@ -140,10 +143,13 @@ void main() {
               expect(response.statusCode, 200);
               final manifest = utf8.decode(await response.stream.toBytes());
               expect(manifest, startsWith('#EXTM3U'));
+              final status = await client.playback.transcodeStatus(sessionId!);
+              expect(status, isNotNull);
               // ignore: avoid_print
               print(
                 jsonEncode({
                   'syntheticHls': true,
+                  'transcodeStatusRead': true,
                   'embeddedSubtitleRequested': true,
                   'subtitleRendition': manifest.contains('TYPE=SUBTITLES'),
                 }),

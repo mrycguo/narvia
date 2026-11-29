@@ -155,7 +155,7 @@ jobs:
   build-ios:
     needs: validate-trusted-ref
     if: ${{ inputs.build_ios }}
-    runs-on: xcode-27
+    runs-on: macos-26
     permissions:
       id-token: write
       attestations: write
@@ -272,6 +272,7 @@ jobs:
         run: ./scripts/upload-symbols.sh macos
 
       - name: Import Code Signing Certificate
+        if: github.repository == 'edde746/plezy' || vars.NARVIA_APPLE_SIGNING_ENABLED == 'true'
         env:
           MACOS_CERTIFICATE_BASE64: ${{ secrets.MACOS_CERTIFICATE_BASE64 }}
           MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
@@ -292,10 +293,16 @@ jobs:
 
       - name: Sign Application
         env:
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          DEVELOPER_ID_SIGNING: ${{ github.repository == 'edde746/plezy' || vars.NARVIA_APPLE_SIGNING_ENABLED == 'true' }}
         run: |
-          # Find the identity
-          IDENTITY=$(security find-identity -v -p codesigning | grep "Developer ID Application" | head -1 | grep -o '".*"' | tr -d '"')
+          if [[ "$DEVELOPER_ID_SIGNING" == "true" ]]; then
+            IDENTITY=$(security find-identity -v -p codesigning | grep "Developer ID Application" | head -1 | grep -o '".*"' | tr -d '"')
+            test -n "$IDENTITY"
+            SIGN_OPTIONS=(--timestamp --options runtime)
+          else
+            IDENTITY="-"
+            SIGN_OPTIONS=()
+          fi
           echo "Signing with identity: $IDENTITY"
 
           APP_PATH="build/macos/Build/Products/Release/Narvia.app"
@@ -305,18 +312,18 @@ jobs:
             | sort -zr \
             | while IFS= read -r -d '' item; do
               echo "Signing: $item"
-              codesign --force --sign "$IDENTITY" --timestamp --options runtime "$item"
+              codesign --force --sign "$IDENTITY" "${SIGN_OPTIONS[@]}" "$item"
             done
 
           # Sign any remaining bare executables (e.g. Sparkle's Autoupdate)
           find "$APP_PATH/Contents/Frameworks" -type f -perm +111 ! -name "*.dylib" ! -path "*/Headers/*" ! -path "*/Modules/*" -print0 \
             | while IFS= read -r -d '' exe; do
-              codesign --force --sign "$IDENTITY" --timestamp --options runtime "$exe" 2>/dev/null || true
+              codesign --force --sign "$IDENTITY" "${SIGN_OPTIONS[@]}" "$exe" 2>/dev/null || true
             done
 
           # Sign the app bundle itself
           echo "Signing app bundle: $APP_PATH"
-          codesign --force --sign "$IDENTITY" --timestamp --options runtime --entitlements macos/Runner/Release.entitlements "$APP_PATH"
+          codesign --force --sign "$IDENTITY" "${SIGN_OPTIONS[@]}" --entitlements macos/Runner/Release.entitlements "$APP_PATH"
 
       - name: Verify Signature
         run: |
@@ -331,6 +338,7 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$APP_PATH"
 
       - name: Notarize Application
+        if: github.repository == 'edde746/plezy' || vars.NARVIA_APPLE_SIGNING_ENABLED == 'true'
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
@@ -366,13 +374,14 @@ jobs:
           hdiutil create -format ULMO -srcfolder dmg-staging -volname "Narvia" narvia-macos.dmg
 
       - name: Sign DMG for Sparkle (EdDSA)
-        if: env.SPARKLE_PRIVATE_KEY != ''
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
         run: |
-          printf -- "-----BEGIN ED25519 PRIVATE KEY-----\n%s\n-----END ED25519 PRIVATE KEY-----\n" "$SPARKLE_PRIVATE_KEY" > ed25519_key.pem
-          OUTPUT=$(dart run auto_updater:sign_update narvia-macos.dmg ed25519_key.pem)
-          rm ed25519_key.pem
+          test -n "$SPARKLE_PRIVATE_KEY"
+          UPDATE_KEY_PATH="$RUNNER_TEMP/narvia-sparkle-ed25519.pem"
+          trap 'rm -f "$UPDATE_KEY_PATH"' EXIT
+          printf '%s' "$SPARKLE_PRIVATE_KEY" > "$UPDATE_KEY_PATH"
+          OUTPUT=$(dart run auto_updater:sign_update narvia-macos.dmg "$UPDATE_KEY_PATH")
           # Extract edSignature value from output like: sparkle:edSignature="..." length="..."
           SIGNATURE=$(echo "$OUTPUT" | grep -o 'edSignature="[^"]*"' | sed 's/edSignature="//;s/"//')
           echo "MACOS_ED_SIGNATURE=$SIGNATURE" >> $GITHUB_ENV
@@ -600,11 +609,13 @@ jobs:
         run: .\windows\build-msix.ps1 -X64BuildDir "build-x64" -Arm64BuildDir "build-arm64" -Version "${{ steps.version.outputs.version }}"
 
       - name: Sign installer for WinSparkle (EdDSA)
-        if: env.SPARKLE_PRIVATE_KEY != ''
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
         shell: pwsh
         run: |
+          if ([string]::IsNullOrWhiteSpace($env:SPARKLE_PRIVATE_KEY)) {
+            throw "Narvia update signing key is required"
+          }
           $keyPath = Join-Path $env:RUNNER_TEMP "narvia-winsparkle-ed25519.pem"
           try {
             Set-Content -Path $keyPath -Value $env:SPARKLE_PRIVATE_KEY -Encoding ascii -NoNewline
