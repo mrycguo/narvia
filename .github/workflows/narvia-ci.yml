@@ -5,6 +5,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      build_macos_control:
+        description: Build an opt-in debug client with authenticated VM control
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -74,5 +79,36 @@ jobs:
         with:
           name: narvia-macos-baseline
           path: build/narvia-ci/macos-baseline.zip
+          if-no-files-found: error
+          retention-days: 3
+
+  macos-control:
+    name: macOS opt-in control build
+    if: github.event_name == 'workflow_dispatch' && inputs.build_macos_control
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-narvia-flutter
+      - name: Restore locked dependencies
+        run: flutter pub get --enforce-lockfile --no-example
+      - name: Build the existing authenticated development adapter
+        run: >-
+          flutter build macos --debug --no-pub
+          --dart-define=PLEZY_AGENT_CONTROL=true
+          --dart-define=ENABLE_SENTRY=false
+          --dart-define=ENABLE_UPDATE_CHECK=false
+          --dart-define=ENABLE_DONATIONS=false
+          --dart-define=SUPPORTER_MODE=unlocked
+      - name: Package control build
+        run: |
+          mkdir -p build/narvia-control
+          ditto -c -k --sequesterRsrc --keepParent build/macos/Build/Products/Debug/Narvia.app build/narvia-control/macos-control.zip
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: narvia-macos-control
+          path: build/narvia-control/macos-control.zip
           if-no-files-found: error
           retention-days: 3
