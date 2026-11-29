@@ -602,7 +602,7 @@ extension _VideoPlayerLiveTvMethods on VideoPlayerScreenState {
     _chromeController.cancelAutoHide();
     try {
       final sources = (await session.owner.sources(session.channelId)).where((source) => source.canPlay).toList();
-      if (!isCurrent()) return;
+      if (!mounted || !isCurrent()) return;
       if (sources.isEmpty) {
         showErrorSnackBar(context, t.liveTv.failedToStartChannel);
         return;
@@ -622,7 +622,9 @@ extension _VideoPlayerLiveTvMethods on VideoPlayerScreenState {
       if (!isCurrent() || selected == null || selected == session.source.guid) return;
       await _switchLiveChannel(0, sourceGuid: selected);
     } catch (error) {
-      if (isCurrent()) showErrorSnackBar(context, t.liveTv.channelSwitchFailed(reason: localizedErrorReason(error)));
+      if (mounted && isCurrent()) {
+        showErrorSnackBar(context, t.liveTv.channelSwitchFailed(reason: localizedErrorReason(error)));
+      }
     } finally {
       if (mounted && !_shuttingDown) _chromeController.startAutoHide();
     }
