@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../connection/connection.dart';
@@ -13,6 +14,8 @@ import '../../profiles/profile_connection.dart';
 import '../../services/fntv/fntv_auth_service.dart';
 import '../../services/fntv/fntv_gateway_service.dart';
 import '../../services/fntv/fntv_nas_authorization.dart';
+import '../../services/fntv/fntv_login_history.dart';
+import '../../widgets/app_icon.dart';
 import '../../utils/platform_detector.dart';
 import '../fntv/fntv_authorization_screen.dart';
 import '../../services/storage_service.dart';
@@ -38,6 +41,64 @@ class _AddFnTVScreenState extends State<AddFnTVScreen> {
   bool _busy = false;
   bool _rememberPassword = false;
   String? _error;
+  List<FnTVLoginHistoryEntry> _history = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadHistory();
+  }
+
+  Future<void> _loadHistory() async {
+    try {
+      final entries = await FnTVLoginHistory.read();
+      if (mounted) setState(() => _history = entries);
+    } catch (_) {
+      if (mounted) setState(() => _error = t.fntv.historyError);
+    }
+  }
+
+  Future<void> _useHistory(FnTVLoginHistoryEntry entry) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final password = await entry.password();
+      if (!mounted) return;
+      setState(() {
+        _url.text = entry.address;
+        _username.text = entry.username;
+        _password.text = password ?? '';
+        _fnConnect = entry.fnConnect;
+        _browserSignIn = entry.browserSignIn && !PlatformDetector.isAppleTV();
+        _rememberPassword = password != null;
+        _accessCode.clear();
+        _error = null;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _error = t.fntv.historyError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _removeHistory(FnTVLoginHistoryEntry entry) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await FnTVLoginHistory.remove(entry.id);
+      if (!mounted) return;
+      setState(() {
+        _history = _history.where((row) => row.id != entry.id).toList();
+        // Remove any credential copied from history into the current form.
+        _password.clear();
+        _rememberPassword = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _error = t.fntv.historyError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -88,7 +149,15 @@ class _AddFnTVScreenState extends State<AddFnTVScreen> {
         );
       }
       if (!mounted) return;
-      if (!_browserSignIn && _rememberPassword) connection = connection.copyWith(rememberedPassword: _password.text);
+      await FnTVLoginHistory.save(
+        id: connection.id,
+        address: input,
+        username: connection.userName,
+        fnConnect: _fnConnect,
+        browserSignIn: _browserSignIn,
+        password: !_browserSignIn && _rememberPassword ? _password.text : null,
+      );
+      if (!mounted) return;
       final active = context.read<ActiveProfileProvider>();
       await active.initialize();
       if (!mounted) return;
@@ -159,6 +228,23 @@ class _AddFnTVScreenState extends State<AddFnTVScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (_history.isNotEmpty)
+                      ExpansionTile(
+                        title: Text(t.fntv.loginHistory),
+                        children: [
+                          for (final entry in _history)
+                            ListTile(
+                              title: Text(entry.username),
+                              subtitle: Text(entry.address),
+                              onTap: _busy ? null : () => _useHistory(entry),
+                              trailing: IconButton(
+                                tooltip: t.common.delete,
+                                icon: const AppIcon(Symbols.delete_rounded),
+                                onPressed: _busy ? null : () => _removeHistory(entry),
+                              ),
+                            ),
+                        ],
+                      ),
                     if (!PlatformDetector.isAppleTV())
                       SwitchListTile(
                         value: _browserSignIn,

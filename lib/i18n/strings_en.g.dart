@@ -6185,6 +6185,12 @@ class Translations$fntv$en {
 
 	// Translations
 
+	/// en: 'Could not read or update login history.'
+	String get historyError => 'Could not read or update login history.';
+
+	/// en: 'Login history'
+	String get loginHistory => 'Login history';
+
 	/// en: 'FN TV'
 	String get name => 'FN TV';
 
@@ -10689,6 +10695,8 @@ extension on Translations {
 			'deepLinks.openAsProfile' => ({required Object name}) => 'Open as ${name}',
 			'deepLinks.copy' => 'Copy',
 			'deepLinks.copied' => 'Link copied',
+			'fntv.historyError' => 'Could not read or update login history.',
+			'fntv.loginHistory' => 'Login history',
 			'fntv.name' => 'FN TV',
 			'fntv.filters.resolution' => 'Resolution',
 			'fntv.filters.dynamicRange' => 'Dynamic range',

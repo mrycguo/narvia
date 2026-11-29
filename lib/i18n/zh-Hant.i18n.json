@@ -2559,6 +2559,8 @@
     "copied": ""
   },
   "fntv": {
+    "historyError": "無法讀取或更新登入歷史。",
+    "loginHistory": "登入歷史",
     "name": "飛牛影視",
     "filters": {
       "resolution": "解析度",

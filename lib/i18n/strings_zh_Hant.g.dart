@@ -2458,6 +2458,8 @@ class _Translations$fntv$zh_Hant extends Translations$fntv$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override String get historyError => '無法讀取或更新登入歷史。';
+	@override String get loginHistory => '登入歷史';
 	@override String get name => '飛牛影視';
 	@override late final _Translations$fntv$filters$zh_Hant filters = _Translations$fntv$filters$zh_Hant._(_root);
 	@override late final _Translations$fntv$sort$zh_Hant sort = _Translations$fntv$sort$zh_Hant._(_root);
@@ -5820,6 +5822,8 @@ extension on TranslationsZhHant {
 			'addServer.redirectDifferentHost' => ({required Object product}) => '伺服器重新導向至不同的主機。請直接輸入最終的 ${product} URL。',
 			'addServer.redirectInsecure' => '伺服器從 HTTPS 重新導向至不安全的 URL',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => '伺服器重新導向至不支援的 URL。請直接輸入最終的 ${product} URL。',
+			'fntv.historyError' => '無法讀取或更新登入歷史。',
+			'fntv.loginHistory' => '登入歷史',
 			'fntv.name' => '飛牛影視',
 			'fntv.filters.resolution' => '解析度',
 			'fntv.filters.dynamicRange' => '動態範圍',

@@ -2571,6 +2571,8 @@
     "copied": "Link copied"
   },
   "fntv": {
+    "historyError": "Could not read or update login history.",
+    "loginHistory": "Login history",
     "name": "FN TV",
     "filters": {
       "resolution": "Resolution",

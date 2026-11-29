@@ -2457,6 +2457,8 @@ class Translations$fntv$zh extends Translations$fntv$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
+	@override String get historyError => '无法读取或更新登录历史。';
+	@override String get loginHistory => '登录历史';
 	@override String get name => '飞牛影视';
 	@override late final Translations$fntv$filters$zh filters = Translations$fntv$filters$zh.internal(_root);
 	@override late final Translations$fntv$sort$zh sort = Translations$fntv$sort$zh.internal(_root);
@@ -5819,6 +5821,8 @@ extension on TranslationsZh {
 			'addServer.redirectDifferentHost' => ({required Object product}) => '服务器重定向到了其他主机。请直接输入最终的 ${product} URL。',
 			'addServer.redirectInsecure' => '服务器从 HTTPS 重定向到了不安全的 URL',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => '服务器重定向到了不受支持的 URL。请直接输入最终的 ${product} URL。',
+			'fntv.historyError' => '无法读取或更新登录历史。',
+			'fntv.loginHistory' => '登录历史',
 			'fntv.name' => '飞牛影视',
 			'fntv.filters.resolution' => '分辨率',
 			'fntv.filters.dynamicRange' => '动态范围',
