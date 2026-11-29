@@ -24,8 +24,9 @@ import '../profile/profile_switch_screen.dart';
 import 'connection_persistence.dart';
 
 class AddFnTVScreen extends StatefulWidget {
-  const AddFnTVScreen({super.key, this.targetProfile});
+  const AddFnTVScreen({super.key, this.targetProfile, this.reauthenticate});
   final Profile? targetProfile;
+  final FnTVConnection? reauthenticate;
   @override
   State<AddFnTVScreen> createState() => _AddFnTVScreenState();
 }
@@ -53,6 +54,17 @@ class _AddFnTVScreenState extends State<AddFnTVScreen> {
     try {
       final entries = await FnTVLoginHistory.read();
       if (mounted) setState(() => _history = entries);
+      final previous = widget.reauthenticate;
+      if (!mounted || previous == null) return;
+      final entry = entries.where((row) => row.id == previous.id).firstOrNull;
+      if (entry != null) {
+        await _useHistory(entry);
+      } else {
+        setState(() {
+          _url.text = previous.baseUrl;
+          _username.text = previous.userName;
+        });
+      }
     } catch (_) {
       if (mounted) setState(() => _error = t.fntv.historyError);
     }
@@ -149,6 +161,11 @@ class _AddFnTVScreenState extends State<AddFnTVScreen> {
         );
       }
       if (!mounted) return;
+      final previous = widget.reauthenticate;
+      if (previous != null && connection.id != previous.id) {
+        // Re-authentication must renew this account, not silently add another.
+        throw const FormatException('FN TV re-authentication account mismatch');
+      }
       await FnTVLoginHistory.save(
         id: connection.id,
         address: input,

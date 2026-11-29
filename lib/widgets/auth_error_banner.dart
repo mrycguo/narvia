@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import '../media/ids.dart';
+import '../connection/connection.dart';
+import '../connection/connection_registry.dart';
+import '../screens/settings/add_fntv_screen.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
@@ -15,8 +18,8 @@ import 'app_icon.dart';
 ///
 /// Two refusals, two rows. A rejected token (HTTP 401,
 /// [MultiServerProvider.authErrorServers]) gets a CTA that opens
-/// [AddConnectionScreen]; the user picks the right backend and the resulting
-/// token replaces the stale row in the registry, which clears the auth-error
+/// the matching FN TV login (or [AddConnectionScreen] for other backends);
+/// the resulting token replaces the stale row in the registry, which clears the auth-error
 /// state on the next health sweep. A refused account (HTTP 403,
 /// [MultiServerProvider.accessDeniedServers]) gets no CTA: a new sign-in gets
 /// the same refusal, and only the server owner or the network the device is on
@@ -76,6 +79,21 @@ class AuthErrorBanner extends StatelessWidget {
   }
 
   Future<void> _openReauth(BuildContext context) async {
+    final errors = context.read<MultiServerProvider>().authErrorServers;
+    final registry = context.read<ConnectionRegistry?>();
+    if (errors.length == 1 && registry != null) {
+      final connections = await registry.list();
+      if (!context.mounted) return;
+      final connection = connections
+          .whereType<FnTVConnection>()
+          .where((row) => ServerId(row.scopedServerId) == errors.single.serverId)
+          .firstOrNull;
+      if (connection != null) {
+        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddFnTVScreen(reauthenticate: connection)));
+        return;
+      }
+    }
+    if (!context.mounted) return;
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddConnectionScreen()));
   }
 }
