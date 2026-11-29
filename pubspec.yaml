@@ -132,6 +132,9 @@ dev_dependencies:
   analyzer: 10.2.0
 
 dependency_overrides:
+  # WPE 2.48 compatibility; see the vendored package patch notes.
+  flutter_inappwebview_linux:
+    path: packages/flutter_inappwebview_linux
   # Match Narvia's macOS 14 target; see packages/flutter_inappwebview_macos/NARVIA_PATCH.md.
   flutter_inappwebview_macos:
     path: packages/flutter_inappwebview_macos

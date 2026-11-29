@@ -12,8 +12,9 @@ analyzer:
     - macos/**
     - linux/**
     # Unmodified upstream Dart wrappers; the local WebView patch changes only
-    # native deployment targets. Keep application lints scoped to owned Dart.
+    # native platform compatibility. Keep application lints scoped to owned Dart.
     - packages/flutter_inappwebview_macos/**
+    - packages/flutter_inappwebview_linux/**
     # Nested git worktrees (other branches' full checkouts), when present.
     - worktrees/**
 
