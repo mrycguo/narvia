@@ -138,16 +138,9 @@ class FnTVPlaybackService {
     }
     var subtitleGuid = FnTVMediaInfoMapper.string(playInfo['subtitle_guid']);
     if (options.preferredSubtitleTrack is SubtitleOffPreference) subtitleGuid = '';
-    final cloudQualities = FnTVMediaInfoMapper.rows(stream['direct_link_qualities']);
-    final hasCloudQuality = stream['cloud_storage_info'] is Map && cloudQualities.isNotEmpty;
     final preferences = honorPlaybackPreferences
         ? FnTVPlaybackPreferences.read(connection.accountScope)
         : const FnTVPlaybackPreferences();
-    final transcode =
-        options.forceTranscode ||
-        preferences.forceH264 ||
-        preferences.forceSdr ||
-        (!hasCloudQuality && !options.qualityPreset.isOriginal);
     final route = FnTVSourceRoute.resolve(
       baseUrl: connection.baseUrl,
       mediaGuid: mediaGuid,
@@ -155,6 +148,11 @@ class FnTVPlaybackService {
       preset: options.qualityPreset,
       audioIndex: options.selectedAudioStreamId ?? FnTVMediaInfoMapper.number(playInfo['direct_link_audio_index']),
     );
+    final transcode =
+        options.forceTranscode ||
+        preferences.forceH264 ||
+        preferences.forceSdr ||
+        (route.qualityIndex == null && !options.qualityPreset.isOriginal);
     final sourceResolution = FnTVMediaInfoMapper.string(video['resolution_type']);
     final resolution = options.qualityPreset.resolutionHeight == null
         ? sourceResolution
@@ -200,7 +198,9 @@ class FnTVPlaybackService {
         if (playLink.isEmpty) throw const FormatException('FN TV returned an empty transcode link');
         url = Uri.tryParse(playLink)?.hasScheme == true ? playLink : absolute(playLink);
       } on FnTVApiException catch (error) {
-        if (error.code != 8192 || preferences.forceH264 || preferences.forceSdr) rethrow;
+        if (error.code != 8192 || preferences.forceH264 || preferences.forceSdr || !options.qualityPreset.isOriginal) {
+          rethrow;
+        }
       }
     }
     FnTVRangeBridge? bridge;

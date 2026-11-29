@@ -232,6 +232,36 @@ void main() {
     expect(client.playback.sessions, isEmpty);
   });
 
+  test('a cloud ceiling below available qualities requests NAS transcoding', () async {
+    cloudProvider = 2;
+    final result = await client.getPlaybackInitialization(
+      PlaybackInitializationOptions(
+        metadata: item(),
+        selectedMediaIndex: 0,
+        qualityPreset: TranscodeQualityPreset.p240_320,
+      ),
+    );
+    expect(result.isTranscoding, isTrue);
+    final request = requests.singleWhere((request) => request.url.path.endsWith('/play/play'));
+    expect(jsonDecode(request.body)['bitrate'], 320000);
+    expect(jsonDecode(request.body)['resolution'], '240p');
+  });
+
+  test('unavailable NAS transcoding does not ignore an explicit quality ceiling', () async {
+    cloudProvider = 2;
+    transcodeCode = 8192;
+    await expectLater(
+      client.getPlaybackInitialization(
+        PlaybackInitializationOptions(
+          metadata: item(),
+          selectedMediaIndex: 0,
+          qualityPreset: TranscodeQualityPreset.p240_320,
+        ),
+      ),
+      throwsException,
+    );
+  });
+
   test('cloud quality uses its direct CDN source and session-scoped provider credentials', () async {
     cloudProvider = 2;
     final result = await client.getPlaybackInitialization(

@@ -46,12 +46,16 @@ class FnTVSourceRoute {
             final height = _height(entry.$2['resolution']);
             return bitrate > 0 &&
                 bitrate <= preset.videoBitrateKbps! * 1000 &&
-                (height == null || height <= preset.resolutionHeight!);
+                height != null &&
+                height <= preset.resolutionHeight!;
           }).toList()..sort(
             (a, b) =>
                 FnTVMediaInfoMapper.number(b.$2['bitrate']).compareTo(FnTVMediaInfoMapper.number(a.$2['bitrate'])),
           );
-      if (candidates.isNotEmpty) index = candidates.first.$1;
+      // No advertised cloud version meets the requested ceiling: let the NAS
+      // transcode instead of silently selecting the first (higher) quality.
+      if (candidates.isEmpty) return FnTVSourceRoute(url: range);
+      index = candidates.first.$1;
     }
     final quality = qualities[index];
     final raw = FnTVMediaInfoMapper.string(quality['url']);

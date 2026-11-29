@@ -94,4 +94,10 @@ void main() {
     expect(result.bitrate, 2000000);
     expect(result.url, 'https://cdn.test/720.mkv');
   });
+  test('an unavailable cloud ceiling leaves quality unresolved for NAS transcoding', () {
+    final result = route(2, preset: TranscodeQualityPreset.p240_320);
+    expect(result.qualityIndex, isNull);
+    expect(result.url, 'https://nas.test/relay/v/api/v1/media/range/file');
+    expect(result.quarkRange, isFalse);
+  });
 }
