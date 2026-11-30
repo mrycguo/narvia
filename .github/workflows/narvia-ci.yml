@@ -134,7 +134,6 @@ jobs:
         shell: bash
     env:
       DEBIAN_FRONTEND: noninteractive
-      PKG_CONFIG_PATH: ${{ github.workspace }}/.cache/libmpv/lib/pkgconfig:${{ github.workspace }}/.cache/libmpv/lib/${{ matrix.triplet }}/pkgconfig
     steps:
       - name: Install native build and WebKit dependencies
         run: |
@@ -148,6 +147,10 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile --no-example
           python3 scripts/fetch_linux_libmpv.py --dest .cache/libmpv
+          # github.workspace is the host path; resolve paths inside the container.
+          export PKG_CONFIG_PATH="$PWD/.cache/libmpv/lib/pkgconfig:$PWD/.cache/libmpv/lib/${{ matrix.triplet }}/pkgconfig"
+          pkg-config --modversion mpv
+          echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH" >> "$GITHUB_ENV"
       - name: Compile the complete Linux client
         run: >-
           flutter build linux --release --no-pub
