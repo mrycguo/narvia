@@ -138,7 +138,7 @@ jobs:
       - name: Install native build and WebKit dependencies
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils zstd python3 clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-14-dev libevdev-dev libsecret-1-dev libepoxy-dev libwpewebkit-2.0-dev libwpebackend-fdo-1.0-dev libwayland-dev
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils zstd python3 clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-14-dev libevdev-dev libsecret-1-dev libepoxy-dev libwpewebkit-2.0-dev libwpebackend-fdo-1.0-dev libwayland-dev libfontconfig-dev libfribidi-dev libharfbuzz-dev libfreetype-dev libasound2-dev libpipewire-0.3-dev libpulse-dev libdrm-dev libdisplay-info-dev libgbm-dev wayland-protocols libxkbcommon-dev libva-dev liblua5.2-dev liblcms2-dev libmujs-dev libcurl4-openssl-dev default-jdk-headless
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
@@ -149,7 +149,7 @@ jobs:
           python3 scripts/fetch_linux_libmpv.py --dest .cache/libmpv
           # github.workspace is the host path; resolve paths inside the container.
           export PKG_CONFIG_PATH="$PWD/.cache/libmpv/lib/pkgconfig:$PWD/.cache/libmpv/lib/${{ matrix.triplet }}/pkgconfig"
-          pkg-config --modversion mpv
+          pkg-config --print-errors --cflags --libs mpv
           echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH" >> "$GITHUB_ENV"
       - name: Compile the complete Linux client
         run: >-
