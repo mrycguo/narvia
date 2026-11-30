@@ -13,6 +13,7 @@ import '../../mpv/mpv.dart' show SubtitleTrack;
 import '../../utils/app_logger.dart';
 import '../../utils/log_redaction_manager.dart';
 import '../playback_initialization_types.dart';
+import '../hls_text_subtitles.dart';
 import '../subtitle_preference.dart';
 import '../track_selection_service.dart';
 import 'fntv_api_cache.dart';
@@ -42,6 +43,7 @@ class FnTVPlaybackSession {
     this.bridge,
     this.directLinkAudioIndex = -1,
     this.customQuality,
+    this.hlsTextSubtitles,
   });
   final String id;
   final String itemId;
@@ -60,6 +62,7 @@ class FnTVPlaybackSession {
   final FnTVRangeBridge? bridge;
   final int directLinkAudioIndex;
   final FnTVQuality? customQuality;
+  final HlsTextSubtitles? hlsTextSubtitles;
   final String statusRequestId = const Uuid().v4();
   bool stopped = false;
 }
@@ -104,11 +107,13 @@ class FnTVPlaybackService {
     PlaybackInitializationOptions options, {
     bool useRangeBridge = true,
     bool honorPlaybackPreferences = true,
+    bool resolveHlsText = true,
   }) {
     final result = _initialize(
       options,
       useRangeBridge: useRangeBridge,
       honorPlaybackPreferences: honorPlaybackPreferences,
+      resolveHlsText: resolveHlsText,
     );
     // Observe both outcomes without altering the caller's original result.
     final settled = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
@@ -121,6 +126,7 @@ class FnTVPlaybackService {
     PlaybackInitializationOptions options, {
     required bool useRangeBridge,
     required bool honorPlaybackPreferences,
+    required bool resolveHlsText,
   }) async {
     _ensureOpen();
     final available = await versions(options.metadata.id);
@@ -265,6 +271,7 @@ class FnTVPlaybackService {
         ? subtitleGuid
         : '';
     String? playLink;
+    HlsTextSubtitles? hlsTextSubtitles;
     var url = route.url;
     if (transcode) {
       final codec = FnTVMediaInfoMapper.string(video['codec_name']).toLowerCase();
@@ -301,6 +308,30 @@ class FnTVPlaybackService {
         playLink = FnTVMediaInfoMapper.string(result['play_link']);
         if (playLink.isEmpty) throw const FormatException('FN TV returned an empty transcode link');
         url = Uri.tryParse(playLink)?.hasScheme == true ? playLink : absolute(playLink);
+        if (resolveHlsText) {
+          try {
+            final resolved = await HlsTextSubtitles.resolve(
+              url,
+              (url, abort) async => utf8.decode(await transport.getBytes(url, abort: abort, maxBytes: 1024 * 1024)),
+              sourceStreamId: renditionSubtitleGuid.isEmpty
+                  ? null
+                  : FnTVMediaInfoMapper.number(selectedSubtitle?['index']),
+              language: selectedSubtitle?['language'] as String?,
+            );
+            url = resolved.videoUrl;
+            hlsTextSubtitles = resolved.subtitles;
+          } catch (_) {
+            try {
+              await transport.post(
+                '/v/api/v1/media/p',
+                body: {'req': 'media.quit', 'reqid': const Uuid().v4(), 'playLink': playLink},
+              );
+            } catch (error) {
+              appLogger.w('FN TV failed HLS initialization cleanup unavailable', error: error.runtimeType);
+            }
+            rethrow;
+          }
+        }
       } on FnTVApiException catch (error) {
         if (error.code != 8192 ||
             preferences.forceH264 ||
@@ -347,6 +378,7 @@ class FnTVPlaybackService {
       bridge: bridge,
       directLinkAudioIndex: route.audioIndex ?? -1,
       customQuality: customQuality,
+      hlsTextSubtitles: hlsTextSubtitles,
       recordLink: playLink ?? const Uuid().v4(),
       resolution: playLink == null ? route.resolution ?? sourceResolution : resolution,
       bitrate: playLink == null ? route.bitrate ?? FnTVMediaInfoMapper.number(video['bps']) : bitrate,
@@ -397,6 +429,7 @@ class FnTVPlaybackService {
       selectedMediaIndex: index < 0 ? 0 : index,
       selectedMediaSourceId: mediaGuid,
       activeAudioStreamId: info.audioTracks.where((track) => track.selected).firstOrNull?.id,
+      hlsTextSubtitles: hlsTextSubtitles,
       subtitleSidecars: [
         for (final track in info.subtitleTracks)
           if (track.external && track.key != null)
@@ -481,6 +514,7 @@ class FnTVPlaybackService {
     final session = sessions[id];
     if (session == null || session.stopped) return;
     session.stopped = true;
+    session.hlsTextSubtitles?.dispose();
     try {
       if (session.playLink != null) {
         await transport.post(

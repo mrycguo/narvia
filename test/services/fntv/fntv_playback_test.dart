@@ -68,6 +68,7 @@ void main() {
   Completer<void>? playGate;
   Completer<void>? playStarted;
   bool failRecord = false;
+  bool invalidMaster = false;
   int? cloudProvider;
   var colorRange = 'hdr10';
   var serverSubtitleGuid = 'subtitle-zh';
@@ -86,6 +87,7 @@ void main() {
     playStarted = null;
     transcodeCode = 0;
     failRecord = false;
+    invalidMaster = false;
     cloudProvider = null;
     client = FnTVClient(
       connection: connection(),
@@ -133,6 +135,15 @@ void main() {
                 {'url': 'https://cdn.test/movie.mp4', 'resolution': '720p', 'bitrate': 2000000},
               ],
           });
+        }
+        if (path.endsWith('/master.m3u8')) {
+          if (invalidMaster) return http.Response('<html>gateway</html>', 200);
+          return http.Response(
+            subtitleIsExternal == 0 && serverSubtitleGuid.isNotEmpty
+                ? '#EXTM3U\n#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="s",LANGUAGE="zho",URI="text.m3u8"\n#EXT-X-STREAM-INF:BANDWIDTH=2000000,SUBTITLES="s"\nvideo.m3u8\n'
+                : '#EXTM3U\n#EXTINF:2,\n0.ts\n',
+            200,
+          );
         }
         if (path.endsWith('/play/play')) {
           playStarted?.complete();
@@ -194,6 +205,31 @@ void main() {
     final extras = await client.fetchPlaybackExtrasFromCacheOnly('movie');
     expect(extras!.markers.map((marker) => marker.startTimeOffset), [0, 80000]);
     expect(requests.any((request) => request.url.path.endsWith('/play/play')), isFalse);
+  });
+
+  test('an invalid HLS master quits its server session before failing', () async {
+    invalidMaster = true;
+    await expectLater(
+      client.getPlaybackInitialization(
+        PlaybackInitializationOptions(
+          metadata: item(),
+          selectedMediaIndex: 0,
+          qualityPreset: TranscodeQualityPreset.p720_2mbps,
+        ),
+      ),
+      throwsFormatException,
+    );
+    final quits = requests.where((r) => r.url.path.endsWith('/media/p') && jsonDecode(r.body)['req'] == 'media.quit');
+    expect(quits, hasLength(1));
+    expect(client.playback.sessions, isEmpty);
+  });
+
+  test('external players retain the original HLS master and native subtitle catalog', () async {
+    subtitleIsExternal = 0;
+    await const FnTVPlaybackPreferences(forceH264: true).save(connection().accountScope);
+    final target = await client.resolveExternalPlayback(item());
+    expect(target!.url, 'http://nas.test/hls/session/master.m3u8');
+    expect(requests.where((r) => r.url.path.endsWith('/master.m3u8')), isEmpty);
   });
 
   test('semantic audio carry resolves the current file GUID before starting HLS', () async {
@@ -272,6 +308,8 @@ void main() {
     );
     var play = requests.lastWhere((request) => request.url.path.endsWith('/play/play'));
     expect(jsonDecode(play.body)['subtitle_guid'], 'subtitle-zh');
+    expect(result.videoUrl, 'http://nas.test/hls/session/video.m3u8');
+    expect(result.hlsTextSubtitles!.sourceStreamId, 7);
     expect(result.externalSubtitles, isEmpty);
     result = await client.getPlaybackInitialization(
       PlaybackInitializationOptions(
