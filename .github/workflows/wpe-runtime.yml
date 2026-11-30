@@ -1,0 +1,72 @@
+name: WPE runtime SDK
+on:
+  push:
+    branches: [build/wpe-runtime]
+    paths:
+      - .github/workflows/wpe-runtime.yml
+      - scripts/build_wpe_runtime.py
+      - linux/packaging/wpe-runtime.lock.json
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wpe-runtime-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  sdk:
+    name: WPE SDK (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    env:
+      CC: clang
+      CXX: clang++
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install WPE build dependencies
+        run: |
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends \
+            ca-certificates curl xz-utils zstd python3 clang lld cmake ninja-build pkg-config \
+            ruby perl gperf unifdef bison flex gettext \
+            libglib2.0-dev libharfbuzz-dev libicu-dev libjpeg-dev libpng-dev libwebp-dev \
+            libgcrypt20-dev libtasn1-6-dev libsoup-3.0-dev libxkbcommon-dev \
+            libxml2-dev libxslt1-dev libsqlite3-dev libepoxy-dev libfreetype-dev \
+            libwoff-dev libavif-dev libjxl-dev liblcms2-dev libfontconfig-dev libexpat1-dev libhyphen-dev libenchant-2-dev \
+            flite1-dev libsystemd-dev libatk1.0-dev libatspi2.0-dev libatk-bridge2.0-dev \
+            libgbm-dev libdrm-dev libinput-dev libudev-dev libwayland-dev wayland-protocols \
+            libmanette-0.2-dev libsecret-1-dev \
+            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libgstreamer-plugins-bad1.0-dev \
+            bubblewrap xdg-dbus-proxy libseccomp-dev
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: sdk-cache
+        with:
+          path: .cache/wpe-runtime/sdk
+          key: wpe-sdk-${{ runner.os }}-${{ matrix.arch }}-${{ hashFiles('linux/packaging/wpe-runtime.lock.json', 'scripts/build_wpe_runtime.py', '.github/workflows/wpe-runtime.yml') }}
+      - name: Build production WPE SDK
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        run: python3 scripts/build_wpe_runtime.py
+      - name: Package SDK with source and build inputs
+        env:
+          SDK_ARCH: ${{ matrix.arch }}
+        run: |
+          mkdir -p .cache/wpe-runtime/artifacts
+          tar --zstd -cf ".cache/wpe-runtime/artifacts/wpe-sdk-linux-${SDK_ARCH}.tar.zst" -C .cache/wpe-runtime/sdk .
+          cd .cache/wpe-runtime/artifacts
+          sha256sum "wpe-sdk-linux-${SDK_ARCH}.tar.zst" > "wpe-sdk-linux-${SDK_ARCH}.tar.zst.sha256"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: wpe-sdk-linux-${{ matrix.arch }}
+          path: .cache/wpe-runtime/artifacts/*
+          if-no-files-found: error
+          retention-days: 90

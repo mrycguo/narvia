@@ -1,0 +1,8 @@
+{
+  "version": "2.54.3",
+  "url": "https://wpewebkit.org/releases/wpewebkit-2.54.3.tar.xz",
+  "sha256": "787afd32ae23eac061621465390f44a462e874a9ebaba0b65521d7237fa8a5e4",
+  "releaseNotes": "https://wpewebkit.org/release/wpewebkit-2.54.3.html",
+  "minimumHost": "Ubuntu 24.04 / glibc 2.39",
+  "relocation": "Release WEBKIT_EXEC_PATH accepts an absolute helper directory; developer mode and sandbox permissions remain unchanged."
+}
