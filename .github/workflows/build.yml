@@ -742,7 +742,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: libmpv-prefix
-          key: ${{ env.TRUSTED_BUILD_CACHE_VERSION }}-libmpv-${{ runner.arch }}-${{ hashFiles('mpv-build.lock.json') }}
+          key: ${{ env.TRUSTED_BUILD_CACHE_VERSION }}-libmpv-${{ runner.arch }}-${{ hashFiles('mpv-build.lock.json', 'linux/packaging/libmpv-compat.json') }}
 
       # The prebuilt prefix from our unified mpv-build repo: the script reads
       # the asset and expected SHA-256 from the lock and verifies the bytes
@@ -756,7 +756,7 @@ jobs:
         shell: bash
         run: |
           command -v zstd >/dev/null 2>&1 || { sudo apt-get update && sudo apt-get install -y --no-install-recommends zstd; }
-          python3 scripts/fetch_linux_libmpv.py --dest libmpv-prefix
+          python3 scripts/fetch_linux_libmpv.py --dest libmpv-prefix --compat-lock linux/packaging/libmpv-compat.json
 
       - name: Install fpm
         shell: bash
@@ -771,6 +771,7 @@ jobs:
         run: flutter build linux --release ${{ env.RELEASE_DART_DEFINES }} --dart-define=SENTRY_DIST=github-linux-${{ matrix.arch }} --dart-define=SUPPORTER_MODE=unlocked --split-debug-info=debug-info/linux-${{ matrix.arch }}
         env:
           PKG_CONFIG_PATH: ${{ github.workspace }}/libmpv-prefix/lib/pkgconfig:${{ github.workspace }}/libmpv-prefix/lib/${{ matrix.pkg_config_arch }}/pkgconfig
+          LD_LIBRARY_PATH: ${{ github.workspace }}/libmpv-prefix/lib:${{ github.workspace }}/libmpv-prefix/lib/${{ matrix.pkg_config_arch }}
 
       - name: Upload symbols to bugs.plezy.app
         if: github.repository == 'edde746/plezy'
@@ -812,6 +813,9 @@ jobs:
           LIBMPV_DIR=$(dirname "$(find libmpv-prefix -name 'libmpv.so' | head -1)")
           cp -a "$LIBMPV_DIR"/libmpv.so* "$BUNDLE_LIB/"
           cp -a libmpv-prefix/lib/libshaderc_shared.so* "$BUNDLE_LIB/"
+          cp -a libmpv-prefix/lib/libdisplay-info.so* "$BUNDLE_LIB/"
+          mkdir -p "$BUNDLE_DIR/data/licenses"
+          cp -a libmpv-prefix/share/licenses/libdisplay-info1 "$BUNDLE_DIR/data/licenses/"
 
       - name: Bundle shared libraries
         shell: bash

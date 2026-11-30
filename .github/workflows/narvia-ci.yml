@@ -146,11 +146,12 @@ jobs:
       - name: Restore locked dependencies and player
         run: |
           flutter pub get --enforce-lockfile --no-example
-          python3 scripts/fetch_linux_libmpv.py --dest .cache/libmpv
+          python3 scripts/fetch_linux_libmpv.py --dest .cache/libmpv --compat-lock linux/packaging/libmpv-compat.json
           # github.workspace is the host path; resolve paths inside the container.
           export PKG_CONFIG_PATH="$PWD/.cache/libmpv/lib/pkgconfig:$PWD/.cache/libmpv/lib/${{ matrix.triplet }}/pkgconfig"
           pkg-config --print-errors --cflags --libs mpv
           echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$PWD/.cache/libmpv/lib:$PWD/.cache/libmpv/lib/${{ matrix.triplet }}" >> "$GITHUB_ENV"
       - name: Compile the complete Linux client
         run: >-
           flutter build linux --release --no-pub
@@ -165,6 +166,10 @@ jobs:
           player_dir=$(dirname "$(find .cache/libmpv -name libmpv.so -print -quit)")
           cp -a "$player_dir"/libmpv.so* "$bundle_dir/lib/"
           cp -a .cache/libmpv/lib/libshaderc_shared.so* "$bundle_dir/lib/"
+          cp -a .cache/libmpv/lib/libdisplay-info.so* "$bundle_dir/lib/"
+          mkdir -p "$bundle_dir/data/licenses"
+          cp -a .cache/libmpv/share/licenses/libdisplay-info1 "$bundle_dir/data/licenses/"
+          cp linux/packaging/narvia.sh "$bundle_dir/narvia.sh"
           mkdir -p build/narvia-ci
           tar -czf "build/narvia-ci/narvia-linux-${{ matrix.arch }}-native.tar.gz" -C "$bundle_dir" .
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
