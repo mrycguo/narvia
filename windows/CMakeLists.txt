@@ -187,13 +187,19 @@ set(ENV{SENTRY_NATIVE_BACKEND} "inproc")
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
-if(TARGET os_media_controls_plugin)
-  # MSVC 14.51 makes C++/WinRT's experimental coroutine include a hard error.
-  target_compile_definitions(
+# These pinned plugins still use C++/WinRT's experimental coroutines.
+# MSVC 14.51+ requires this compatibility opt-in; keep it private to those
+# dependencies rather than suppressing deprecation diagnostics app-wide.
+foreach(legacy_coroutine_plugin IN ITEMS
     os_media_controls_plugin
-    PRIVATE _SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS
-  )
-endif()
+    flutter_inappwebview_windows_plugin)
+  if(TARGET ${legacy_coroutine_plugin})
+    target_compile_definitions(
+      ${legacy_coroutine_plugin}
+      PRIVATE _SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS
+    )
+  endif()
+endforeach()
 
 
 # === Installation ===

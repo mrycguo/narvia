@@ -82,5 +82,14 @@
     "Repair offered: ${repairable ? 'yes' : 'no'}": "English bug-report diagnostic",
     "Message: $message": "English bug-report diagnostic",
     "Stack trace:": "English bug-report diagnostic"
+  },
+  "lib/screens/settings/add_fntv_screen.dart": {
+    "FN Connect": "Vendor gateway brand name, matching the existing backend brand exceptions.",
+    "http://192.168.1.100:8005": "Intentional generic server URL example; contains no user address or credentials."
+  },
+  "lib/screens/fntv/fntv_certificates_screen.dart": {
+    "SHA-256": "Cryptographic algorithm identifier.",
+    "https://nas.example:8006": "Intentional HTTPS server URL example.",
+    "SHA-256\\n${entry.displayFingerprint}\\n${entry.notAfter.toIso8601String()}": "Technical fingerprint and ISO timestamp display; no translatable prose."
   }
 }

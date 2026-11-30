@@ -35,6 +35,44 @@ void main() {
     TvDetectionService.debugSetAppleTVOverride(null);
   });
 
+  testWidgets('library poster intent keeps mixed movie and video cards portrait on desktop and TV', (tester) async {
+    final items = [
+      testMediaItem(id: 'movie', backend: MediaBackend.fntv, kind: MediaKind.movie),
+      testMediaItem(id: 'video', backend: MediaBackend.fntv, kind: MediaKind.clip),
+    ];
+    final hub = MediaHub(
+      id: 'fntv.latest/movies',
+      title: 'Movies',
+      type: 'mixed',
+      cardShapeOverride: CardShape.poster,
+      items: items,
+    );
+    await SettingsService.instance.write(SettingsService.episodePosterMode, EpisodePosterMode.episodeThumbnail);
+    await tester.pumpWidget(
+      _TestApp(
+        child: HubSection(hub: hub, focusMemory: HubFocusMemory(), icon: Symbols.movie_rounded),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final cards = tester.widgetList<MediaCard>(find.byType(MediaCard)).toList();
+    expect(cards, hasLength(2));
+    for (final card in cards) {
+      expect(card.cardShapeOverride, CardShape.poster);
+      expect(card.mixedHubContext, isFalse);
+      expect(card.height! / (card.width! - 6), closeTo(1.5, 0.001));
+    }
+    final metrics = TvBrowseRailLayout.metricsForHub(
+      hub: hub,
+      availableWidth: 1200,
+      scale: 1,
+      density: SettingsService.instance.read(SettingsService.libraryDensity),
+      episodePosterMode: EpisodePosterMode.episodeThumbnail,
+    );
+    expect(metrics.useWideLayout, isFalse);
+    expect(metrics.isMixedHub, isFalse);
+    expect(metrics.posterHeight / (metrics.cardWidth - 6), closeTo(1.5, 0.001));
+  });
+
   testWidgets('custom item callbacks own pointer actions', (tester) async {
     final item = testMediaItem(
       id: 'pointer_item',

@@ -302,10 +302,7 @@ class FnTVClient extends MediaServerClient
 
   @override
   Future<List<MediaItem>> fetchContinueWatching({int? count = 20, Set<String> excludedLibraryIds = const {}}) async =>
-      (await library.continueWatching())
-          .where((item) => !excludedLibraryIds.contains(item.libraryId))
-          .take(count ?? 100000)
-          .toList();
+      library.continueWatching(count: count, excludedLibraryIds: excludedLibraryIds);
 
   @override
   Future<List<MediaHub>> fetchGlobalHubs({
@@ -350,11 +347,15 @@ class FnTVClient extends MediaServerClient
     HubFetchDiagnostics? diagnostics,
   }) async {
     final page = await library.fetchPage(libraryId, query: LibraryQuery(limit: limit));
+    final category = library.libraryCategories[libraryId];
+    final posterShelf =
+        libraryKind == MediaKind.movie || libraryKind == MediaKind.show || category == 'Movie' || category == 'TV';
     return [
       MediaHub(
         id: 'fntv.latest/$libraryId',
         title: libraryName,
         type: 'mixed',
+        cardShapeOverride: posterShelf ? CardShape.poster : null,
         items: page.items,
         size: page.totalCount,
         more: page.totalCount > page.items.length,

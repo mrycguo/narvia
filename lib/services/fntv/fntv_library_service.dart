@@ -235,9 +235,86 @@ class FnTVLibraryService {
     return rows.where((row) => row['type'] != 'Person').map((row) => FnTVMappers.item(row, connection)).toList();
   }
 
-  Future<List<MediaItem>> continueWatching({AbortController? abort}) async {
+  Future<List<MediaItem>> continueWatching({
+    int? count,
+    Set<String> excludedLibraryIds = const {},
+    AbortController? abort,
+  }) async {
     final rows = rowsOf(await transport.get('/v/api/v1/play/list', abort: abort));
-    return rows.map((row) => FnTVMappers.item(row, connection)).toList();
+    final items = rows
+        .map((row) => FnTVMappers.item(row, connection))
+        .where((item) => !excludedLibraryIds.contains(item.libraryId))
+        .take(count ?? rows.length)
+        .toList();
+
+    // FN play/list has only posters. Resolve artwork without cast/taxonomy or
+    // overwriting fresh progress with detail data. Bound fan-out to four workers
+    // and share ancestor requests among episodes in this refresh.
+    final details = <String, Future<MediaItem?>>{};
+    Future<MediaItem?> artwork(String id) => details.putIfAbsent(id, () async {
+      try {
+        final cached = await cache?.getMetadata(ServerId(connection.scopedServerId), id);
+        if (cached != null && cached.heroBackdropPaths.isNotEmpty) return cached;
+        final value = await transport.get('/v/api/v1/item/${Uri.encodeComponent(id)}', abort: abort);
+        if (value is! Map<String, dynamic>) return null;
+        final item = FnTVMappers.item(value, connection);
+        await _cache(item);
+        return item;
+      } catch (error) {
+        abort?.throwIfAborted();
+        appLogger.d('FN TV resume artwork unavailable', error: error.runtimeType);
+        return null;
+      }
+    });
+    var next = 0;
+    await Future.wait(
+      List.generate(items.length < 4 ? items.length : 4, (_) async {
+        while (next < items.length) {
+          abort?.throwIfAborted();
+          final index = next++;
+          final item = items[index];
+          if (item.heroBackdropPaths.isNotEmpty) continue;
+          final detail = await artwork(item.id);
+          MediaItem? ancestor;
+          if (item.kind == MediaKind.episode || item.kind == MediaKind.season) {
+            final parentId = detail?.grandparentId ?? item.grandparentId ?? detail?.parentId ?? item.parentId;
+            if (parentId != null && parentId != item.id) {
+              ancestor = await artwork(parentId);
+              if (ancestor?.kind == MediaKind.season &&
+                  ancestor?.parentId != null &&
+                  ancestor!.parentId != parentId &&
+                  ancestor.parentId != item.id) {
+                ancestor = await artwork(ancestor.parentId!);
+              }
+            }
+          }
+          items[index] = item.copyWith(
+            thumbPath: item.thumbPath ?? detail?.thumbPath,
+            artPath: detail?.artPath ?? ancestor?.artPath ?? item.thumbPath ?? detail?.thumbPath,
+            backdropPaths: detail?.backdropPaths,
+            grandparentArtPath: ancestor?.artPath,
+            grandparentBackdropPaths: ancestor?.backdropPaths,
+            grandparentThumbPath: ancestor?.thumbPath ?? detail?.grandparentThumbPath,
+            grandparentId: item.grandparentId ?? (ancestor?.kind == MediaKind.show ? ancestor?.id : null),
+            clearLogoPath: detail?.clearLogoPath ?? ancestor?.clearLogoPath,
+          );
+          if (detail != null) {
+            // Artwork hydration must not roll persisted resume state back to
+            // an older detail response either.
+            await _cache(
+              detail.copyWith(
+                viewOffsetMs: item.viewOffsetMs,
+                durationMs: item.durationMs ?? detail.durationMs,
+                viewCount: item.viewCount,
+                isFavorite: item.isFavorite,
+              ),
+            );
+          }
+        }
+      }),
+    );
+    abort?.throwIfAborted();
+    return items;
   }
 
   static List<Map<String, dynamic>> rowsOf(Object? value) {

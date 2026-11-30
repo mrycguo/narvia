@@ -539,16 +539,20 @@ class _HubDetailScreenState extends State<HubDetailScreen>
                       final hasEpisodes = _filteredItems.any((item) => item.usesWideAspectRatio(episodePosterMode));
                       final hasNonEpisodes = _filteredItems.any((item) => !item.usesWideAspectRatio(episodePosterMode));
 
-                      final isMixedHub = hasEpisodes && hasNonEpisodes;
+                      final shape = widget.hub.cardShapeOverride;
+                      final isMixedHub = shape == null && hasEpisodes && hasNonEpisodes;
 
                       final isEpisodeOnlyHub = hasEpisodes && !hasNonEpisodes;
 
-                      final useWideLayout =
-                          episodePosterMode == EpisodePosterMode.episodeThumbnail && (isEpisodeOnlyHub || isMixedHub);
+                      final useWideLayout = shape == null
+                          ? episodePosterMode == EpisodePosterMode.episodeThumbnail && (isEpisodeOnlyHub || isMixedHub)
+                          : shape == CardShape.wide;
 
                       final isSquareHub =
-                          _filteredItems.isNotEmpty &&
-                          _filteredItems.every((item) => item.cardShape(episodePosterMode) == CardShape.square);
+                          shape == CardShape.square ||
+                          (shape == null &&
+                              _filteredItems.isNotEmpty &&
+                              _filteredItems.every((item) => item.cardShape(episodePosterMode) == CardShape.square));
 
                       return MediaCardSliverLayout(
                         viewMode: viewMode,
@@ -596,6 +600,7 @@ class _HubDetailScreenState extends State<HubDetailScreen>
                               isLastRow: position.index >= position.itemCount - position.columnCount,
                             ),
                             mixedHubContext: isMixedHub,
+                            cardShapeOverride: shape,
                             fullBleedImage: fullCardLayout && position.isGrid,
                           );
                         },
