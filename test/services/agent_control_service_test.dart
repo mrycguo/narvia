@@ -27,6 +27,18 @@ import '../test_helpers/prefs.dart';
 void main() {
   setUp(resetSharedPreferencesForTest);
 
+  testWidgets('FN authentication rejects incomplete credentials without reflecting input', (tester) async {
+    final harness = await _Harness.mount(tester);
+    final response = await harness.command('connection.fntv.login', {
+      'address': 'http://nas.test',
+      'username': 'private-user',
+    });
+    expect(response['ok'], isFalse);
+    expect((response['error'] as Map)['code'], 'invalidArguments');
+    expect(jsonEncode(response), isNot(contains('private-user')));
+    expect(jsonEncode(response), isNot(contains('nas.test')));
+  });
+
   testWidgets('invalid later setting prevents every write in a batch', (tester) async {
     final harness = await _Harness.mount(tester);
     final settings = await SettingsService.getInstance();

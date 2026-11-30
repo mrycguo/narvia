@@ -56,7 +56,7 @@ def validate_windows_signing(block: str) -> None:
         "Windows signing must use the enforced root dependency lock",
     )
     require(
-        "dart run auto_updater:sign_update plezy-windows-installer.exe $keyPath"
+        "dart run auto_updater:sign_update narvia-windows-installer.exe $keyPath"
         in signing,
         "Windows signing must execute the locked auto_updater package",
     )
@@ -251,12 +251,16 @@ require(
 require_explicit_shells("build-linux", linux, "bash")
 libmpv_cache = named_step(linux, "Cache libmpv prefix")
 require(
-    "hashFiles('mpv-build.lock.json')" in libmpv_cache,
-    "libmpv cache identity must include the mpv-build lock",
+    "hashFiles('mpv-build.lock.json', 'linux/packaging/libmpv-compat.json')" in libmpv_cache,
+    "libmpv cache identity must include the mpv-build lock and compatibility lock",
 )
 require(
     "python3 scripts/fetch_linux_libmpv.py" in named_step(linux, "Fetch libmpv"),
     "Linux libmpv fetch must go through scripts/fetch_linux_libmpv.py",
+)
+require(
+    "--compat-lock linux/packaging/libmpv-compat.json" in named_step(linux, "Fetch libmpv"),
+    "Linux libmpv fetch must include the compatibility lock",
 )
 
 

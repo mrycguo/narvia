@@ -2,9 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 
 import 'app_logger.dart';
+
+typedef ServerCertificatePin = ({String fingerprint, DateTime notBefore, DateTime notAfter});
 
 /// Which certificate authorities a dart:io TLS handshake may trust, per host.
 ///
@@ -40,7 +43,6 @@ abstract final class CertificateTrust {
     'anilist.co',
     'simkl.com',
     'simkl.in',
-    'jsdelivr.net',
     'github.com',
     // Redirect target of github.com release asset downloads, never written in source.
     'githubusercontent.com',
@@ -48,6 +50,30 @@ abstract final class CertificateTrust {
   };
 
   static SecurityContext? _userAuthorities;
+  static Map<String, ServerCertificatePin> _serverPins = const {};
+
+  /// Exceptions are exact HTTPS origins and leaf fingerprints, never wildcard
+  /// domains or a global certificate-verification switch.
+  static void replaceServerPins(Map<String, ServerCertificatePin> pins) {
+    _serverPins = Map.unmodifiable(pins);
+  }
+
+  static bool hasServerPin(Uri uri) {
+    if (uri.scheme != 'https' || isFixedEndpoint(uri.host)) return false;
+    final pin = _serverPins[uri.origin];
+    if (pin == null) return false;
+    final now = DateTime.now().toUtc();
+    return !now.isBefore(pin.notBefore) && now.isBefore(pin.notAfter);
+  }
+
+  static bool acceptsServerCertificateDer(List<int> der, String host, int port) {
+    final uri = Uri(scheme: 'https', host: host, port: port);
+    if (!hasServerPin(uri)) return false;
+    return sha256.convert(der).toString() == _serverPins[uri.origin]!.fingerprint;
+  }
+
+  static bool acceptsServerCertificate(X509Certificate certificate, String host, int port) =>
+      acceptsServerCertificateDer(certificate.der, host, port);
 
   /// Whether [host] is one of [fixedEndpointDomains] or a subdomain of one.
   static bool isFixedEndpoint(String host) {
@@ -95,5 +121,8 @@ abstract final class CertificateTrust {
   }
 
   @visibleForTesting
-  static void debugReset() => _userAuthorities = null;
+  static void debugReset() {
+    _userAuthorities = null;
+    _serverPins = const {};
+  }
 }

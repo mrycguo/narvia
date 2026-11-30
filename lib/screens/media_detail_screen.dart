@@ -2648,6 +2648,7 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
                               );
                               return Image(
                                 image: MediaImageHelper.serverArtworkProvider(
+                                  client: client,
                                   imageUrl: imageUrl,
                                   memWidth: memWidth,
                                   memHeight: memHeight,

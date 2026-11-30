@@ -1,0 +1,58 @@
+{
+  "app-id": "io.github.mrycguo.narvia",
+  "runtime": "org.freedesktop.Platform",
+  "runtime-version": "25.08",
+  "sdk": "org.freedesktop.Sdk",
+  "command": "narvia",
+  "finish-args": [
+    "--share=network",
+    "--share=ipc",
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--socket=pulseaudio",
+    "--device=all",
+    "--own-name=org.mpris.MediaPlayer2.io_github_mrycguo_narvia",
+    "--system-talk-name=org.freedesktop.NetworkManager",
+    "--filesystem=xdg-run/os_media_controls_artwork:create",
+    "--filesystem=xdg-run/discord-ipc-0",
+    "--filesystem=xdg-run/discord-ipc-1",
+    "--filesystem=xdg-run/discord-ipc-2",
+    "--filesystem=xdg-run/discord-ipc-3",
+    "--filesystem=xdg-run/discord-ipc-4",
+    "--filesystem=xdg-run/discord-ipc-5",
+    "--filesystem=xdg-run/discord-ipc-6",
+    "--filesystem=xdg-run/discord-ipc-7",
+    "--filesystem=xdg-run/discord-ipc-8",
+    "--filesystem=xdg-run/discord-ipc-9",
+    "--filesystem=xdg-run/app/com.discordapp.Discord:ro",
+    "--env=GTK_USE_PORTAL=1"
+  ],
+  "build-options": {
+    "strip": false,
+    "no-debuginfo": true
+  },
+  "modules": [
+    {
+      "name": "narvia",
+      "buildsystem": "simple",
+      "build-commands": [
+        "cp -a bundle /app/narvia",
+        "install -Dm755 narvia /app/bin/narvia",
+        "install -Dm644 io.github.mrycguo.narvia.desktop /app/share/applications/io.github.mrycguo.narvia.desktop",
+        "install -Dm644 io.github.mrycguo.narvia.metainfo.xml /app/share/metainfo/io.github.mrycguo.narvia.metainfo.xml",
+        "install -Dm644 narvia.png /app/share/icons/hicolor/512x512/apps/io.github.mrycguo.narvia.png",
+        "chmod 755 /app/narvia/narvia.sh",
+        "if test -f /app/narvia/lib/crashpad_handler; then chmod 755 /app/narvia/lib/crashpad_handler; fi",
+        "python3 relocate-caches.py /app/narvia"
+      ],
+      "sources": [
+        { "type": "dir", "path": "bundle", "dest": "bundle" },
+        { "type": "file", "path": "narvia" },
+        { "type": "file", "path": "relocate-caches.py" },
+        { "type": "file", "path": "io.github.mrycguo.narvia.desktop" },
+        { "type": "file", "path": "io.github.mrycguo.narvia.metainfo.xml" },
+        { "type": "file", "path": "narvia.png" }
+      ]
+    }
+  ]
+}

@@ -94,6 +94,7 @@ class TranslationsZhHant extends TranslationsZh with BaseTranslations<AppLocale,
 	@override late final _Translations$seerr$zh_Hant seerr = _Translations$seerr$zh_Hant._(_root);
 	@override late final _Translations$services$zh_Hant services = _Translations$services$zh_Hant._(_root);
 	@override late final _Translations$addServer$zh_Hant addServer = _Translations$addServer$zh_Hant._(_root);
+	@override late final _Translations$fntv$zh_Hant fntv = _Translations$fntv$zh_Hant._(_root);
 }
 
 // Path: app
@@ -103,7 +104,7 @@ class _Translations$app$zh_Hant extends Translations$app$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Plezy';
+	@override String get title => 'Narvia';
 }
 
 // Path: appIcon
@@ -119,8 +120,8 @@ class _Translations$appIcon$zh_Hant extends Translations$appIcon$zh {
 	@override String get locked => '包含在主題與圖示包中';
 	@override String get lockedHint => '其他圖示包含在主題與圖示包中。';
 	@override String get changeFailed => '無法變更應用程式圖示';
-	@override String get launcherHint => '離開 Plezy 後，新圖示就會出現在主畫面上。';
-	@override String get tvLauncherHint => '離開 Plezy 後就會顯示新橫幅。在電視重新啟動前，Android TV 可能仍會顯示舊橫幅。';
+	@override String get launcherHint => '離開 Narvia 後，新圖示就會出現在主畫面上。';
+	@override String get tvLauncherHint => '離開 Narvia 後就會顯示新橫幅。在電視重新啟動前，Android TV 可能仍會顯示舊橫幅。';
 	@override late final _Translations$appIcon$names$zh_Hant names = _Translations$appIcon$names$zh_Hant._(_root);
 }
 
@@ -146,7 +147,7 @@ class _Translations$auth$zh_Hant extends Translations$auth$zh {
 	@override String get quickConnectWaiting => '等待核准…';
 	@override String get quickConnectCancel => '取消';
 	@override String get quickConnectExpired => '快速連線代碼已過期。請重試。';
-	@override String get localDataRecoveryRequired => 'Plezy 無法安全地復原本機登入資料與待處理的播放資料。請重新登入。';
+	@override String get localDataRecoveryRequired => 'Narvia 無法安全地復原本機登入資料與待處理的播放資料。請重新登入。';
 	@override String get pinCheckRejected => 'Plex PIN 檢查遭到拒絕';
 }
 
@@ -254,7 +255,7 @@ class _Translations$supporter$zh_Hant extends Translations$supporter$zh {
 	@override String get customTheme => '自訂主題';
 	@override String get customThemeDescription => '自行挑選每一種顏色';
 	@override String get appIcons => '應用程式圖示';
-	@override String get appIconsDescription => '選擇其他 Plezy 圖示';
+	@override String get appIconsDescription => '選擇其他 Narvia 圖示';
 	@override String buy({required Object price}) => '以 ${price} 購買';
 	@override String get loadingPrice => '正在載入價格…';
 	@override String get restore => '恢復購買';
@@ -275,7 +276,7 @@ class _Translations$settings$zh_Hant extends Translations$settings$zh {
 
 	// Translations
 	@override String get title => '設定';
-	@override String get supportDeveloper => '贊助 Plezy';
+	@override String get supportDeveloper => '贊助 Narvia';
 	@override String get supportDeveloperDescription => '透過 Liberapay 捐款支持開發者';
 	@override String get language => '語言';
 	@override String get theme => '主題';
@@ -422,7 +423,7 @@ class _Translations$settings$zh_Hant extends Translations$settings$zh {
 	@override String get importSettingsDescription => '從檔案還原偏好設定';
 	@override String get importSettingsConfirm => '這將覆蓋您目前的設定。要繼續嗎？';
 	@override String get importSettingsSuccess => '設定已匯入';
-	@override String get importSettingsInvalidFile => '此檔案不是有效的 Plezy 設定匯出檔';
+	@override String get importSettingsInvalidFile => '此檔案不是有效的 Narvia 設定匯出檔';
 	@override String get importSettingsNoUser => '匯入設定前請先登入';
 	@override String get shortcutsReset => '快速鍵已重設為預設值';
 	@override String get resetShortcutsConfirm => '這會將您的自訂快速鍵替換為預設值。要繼續嗎？';
@@ -559,7 +560,7 @@ class _Translations$settings$zh_Hant extends Translations$settings$zh {
 	@override String get forceTvMode => '強制 TV 模式';
 	@override String get forceTvModeDescription => '強制使用 TV 介面版面。適用於無法自動辨識 TV 的裝置。需要重新啟動。';
 	@override String get startInFullscreen => '以全螢幕模式啟動';
-	@override String get startInFullscreenDescription => '啟動時直接以全螢幕開啟 Plezy';
+	@override String get startInFullscreenDescription => '啟動時直接以全螢幕開啟 Narvia';
 	@override String get exitFullscreenOnPlayerClose => '關閉播放器時退出全螢幕';
 	@override String get exitFullscreenOnPlayerCloseDescription => '關閉影片播放器時自動退出全螢幕模式';
 	@override String get autoHidePerformanceOverlay => '自動隱藏效能疊加層';
@@ -609,7 +610,7 @@ class _Translations$settings$zh_Hant extends Translations$settings$zh {
 	@override String get playerScopeGlobal => '全部';
 	@override String get playerScopeLibrary => '依媒體庫';
 	@override String get playerScopeTitle => '依影集或電影';
-	@override String get exportDialogTitle => '匯出 Plezy 設定';
+	@override String get exportDialogTitle => '匯出 Narvia 設定';
 }
 
 // Path: themeEditor
@@ -841,8 +842,8 @@ class _Translations$mediaMenu$zh_Hant extends Translations$mediaMenu$zh {
 	@override String deleteSharedFileHeading({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
 		other: '另有 ${n} 集儲存在同一檔案中，也會一併被刪除：',
 	);
-	@override String get deleteScopeUnverifiedProbeFailed => 'Plezy 無法確認此操作會刪除哪些檔案，因此刪除範圍可能超出上方所列的項目。請取消後重試，或仍要刪除。';
-	@override String get deleteScopeUnverifiedNoFileInfo => '您的伺服器未提供此項目的檔案資訊，因此 Plezy 無法確認此操作會刪除哪些檔案。刪除範圍可能超出上方所列的項目。';
+	@override String get deleteScopeUnverifiedProbeFailed => 'Narvia 無法確認此操作會刪除哪些檔案，因此刪除範圍可能超出上方所列的項目。請取消後重試，或仍要刪除。';
+	@override String get deleteScopeUnverifiedNoFileInfo => '您的伺服器未提供此項目的檔案資訊，因此 Narvia 無法確認此操作會刪除哪些檔案。刪除範圍可能超出上方所列的項目。';
 	@override String get mediaDeletedSuccessfully => '媒體已成功刪除';
 	@override String get mediaFailedToDelete => '刪除媒體失敗';
 	@override String get rate => '評分';
@@ -1175,7 +1176,7 @@ class _Translations$profiles$zh_Hant extends Translations$profiles$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
-	@override String get addPlezyProfile => '新增 Plezy 使用者設定檔';
+	@override String get addPlezyProfile => '新增 Narvia 使用者設定檔';
 	@override String get switchingProfile => '正在切換使用者設定檔…';
 	@override String get deleteThisProfileTitle => '刪除此使用者設定檔？';
 	@override String deleteThisProfileMessage({required Object displayName}) => '將移除 ${displayName}。連線資訊將不受影響。';
@@ -1259,7 +1260,7 @@ class _Translations$connections$zh_Hant extends Translations$connections$zh {
 	@override String accessDeniedMany({required Object count}) => '${count} 台伺服器拒絕此帳戶存取';
 	@override String get signInAgain => '重新登入';
 	@override String editMediaBrowserTitle({required Object product}) => '編輯 ${product} 連線';
-	@override String editMediaBrowserIntro({required Object serverName}) => '為 ${serverName} 新增或移除 URL。Plezy 將使用延遲最低且可連線的 URL。';
+	@override String editMediaBrowserIntro({required Object serverName}) => '為 ${serverName} 新增或移除 URL。Narvia 將使用延遲最低且可連線的 URL。';
 }
 
 // Path: accountPreferences
@@ -1273,7 +1274,7 @@ class _Translations$accountPreferences$zh_Hant extends Translations$accountPrefe
 	@override String hubSubtitleSingle({required Object account}) => '已在 ${account} 上儲存音訊、字幕與媒體庫選項';
 	@override String hubSubtitleMultiple({required Object count}) => '已在 ${count} 個帳戶上儲存音訊、字幕與媒體庫選項';
 	@override String get pickAccount => '每個帳戶都會儲存各自的偏好設定。請選擇要編輯的帳戶。';
-	@override String get storedOnAccount => '這些選項會儲存在帳戶本身，因此登入該帳戶的所有應用程式都會使用它們，包括您其他裝置上的 Plezy。';
+	@override String get storedOnAccount => '這些選項會儲存在帳戶本身，因此登入該帳戶的所有應用程式都會使用它們，包括您其他裝置上的 Narvia。';
 	@override String get noAccounts => '沒有可設定的帳戶';
 	@override String get noAccountsHint => '登入 Plex，或連線至 Jellyfin 或 Emby 伺服器，儲存在該帳戶上的偏好設定便會顯示在此處。';
 	@override String get unavailable => '無法連線至此帳戶';
@@ -1484,9 +1485,9 @@ class _Translations$startup$zh_Hant extends Translations$startup$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
-	@override String get failedTitle => 'Plezy 無法啟動';
+	@override String get failedTitle => 'Narvia 無法啟動';
 	@override String get failedBody => '啟動期間發生問題。下方詳細資料可識別失敗的原因。';
-	@override String get failedBodyRepairable => 'Plezy 儲存的設定檔已損壞，必須先重建才能啟動。重試無法解決問題 — 請選擇「修復儲存空間」。';
+	@override String get failedBodyRepairable => 'Narvia 儲存的設定檔已損壞，必須先重建才能啟動。重試無法解決問題 — 請選擇「修復儲存空間」。';
 	@override String get phaseLabel => '步驟';
 	@override String get showDetails => '顯示詳細資料';
 	@override String get hideDetails => '隱藏詳細資料';
@@ -1495,16 +1496,16 @@ class _Translations$startup$zh_Hant extends Translations$startup$zh {
 	@override String get uploadDetails => '上傳詳細資料';
 	@override String get repairStorage => '修復儲存空間';
 	@override String get repairTitle => '修復已儲存的資料？';
-	@override String get repairBodyCommon => 'Plezy 的設定檔已損壞且無法讀取。修復會將所有設定重設為預設值。';
+	@override String get repairBodyCommon => 'Narvia 的設定檔已損壞且無法讀取。修復會將所有設定重設為預設值。';
 	@override String get repairBodyOneCredential => '有一筆已儲存的登入資訊損壞且無法讀取。修復僅會移除該筆資訊，其他設定將保持不變。';
 	@override String get repairBodySignInsKept => '您的伺服器與使用者設定檔應可保持登入狀態。';
 	@override String get repairBodySignInsLost => '保護已儲存登入資訊的金鑰無法從此檔案中復原，因此您必須重新登入每個伺服器與使用者設定檔。您媒體伺服器上的內容不受影響。';
-	@override String get repairBodySessionsUncertain => '追蹤服務（MAL、AniList、Simkl、Trakt）與 Seerr 分別儲存，可能保留也可能遺失。Plezy 會明確告知保留了哪些項目。';
+	@override String get repairBodySessionsUncertain => '追蹤服務（MAL、AniList、Simkl、Trakt）與 Seerr 分別儲存，可能保留也可能遺失。Narvia 會明確告知保留了哪些項目。';
 	@override String get repairConfirm => '修復';
 	@override String get repairSucceeded => '儲存空間已修復';
 	@override String get repairNeedsRestart => '儲存空間已修復 — 需要重新啟動';
-	@override String get restartRequiredBody => '您的資料已修復，但 Plezy 必須重新啟動才能使用。請關閉 Plezy 後重新開啟。';
-	@override String get quitPlezy => '退出 Plezy';
+	@override String get restartRequiredBody => '您的資料已修復，但 Narvia 必須重新啟動才能使用。請關閉 Narvia 後重新開啟。';
+	@override String get quitPlezy => '退出 Narvia';
 	@override String get repairFailed => '修復失敗';
 	@override String get repairKeptSignIns => '您的伺服器與使用者設定檔仍保持登入狀態。';
 	@override String get repairLostSignIns => '保護已儲存登入資訊的金鑰無法復原。您必須重新登入每個伺服器與使用者設定檔。';
@@ -1513,7 +1514,7 @@ class _Translations$startup$zh_Hant extends Translations$startup$zh {
 	@override String get backupWarning => '其中包含您的登入憑證。請勿上傳或分享。';
 	@override String get deleteBackup => '刪除副本';
 	@override String get backupDeleted => '副本已刪除。';
-	@override String get previousFailureTitle => 'Plezy 上次啟動失敗';
+	@override String get previousFailureTitle => 'Narvia 上次啟動失敗';
 }
 
 // Path: licenses
@@ -1815,7 +1816,7 @@ class _Translations$watchTogether$zh_Hant extends Translations$watchTogether$zh 
 	@override String get codeCopied => '房間代碼已複製';
 	@override String get shareInvite => '分享邀請';
 	@override String get inviteCopied => '已複製邀請。請將其貼到訊息中。';
-	@override String inviteMessage({required Object code}) => '來 Plezy 加入我的「一起看」房間：開啟「一起看」，選擇「加入房間」，然後輸入 ${code}。';
+	@override String inviteMessage({required Object code}) => '來 Narvia 加入我的「一起看」房間：開啟「一起看」，選擇「加入房間」，然後輸入 ${code}。';
 	@override String get openSessionControls => '開啟「一起看」工作階段控制面板';
 	@override String get reconnecting => '正在重新連線…';
 	@override String get reconnectingDescription => '連線已中斷。您將自動重新加入房間。';
@@ -1841,7 +1842,7 @@ class _Translations$watchTogether$zh_Hant extends Translations$watchTogether$zh 
 	@override String get chooseAnotherCopy => '選擇其他副本';
 	@override String get dontPlay => '不要播放';
 	@override String get unavailableTitle => '您沒有這部影片';
-	@override String get unavailableDescription => 'Plezy 無法在您的媒體庫中找到這部影片。請自行選擇副本，或重新搜尋。';
+	@override String get unavailableDescription => 'Narvia 無法在您的媒體庫中找到這部影片。請自行選擇副本，或重新搜尋。';
 	@override String get chooseCopy => '選擇副本';
 	@override String get searchAgain => '重新搜尋';
 	@override String get noCandidates => '在您的媒體庫中找不到任何副本。';
@@ -2303,11 +2304,11 @@ class _Translations$trakt$zh_Hant extends Translations$trakt$zh {
 	@override String get connected => '已連線';
 	@override String connectedAs({required Object username}) => '已以 @${username} 身分連線';
 	@override String get disconnectConfirm => '中斷與 Trakt 帳戶的連結？';
-	@override String get disconnectConfirmBody => 'Plezy 將停止向 Trakt 傳送事件。您可以隨時重新連線。';
+	@override String get disconnectConfirmBody => 'Narvia 將停止向 Trakt 傳送事件。您可以隨時重新連線。';
 	@override String get scrobble => '即時同步記錄（Scrobble）';
 	@override String get scrobbleDescription => '在播放時向 Trakt 傳送播放、暫停和停止等狀態。';
 	@override String get watchedSync => '同步已觀看狀態';
-	@override String get watchedSyncDescription => '在 Plezy 中將項目標記為已觀看時，也會在 Trakt 上標記為已觀看。';
+	@override String get watchedSyncDescription => '在 Narvia 中將項目標記為已觀看時，也會在 Trakt 上標記為已觀看。';
 }
 
 // Path: seerr
@@ -2326,10 +2327,10 @@ class _Translations$seerr$zh_Hant extends Translations$seerr$zh {
 	@override String get signInWithEmby => '使用 Emby 登入';
 	@override String get signInWithLocal => '使用本地帳戶';
 	@override String get email => '電子郵件';
-	@override String get noSignInMethods => '此 Seerr 執行個體未提供 Plezy 支援的登入方式。';
+	@override String get noSignInMethods => '此 Seerr 執行個體未提供 Narvia 支援的登入方式。';
 	@override String get instance => '執行個體';
 	@override String get disconnectConfirm => '中斷與 Seerr 的連線？';
-	@override String get disconnectConfirmBody => 'Plezy 將忘記此 Seerr 連線資訊。您可以隨時重新連線。';
+	@override String get disconnectConfirmBody => 'Narvia 將忘記此 Seerr 連線資訊。您可以隨時重新連線。';
 	@override String get request => '請求';
 	@override String get request4k => '請求 4K 版本';
 	@override String get seasons => '季';
@@ -2354,7 +2355,7 @@ class _Translations$seerr$zh_Hant extends Translations$seerr$zh {
 	@override String get statusBlocklisted => '已加入封鎖清單';
 	@override String couldNotReach({required Object url, required Object error}) => '無法連線至 ${url}：${error}';
 	@override String noInstanceAtUrl({required Object url, required Object status}) => '在 ${url} 找不到 Seerr 執行個體（HTTP ${status}）';
-	@override String get behindAuthProxy => '回應來自需要驗證的反向代理（SSO 或 HTTP 驗證），而非 Seerr。Plezy 無法透過它登入：請讓 Seerr 的 /api/v1 路徑為此應用程式繞過代理，或使用可直接連線至 Seerr 的位址。';
+	@override String get behindAuthProxy => '回應來自需要驗證的反向代理（SSO 或 HTTP 驗證），而非 Seerr。Narvia 無法透過它登入：請讓 Seerr 的 /api/v1 路徑為此應用程式繞過代理，或使用可直接連線至 Seerr 的位址。';
 	@override String get invalidUrl => '請輸入伺服器位址，例如 https://seerr.example.com';
 	@override String get quickConnectUnsupported => '此 Seerr 執行個體不支援 Quick Connect。需要 Seerr 3.4 或更新版本。';
 	@override String get notInitialized => '此 Seerr 執行個體尚未完成首次執行設定';
@@ -2384,7 +2385,7 @@ class _Translations$services$zh_Hant extends Translations$services$zh {
 	@override String get scrobble => '自動同步播放進度';
 	@override String get scrobbleDescription => '觀賞完一集或一部電影後自動更新您的外部列表。';
 	@override String disconnectConfirm({required Object service}) => '中斷與 ${service} 的連線？';
-	@override String disconnectConfirmBody({required Object service}) => 'Plezy 將停止更新 ${service}。您可以隨時重新連線。';
+	@override String disconnectConfirmBody({required Object service}) => 'Narvia 將停止更新 ${service}。您可以隨時重新連線。';
 	@override String connectFailed({required Object service}) => '無法連線至 ${service}。請重試。';
 	@override late final _Translations$services$names$zh_Hant names = _Translations$services$names$zh_Hant._(_root);
 	@override late final _Translations$services$simklReconnect$zh_Hant simklReconnect = _Translations$services$simklReconnect$zh_Hant._(_root);
@@ -2448,6 +2449,36 @@ class _Translations$addServer$zh_Hant extends Translations$addServer$zh {
 	@override String redirectDifferentHost({required Object product}) => '伺服器重新導向至不同的主機。請直接輸入最終的 ${product} URL。';
 	@override String get redirectInsecure => '伺服器從 HTTPS 重新導向至不安全的 URL';
 	@override String redirectUnsupportedEnterFinal({required Object product}) => '伺服器重新導向至不支援的 URL。請直接輸入最終的 ${product} URL。';
+}
+
+// Path: fntv
+class _Translations$fntv$zh_Hant extends Translations$fntv$zh {
+	_Translations$fntv$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$fntv$status$zh_Hant status = _Translations$fntv$status$zh_Hant._(_root);
+	@override late final _Translations$fntv$certificates$zh_Hant certificates = _Translations$fntv$certificates$zh_Hant._(_root);
+	@override String get historyError => '無法讀取或更新登入歷史。';
+	@override String get loginHistory => '登入歷史';
+	@override String get name => '飛牛影視';
+	@override late final _Translations$fntv$filters$zh_Hant filters = _Translations$fntv$filters$zh_Hant._(_root);
+	@override late final _Translations$fntv$sort$zh_Hant sort = _Translations$fntv$sort$zh_Hant._(_root);
+	@override String get serverAddress => '伺服器位址';
+	@override String get rememberPassword => '在此裝置上記住密碼';
+	@override String get requiredField => '請填寫此項';
+	@override String get signInError => '登入失敗，請檢查伺服器位址、帳號和密碼。';
+	@override String get fnId => 'FN ID 或 FN Connect 位址';
+	@override String get accessCode => '訪問碼（選填）';
+	@override late final _Translations$fntv$subtitles$zh_Hant subtitles = _Translations$fntv$subtitles$zh_Hant._(_root);
+	@override late final _Translations$fntv$manage$zh_Hant manage = _Translations$fntv$manage$zh_Hant._(_root);
+	@override String get liveSources => '播放線路';
+	@override late final _Translations$fntv$skip$zh_Hant skip = _Translations$fntv$skip$zh_Hant._(_root);
+	@override late final _Translations$fntv$transcode$zh_Hant transcode = _Translations$fntv$transcode$zh_Hant._(_root);
+	@override String get browserSignIn => '透過 fnOS 授權登入';
+	@override String get browserDescription => '使用 fnOS 位址或 FN Connect 入口，在隔離的網頁中登入並授權飛牛影視。';
+	@override String get browserUnavailable => '授權頁面載入失敗，請檢查 fnOS 位址和存取碼後重試。';
 }
 
 // Path: appIcon.names
@@ -3142,7 +3173,7 @@ class _Translations$watchTogether$errors$zh_Hant extends Translations$watchToget
 	@override String get relayFull => '「一起看」目前忙碌中。請稍後再試。';
 	@override String get unreachable => '無法連線至「一起看」中繼伺服器。請檢查網路連線。';
 	@override String get rateLimited => '嘗試次數過多。請稍候再試。';
-	@override String get clientBlocked => '此版本的 Plezy 無法使用中繼伺服器。請更新應用程式。';
+	@override String get clientBlocked => '此版本的 Narvia 無法使用中繼伺服器。請更新應用程式。';
 	@override String get forbidden => '只有主持人可以執行此操作。';
 	@override String get notInRoom => '您不在房間中。';
 	@override String get alreadyInRoom => '您已在房間中。';
@@ -3163,14 +3194,14 @@ class _Translations$downloads$backgroundWarning$zh_Hant extends Translations$dow
 	@override String get bannerAction => '詳細資料';
 	@override String get sheetTitle => '背景下載遭到封鎖';
 	@override String get sheetTitleDegraded => '背景下載可能受限';
-	@override String get sheetIntro => 'Android 正在阻止 Plezy 在背景穩定下載。';
-	@override String get sheetIntroDegraded => '你的裝置限制了 Plezy 可在背景下載的時機。';
-	@override String get reasonBackgroundRestricted => 'Plezy 的背景使用受限。請將其電池用量或背景使用設定為「無限制」。';
-	@override String get reasonStandbyRestricted => 'Android 已將 Plezy 設為受限待命狀態。請將電池用量設為「無限制」。';
+	@override String get sheetIntro => 'Android 正在阻止 Narvia 在背景穩定下載。';
+	@override String get sheetIntroDegraded => '你的裝置限制了 Narvia 可在背景下載的時機。';
+	@override String get reasonBackgroundRestricted => 'Narvia 的背景使用受限。請將其電池用量或背景使用設定為「無限制」。';
+	@override String get reasonStandbyRestricted => 'Android 已將 Narvia 設為受限待命狀態。請將電池用量設為「無限制」。';
 	@override String get reasonDownloadChannelBlocked => '下載通知已關閉，因此可能無法查看進度或使用控制項。';
 	@override String get reasonNotificationsDisabled => '通知已關閉。在 Android 13 或更新版本中，長時間背景下載需要啟用通知。';
 	@override String get reasonDataSaver => '已開啟數據節省模式，因此系統會封鎖使用行動數據的背景下載。透過 Wi-Fi 下載應仍可正常執行。';
-	@override String get reasonOemUnknown => 'Plezy 在背景執行時，下載屢次停止。請檢查 Plezy 的電池用量或背景使用設定。';
+	@override String get reasonOemUnknown => 'Narvia 在背景執行時，下載屢次停止。請檢查 Narvia 的電池用量或背景使用設定。';
 	@override String get openSettings => '開啟設定';
 	@override String get stillNotWorking => '裝置專屬說明';
 	@override String get stillNotWorkingDescription => '查看適用於你裝置的步驟；若問題持續發生，也可從設定 › 查看日誌傳送日誌。';
@@ -3225,19 +3256,19 @@ class _Translations$companionRemote$pairing$zh_Hant extends Translations$compani
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
-	@override String get discoveryDescription => '使用相同 Plex 帳戶的 Plezy 裝置會顯示在此處';
+	@override String get discoveryDescription => '使用相同 Plex 帳戶的 Narvia 裝置會顯示在此處';
 	@override String get hostAddressHint => '192.168.1.100:48632';
 	@override String get connecting => '正在連線…';
 	@override String get searchingForDevices => '正在搜尋裝置…';
 	@override String get noDevicesFound => '在區域網路上找不到裝置';
-	@override String get noDevicesHint => '請在電腦上開啟 Plezy，並確認兩台裝置使用相同的 Wi-Fi 網路';
+	@override String get noDevicesHint => '請在電腦上開啟 Narvia，並確認兩台裝置使用相同的 Wi-Fi 網路';
 	@override String get availableDevices => '可用裝置';
 	@override String get manualConnection => '手動連線';
 	@override String get cryptoInitFailed => '無法啟動安全連線。請先登入 Plex。';
 	@override String get validationHostRequired => '請輸入主機位址';
 	@override String get validationHostFormat => '格式必須為 IP 位址:連接埠（例如 192.168.1.100:48632）';
 	@override String get connectionTimedOut => '連線逾時。請確認兩台裝置都使用相同網路。';
-	@override String get sessionNotFound => '找不到裝置。請確認主機上已啟動 Plezy。';
+	@override String get sessionNotFound => '找不到裝置。請確認主機上已啟動 Narvia。';
 	@override String get authFailed => '驗證失敗。兩台裝置需要登入相同的 Plex 帳戶。';
 	@override String failedToConnect({required Object error}) => '連線失敗：${error}';
 }
@@ -3317,7 +3348,7 @@ class _Translations$services$simklReconnect$zh_Hant extends Translations$service
 
 	// Translations
 	@override String get title => '重新連線 Simkl';
-	@override String get subtitle => 'Simkl 即將停用此連線所使用的登入方式。重新連線會開啟 simkl.com 以核准 Plezy — Plezy 絕不會看到您的密碼。您的觀看紀錄仍會保留在 Simkl 上。';
+	@override String get subtitle => 'Simkl 即將停用此連線所使用的登入方式。重新連線會開啟 simkl.com 以核准 Narvia — Narvia 絕不會看到您的密碼。您的觀看紀錄仍會保留在 Simkl 上。';
 }
 
 // Path: services.deviceCode
@@ -3327,7 +3358,7 @@ class _Translations$services$deviceCode$zh_Hant extends Translations$services$de
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
-	@override String title({required Object service}) => '在 ${service} 啟用 Plezy';
+	@override String title({required Object service}) => '在 ${service} 啟用 Narvia';
 	@override String get instructions => '掃描 QR 碼，或前往下方網址並輸入此代碼：';
 	@override String openToActivate({required Object service}) => '開啟 ${service} 進行啟用';
 	@override String get copyCode => '複製啟用代碼';
@@ -3379,6 +3410,154 @@ class _Translations$services$libraryFilter$zh_Hant extends Translations$services
 	@override String get noLibraries => '沒有可用的媒體庫';
 }
 
+// Path: fntv.status
+class _Translations$fntv$status$zh_Hant extends Translations$fntv$status$zh {
+	_Translations$fntv$status$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'NAS 轉碼狀態';
+	@override String get software => '軟體';
+	@override String get mode => '處理方式';
+	@override String get transcoded => '正在轉碼';
+	@override String get notTranscoded => '未重新編碼';
+	@override String get video => '視訊編碼';
+	@override String get audio => '音訊編碼';
+	@override String get decode => '解碼方式';
+	@override String get encode => '編碼方式';
+	@override String get rate => '轉碼速度';
+	@override String get dropped => '丟棄影格';
+	@override String get corrupted => '損壞影格';
+	@override String get reasons => '轉碼原因';
+	@override String get unavailable => '暫時無法取得轉碼狀態。';
+	@override String get reasonQuality => '降低畫質';
+	@override String get reasonBurn => '字幕燒錄';
+	@override String get reasonVtt => '字幕轉換為 WebVTT';
+	@override String get reasonVideo => '視訊格式';
+	@override String get reasonAudio => '音訊格式';
+	@override String get reasonToneMapping => '色調對映';
+}
+
+// Path: fntv.certificates
+class _Translations$fntv$certificates$zh_Hant extends Translations$fntv$certificates$zh {
+	_Translations$fntv$certificates$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '伺服器憑證信任';
+	@override String get confirmTitle => '信任此伺服器憑證？';
+	@override String get warning => '請先透過可信管道核對 SHA-256 指紋。此信任僅適用於目前 HTTPS 主機、連接埠和憑證。';
+	@override String get trust => '信任憑證';
+	@override String get inspect => '檢查憑證';
+	@override String get revoke => '撤銷信任';
+	@override String get expired => '此憑證不在有效期間內，請先更新伺服器憑證。';
+	@override String get systemTrusted => '系統已信任此伺服器憑證，無需新增例外。';
+	@override String get empty => '沒有伺服器憑證信任例外。';
+	@override String get failed => '無法檢查或更新憑證信任。';
+}
+
+// Path: fntv.filters
+class _Translations$fntv$filters$zh_Hant extends Translations$fntv$filters$zh {
+	_Translations$fntv$filters$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get resolution => '解析度';
+	@override String get dynamicRange => '動態範圍';
+	@override String get audio => '音訊格式';
+	@override String get region => '地區';
+	@override String get decade => '年代';
+	@override String get recognition => '識別狀態';
+	@override String get unwatched => '未看';
+	@override String get watched => '已看';
+}
+
+// Path: fntv.sort
+class _Translations$fntv$sort$zh_Hant extends Translations$fntv$sort$zh {
+	_Translations$fntv$sort$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '名稱';
+	@override String get added => '新增時間';
+	@override String get year => '上映日期';
+	@override String get rating => '評分';
+}
+
+// Path: fntv.subtitles
+class _Translations$fntv$subtitles$zh_Hant extends Translations$fntv$subtitles$zh {
+	_Translations$fntv$subtitles$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '管理飛牛字幕';
+	@override String get nasFiles => '新增 NAS 字幕';
+	@override String get localFiles => '上傳本機字幕';
+	@override String get similar => '為其他集下載相似字幕';
+	@override String get similarQueued => '已建立相似字幕下載工作';
+	@override String get confirmDelete => '從 NAS 刪除這條外掛字幕？';
+	@override String get selectionLimit => '每次最多選擇 20 個字幕檔案。';
+	@override String get cannotReadFile => '無法讀取所選字幕檔案。';
+}
+
+// Path: fntv.manage
+class _Translations$fntv$manage$zh_Hant extends Translations$fntv$manage$zh {
+	_Translations$fntv$manage$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get refreshMetadata => '重新整理中繼資料';
+	@override String get reidentify => '重新識別';
+	@override String get removeOnly => '僅從媒體庫移除';
+	@override String removeWarning({required Object title}) => '從媒體庫移除「${title}」及其子項目？NAS 上的檔案會保留。';
+	@override String get deleteFiles => '移除並刪除檔案';
+	@override String get deleteWarning => '這會永久刪除項目及其關聯的 NAS 檔案。資料夾、影集和季的操作會包含其子項目。';
+	@override String get completed => '請求已提交';
+}
+
+// Path: fntv.skip
+class _Translations$fntv$skip$zh_Hant extends Translations$fntv$skip$zh {
+	_Translations$fntv$skip$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '跳過片頭片尾';
+	@override String get opening => '片頭';
+	@override String get ending => '片尾';
+	@override String seconds({required Object value}) => '${value} 秒';
+	@override String get scope => '時長將儲存至伺服器傳回的影片、季或影集設定，適用於該設定下的媒體。';
+	@override String get usePosition => '使用目前播放位置';
+	@override String get useRemaining => '使用目前剩餘時長';
+	@override String get reset => '全部重設為零';
+	@override String get unavailable => '伺服器未傳回此項目的跳過設定目標。';
+}
+
+// Path: fntv.transcode
+class _Translations$fntv$transcode$zh_Hant extends Translations$fntv$transcode$zh {
+	_Translations$fntv$transcode$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get customQuality => 'NAS 自訂畫質';
+	@override String get customQualityDescription => '選擇 NAS 提供的解析度和位元率；選擇一般畫質預設後退出自訂模式。';
+	@override String get noQualities => '此媒體沒有回傳 NAS 自訂畫質參數。';
+	@override String get nasProxy => '此網盤透過 NAS 代理播放';
+	@override String get nasProxyDescription => '關閉時使用網盤來源播放；按帳號和網盤類型分別儲存此設定。';
+	@override String get title => '飛牛影視轉碼';
+	@override String get h264 => '強制 H.264';
+	@override String get sdr => '強制 SDR 色彩';
+	@override String get description => '依目前裝置的飛牛帳號儲存，並從目前位置重新播放。開啟任一選項都會使用 NAS 轉碼。';
+	@override String get failed => '播放未能重新啟動，已還原原本的選項。';
+}
+
 /// The flat map containing all translations for locale <zh-Hant>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -3387,15 +3566,15 @@ class _Translations$services$libraryFilter$zh_Hant extends Translations$services
 extension on TranslationsZhHant {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
-			'app.title' => 'Plezy',
+			'app.title' => 'Narvia',
 			'appIcon.title' => '應用程式圖示',
 			'appIcon.defaultIcon' => '預設',
 			'appIcon.current' => '目前圖示',
 			'appIcon.locked' => '包含在主題與圖示包中',
 			'appIcon.lockedHint' => '其他圖示包含在主題與圖示包中。',
 			'appIcon.changeFailed' => '無法變更應用程式圖示',
-			'appIcon.launcherHint' => '離開 Plezy 後，新圖示就會出現在主畫面上。',
-			'appIcon.tvLauncherHint' => '離開 Plezy 後就會顯示新橫幅。在電視重新啟動前，Android TV 可能仍會顯示舊橫幅。',
+			'appIcon.launcherHint' => '離開 Narvia 後，新圖示就會出現在主畫面上。',
+			'appIcon.tvLauncherHint' => '離開 Narvia 後就會顯示新橫幅。在電視重新啟動前，Android TV 可能仍會顯示舊橫幅。',
 			'appIcon.names.midnight' => '午夜',
 			'appIcon.names.ember' => '餘燼',
 			'appIcon.names.paper' => '紙張',
@@ -3434,7 +3613,7 @@ extension on TranslationsZhHant {
 			'auth.quickConnectWaiting' => '等待核准…',
 			'auth.quickConnectCancel' => '取消',
 			'auth.quickConnectExpired' => '快速連線代碼已過期。請重試。',
-			'auth.localDataRecoveryRequired' => 'Plezy 無法安全地復原本機登入資料與待處理的播放資料。請重新登入。',
+			'auth.localDataRecoveryRequired' => 'Narvia 無法安全地復原本機登入資料與待處理的播放資料。請重新登入。',
 			'auth.pinCheckRejected' => 'Plex PIN 檢查遭到拒絕',
 			'common.cancel' => '取消',
 			'common.save' => '儲存',
@@ -3529,7 +3708,7 @@ extension on TranslationsZhHant {
 			'supporter.customTheme' => '自訂主題',
 			'supporter.customThemeDescription' => '自行挑選每一種顏色',
 			'supporter.appIcons' => '應用程式圖示',
-			'supporter.appIconsDescription' => '選擇其他 Plezy 圖示',
+			'supporter.appIconsDescription' => '選擇其他 Narvia 圖示',
 			'supporter.buy' => ({required Object price}) => '以 ${price} 購買',
 			'supporter.loadingPrice' => '正在載入價格…',
 			'supporter.restore' => '恢復購買',
@@ -3546,7 +3725,7 @@ extension on TranslationsZhHant {
 			'supporter.errors.restoreFailed' => '無法連線至商店以恢復您的購買。請重試。',
 			'supporter.errors.nothingToRestore' => '此商店帳號找不到主題與圖示包的購買紀錄。',
 			'settings.title' => '設定',
-			'settings.supportDeveloper' => '贊助 Plezy',
+			'settings.supportDeveloper' => '贊助 Narvia',
 			'settings.supportDeveloperDescription' => '透過 Liberapay 捐款支持開發者',
 			'settings.language' => '語言',
 			'settings.theme' => '主題',
@@ -3693,7 +3872,7 @@ extension on TranslationsZhHant {
 			'settings.importSettingsDescription' => '從檔案還原偏好設定',
 			'settings.importSettingsConfirm' => '這將覆蓋您目前的設定。要繼續嗎？',
 			'settings.importSettingsSuccess' => '設定已匯入',
-			'settings.importSettingsInvalidFile' => '此檔案不是有效的 Plezy 設定匯出檔',
+			'settings.importSettingsInvalidFile' => '此檔案不是有效的 Narvia 設定匯出檔',
 			'settings.importSettingsNoUser' => '匯入設定前請先登入',
 			'settings.shortcutsReset' => '快速鍵已重設為預設值',
 			'settings.resetShortcutsConfirm' => '這會將您的自訂快速鍵替換為預設值。要繼續嗎？',
@@ -3830,7 +4009,7 @@ extension on TranslationsZhHant {
 			'settings.forceTvMode' => '強制 TV 模式',
 			'settings.forceTvModeDescription' => '強制使用 TV 介面版面。適用於無法自動辨識 TV 的裝置。需要重新啟動。',
 			'settings.startInFullscreen' => '以全螢幕模式啟動',
-			'settings.startInFullscreenDescription' => '啟動時直接以全螢幕開啟 Plezy',
+			'settings.startInFullscreenDescription' => '啟動時直接以全螢幕開啟 Narvia',
 			'settings.exitFullscreenOnPlayerClose' => '關閉播放器時退出全螢幕',
 			'settings.exitFullscreenOnPlayerCloseDescription' => '關閉影片播放器時自動退出全螢幕模式',
 			'settings.autoHidePerformanceOverlay' => '自動隱藏效能疊加層',
@@ -3880,7 +4059,7 @@ extension on TranslationsZhHant {
 			'settings.playerScopeGlobal' => '全部',
 			'settings.playerScopeLibrary' => '依媒體庫',
 			'settings.playerScopeTitle' => '依影集或電影',
-			'settings.exportDialogTitle' => '匯出 Plezy 設定',
+			'settings.exportDialogTitle' => '匯出 Narvia 設定',
 			'themeEditor.builtIn' => '內建',
 			'themeEditor.presets' => '精選',
 			'themeEditor.custom' => '自訂',
@@ -4098,8 +4277,8 @@ extension on TranslationsZhHant {
 			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '這會刪除其中全部 ${n} 集及其檔案。', ), 
 			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '此項目分散儲存於 ${n} 個檔案中，且全部都會被刪除。', ), 
 			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '另有 ${n} 集儲存在同一檔案中，也會一併被刪除：', ), 
-			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Plezy 無法確認此操作會刪除哪些檔案，因此刪除範圍可能超出上方所列的項目。請取消後重試，或仍要刪除。',
-			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => '您的伺服器未提供此項目的檔案資訊，因此 Plezy 無法確認此操作會刪除哪些檔案。刪除範圍可能超出上方所列的項目。',
+			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Narvia 無法確認此操作會刪除哪些檔案，因此刪除範圍可能超出上方所列的項目。請取消後重試，或仍要刪除。',
+			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => '您的伺服器未提供此項目的檔案資訊，因此 Narvia 無法確認此操作會刪除哪些檔案。刪除範圍可能超出上方所列的項目。',
 			'mediaMenu.mediaDeletedSuccessfully' => '媒體已成功刪除',
 			'mediaMenu.mediaFailedToDelete' => '刪除媒體失敗',
 			'mediaMenu.rate' => '評分',
@@ -4347,7 +4526,7 @@ extension on TranslationsZhHant {
 			'mpvConfig.removeLine' => '移除行',
 			'mpvConfig.embeddedVoHint' => '在 Linux 上會忽略 vo、gpu-context 和 gpu-api：嵌入式影片一律透過影片平面上的 vo=libmpv 轉譯，而 gpu-next（ArtCNN 等計算著色器需要它）無法以嵌入式方式執行。',
 			'dialog.confirmAction' => '確認操作',
-			'profiles.addPlezyProfile' => '新增 Plezy 使用者設定檔',
+			'profiles.addPlezyProfile' => '新增 Narvia 使用者設定檔',
 			'profiles.switchingProfile' => '正在切換使用者設定檔…',
 			'profiles.deleteThisProfileTitle' => '刪除此使用者設定檔？',
 			'profiles.deleteThisProfileMessage' => ({required Object displayName}) => '將移除 ${displayName}。連線資訊將不受影響。',
@@ -4424,12 +4603,12 @@ extension on TranslationsZhHant {
 			'connections.accessDeniedMany' => ({required Object count}) => '${count} 台伺服器拒絕此帳戶存取',
 			'connections.signInAgain' => '重新登入',
 			'connections.editMediaBrowserTitle' => ({required Object product}) => '編輯 ${product} 連線',
-			'connections.editMediaBrowserIntro' => ({required Object serverName}) => '為 ${serverName} 新增或移除 URL。Plezy 將使用延遲最低且可連線的 URL。',
+			'connections.editMediaBrowserIntro' => ({required Object serverName}) => '為 ${serverName} 新增或移除 URL。Narvia 將使用延遲最低且可連線的 URL。',
 			'accountPreferences.sectionTitle' => '帳戶偏好設定',
 			'accountPreferences.hubSubtitleSingle' => ({required Object account}) => '已在 ${account} 上儲存音訊、字幕與媒體庫選項',
 			'accountPreferences.hubSubtitleMultiple' => ({required Object count}) => '已在 ${count} 個帳戶上儲存音訊、字幕與媒體庫選項',
 			'accountPreferences.pickAccount' => '每個帳戶都會儲存各自的偏好設定。請選擇要編輯的帳戶。',
-			'accountPreferences.storedOnAccount' => '這些選項會儲存在帳戶本身，因此登入該帳戶的所有應用程式都會使用它們，包括您其他裝置上的 Plezy。',
+			'accountPreferences.storedOnAccount' => '這些選項會儲存在帳戶本身，因此登入該帳戶的所有應用程式都會使用它們，包括您其他裝置上的 Narvia。',
 			'accountPreferences.noAccounts' => '沒有可設定的帳戶',
 			'accountPreferences.noAccountsHint' => '登入 Plex，或連線至 Jellyfin 或 Emby 伺服器，儲存在該帳戶上的偏好設定便會顯示在此處。',
 			'accountPreferences.unavailable' => '無法連線至此帳戶',
@@ -4659,9 +4838,9 @@ extension on TranslationsZhHant {
 			'logs.clearLogs' => '清除日誌',
 			'logs.copyLogs' => '複製日誌',
 			'logs.uploadLogs' => '上傳日誌',
-			'startup.failedTitle' => 'Plezy 無法啟動',
+			'startup.failedTitle' => 'Narvia 無法啟動',
 			'startup.failedBody' => '啟動期間發生問題。下方詳細資料可識別失敗的原因。',
-			'startup.failedBodyRepairable' => 'Plezy 儲存的設定檔已損壞，必須先重建才能啟動。重試無法解決問題 — 請選擇「修復儲存空間」。',
+			'startup.failedBodyRepairable' => 'Narvia 儲存的設定檔已損壞，必須先重建才能啟動。重試無法解決問題 — 請選擇「修復儲存空間」。',
 			'startup.phaseLabel' => '步驟',
 			'startup.showDetails' => '顯示詳細資料',
 			'startup.hideDetails' => '隱藏詳細資料',
@@ -4670,16 +4849,16 @@ extension on TranslationsZhHant {
 			'startup.uploadDetails' => '上傳詳細資料',
 			'startup.repairStorage' => '修復儲存空間',
 			'startup.repairTitle' => '修復已儲存的資料？',
-			'startup.repairBodyCommon' => 'Plezy 的設定檔已損壞且無法讀取。修復會將所有設定重設為預設值。',
+			'startup.repairBodyCommon' => 'Narvia 的設定檔已損壞且無法讀取。修復會將所有設定重設為預設值。',
 			'startup.repairBodyOneCredential' => '有一筆已儲存的登入資訊損壞且無法讀取。修復僅會移除該筆資訊，其他設定將保持不變。',
 			'startup.repairBodySignInsKept' => '您的伺服器與使用者設定檔應可保持登入狀態。',
 			'startup.repairBodySignInsLost' => '保護已儲存登入資訊的金鑰無法從此檔案中復原，因此您必須重新登入每個伺服器與使用者設定檔。您媒體伺服器上的內容不受影響。',
-			'startup.repairBodySessionsUncertain' => '追蹤服務（MAL、AniList、Simkl、Trakt）與 Seerr 分別儲存，可能保留也可能遺失。Plezy 會明確告知保留了哪些項目。',
+			'startup.repairBodySessionsUncertain' => '追蹤服務（MAL、AniList、Simkl、Trakt）與 Seerr 分別儲存，可能保留也可能遺失。Narvia 會明確告知保留了哪些項目。',
 			'startup.repairConfirm' => '修復',
 			'startup.repairSucceeded' => '儲存空間已修復',
 			'startup.repairNeedsRestart' => '儲存空間已修復 — 需要重新啟動',
-			'startup.restartRequiredBody' => '您的資料已修復，但 Plezy 必須重新啟動才能使用。請關閉 Plezy 後重新開啟。',
-			'startup.quitPlezy' => '退出 Plezy',
+			'startup.restartRequiredBody' => '您的資料已修復，但 Narvia 必須重新啟動才能使用。請關閉 Narvia 後重新開啟。',
+			'startup.quitPlezy' => '退出 Narvia',
 			'startup.repairFailed' => '修復失敗',
 			'startup.repairKeptSignIns' => '您的伺服器與使用者設定檔仍保持登入狀態。',
 			'startup.repairLostSignIns' => '保護已儲存登入資訊的金鑰無法復原。您必須重新登入每個伺服器與使用者設定檔。',
@@ -4688,7 +4867,7 @@ extension on TranslationsZhHant {
 			'startup.backupWarning' => '其中包含您的登入憑證。請勿上傳或分享。',
 			'startup.deleteBackup' => '刪除副本',
 			'startup.backupDeleted' => '副本已刪除。',
-			'startup.previousFailureTitle' => 'Plezy 上次啟動失敗',
+			'startup.previousFailureTitle' => 'Narvia 上次啟動失敗',
 			'licenses.relatedPackages' => '相關套件',
 			'licenses.license' => '授權',
 			'licenses.licenseNumber' => ({required Object number}) => '授權條款 ${number}',
@@ -5033,7 +5212,7 @@ extension on TranslationsZhHant {
 			'watchTogether.codeCopied' => '房間代碼已複製',
 			'watchTogether.shareInvite' => '分享邀請',
 			'watchTogether.inviteCopied' => '已複製邀請。請將其貼到訊息中。',
-			'watchTogether.inviteMessage' => ({required Object code}) => '來 Plezy 加入我的「一起看」房間：開啟「一起看」，選擇「加入房間」，然後輸入 ${code}。',
+			'watchTogether.inviteMessage' => ({required Object code}) => '來 Narvia 加入我的「一起看」房間：開啟「一起看」，選擇「加入房間」，然後輸入 ${code}。',
 			'watchTogether.openSessionControls' => '開啟「一起看」工作階段控制面板',
 			'watchTogether.reconnecting' => '正在重新連線…',
 			'watchTogether.reconnectingDescription' => '連線已中斷。您將自動重新加入房間。',
@@ -5059,7 +5238,7 @@ extension on TranslationsZhHant {
 			'watchTogether.chooseAnotherCopy' => '選擇其他副本',
 			'watchTogether.dontPlay' => '不要播放',
 			'watchTogether.unavailableTitle' => '您沒有這部影片',
-			'watchTogether.unavailableDescription' => 'Plezy 無法在您的媒體庫中找到這部影片。請自行選擇副本，或重新搜尋。',
+			'watchTogether.unavailableDescription' => 'Narvia 無法在您的媒體庫中找到這部影片。請自行選擇副本，或重新搜尋。',
 			'watchTogether.chooseCopy' => '選擇副本',
 			'watchTogether.searchAgain' => '重新搜尋',
 			'watchTogether.noCandidates' => '在您的媒體庫中找不到任何副本。',
@@ -5151,7 +5330,7 @@ extension on TranslationsZhHant {
 			'watchTogether.errors.relayFull' => '「一起看」目前忙碌中。請稍後再試。',
 			'watchTogether.errors.unreachable' => '無法連線至「一起看」中繼伺服器。請檢查網路連線。',
 			'watchTogether.errors.rateLimited' => '嘗試次數過多。請稍候再試。',
-			'watchTogether.errors.clientBlocked' => '此版本的 Plezy 無法使用中繼伺服器。請更新應用程式。',
+			'watchTogether.errors.clientBlocked' => '此版本的 Narvia 無法使用中繼伺服器。請更新應用程式。',
 			'watchTogether.errors.forbidden' => '只有主持人可以執行此操作。',
 			'watchTogether.errors.notInRoom' => '您不在房間中。',
 			'watchTogether.errors.alreadyInRoom' => '您已在房間中。',
@@ -5245,14 +5424,14 @@ extension on TranslationsZhHant {
 			'downloads.backgroundWarning.bannerAction' => '詳細資料',
 			'downloads.backgroundWarning.sheetTitle' => '背景下載遭到封鎖',
 			'downloads.backgroundWarning.sheetTitleDegraded' => '背景下載可能受限',
-			'downloads.backgroundWarning.sheetIntro' => 'Android 正在阻止 Plezy 在背景穩定下載。',
-			'downloads.backgroundWarning.sheetIntroDegraded' => '你的裝置限制了 Plezy 可在背景下載的時機。',
-			'downloads.backgroundWarning.reasonBackgroundRestricted' => 'Plezy 的背景使用受限。請將其電池用量或背景使用設定為「無限制」。',
-			'downloads.backgroundWarning.reasonStandbyRestricted' => 'Android 已將 Plezy 設為受限待命狀態。請將電池用量設為「無限制」。',
+			'downloads.backgroundWarning.sheetIntro' => 'Android 正在阻止 Narvia 在背景穩定下載。',
+			'downloads.backgroundWarning.sheetIntroDegraded' => '你的裝置限制了 Narvia 可在背景下載的時機。',
+			'downloads.backgroundWarning.reasonBackgroundRestricted' => 'Narvia 的背景使用受限。請將其電池用量或背景使用設定為「無限制」。',
+			'downloads.backgroundWarning.reasonStandbyRestricted' => 'Android 已將 Narvia 設為受限待命狀態。請將電池用量設為「無限制」。',
 			'downloads.backgroundWarning.reasonDownloadChannelBlocked' => '下載通知已關閉，因此可能無法查看進度或使用控制項。',
 			'downloads.backgroundWarning.reasonNotificationsDisabled' => '通知已關閉。在 Android 13 或更新版本中，長時間背景下載需要啟用通知。',
 			'downloads.backgroundWarning.reasonDataSaver' => '已開啟數據節省模式，因此系統會封鎖使用行動數據的背景下載。透過 Wi-Fi 下載應仍可正常執行。',
-			'downloads.backgroundWarning.reasonOemUnknown' => 'Plezy 在背景執行時，下載屢次停止。請檢查 Plezy 的電池用量或背景使用設定。',
+			'downloads.backgroundWarning.reasonOemUnknown' => 'Narvia 在背景執行時，下載屢次停止。請檢查 Narvia 的電池用量或背景使用設定。',
 			'downloads.backgroundWarning.openSettings' => '開啟設定',
 			'downloads.backgroundWarning.stillNotWorking' => '裝置專屬說明',
 			'downloads.backgroundWarning.stillNotWorkingDescription' => '查看適用於你裝置的步驟；若問題持續發生，也可從設定 › 查看日誌傳送日誌。',
@@ -5316,19 +5495,19 @@ extension on TranslationsZhHant {
 			'companionRemote.session.stopServer' => '停止伺服器',
 			'companionRemote.session.minimize' => '最小化',
 			'companionRemote.session.manualAddressHint' => '手動連線位址：',
-			'companionRemote.pairing.discoveryDescription' => '使用相同 Plex 帳戶的 Plezy 裝置會顯示在此處',
+			'companionRemote.pairing.discoveryDescription' => '使用相同 Plex 帳戶的 Narvia 裝置會顯示在此處',
 			'companionRemote.pairing.hostAddressHint' => '192.168.1.100:48632',
 			'companionRemote.pairing.connecting' => '正在連線…',
 			'companionRemote.pairing.searchingForDevices' => '正在搜尋裝置…',
 			'companionRemote.pairing.noDevicesFound' => '在區域網路上找不到裝置',
-			'companionRemote.pairing.noDevicesHint' => '請在電腦上開啟 Plezy，並確認兩台裝置使用相同的 Wi-Fi 網路',
+			'companionRemote.pairing.noDevicesHint' => '請在電腦上開啟 Narvia，並確認兩台裝置使用相同的 Wi-Fi 網路',
 			'companionRemote.pairing.availableDevices' => '可用裝置',
 			'companionRemote.pairing.manualConnection' => '手動連線',
 			'companionRemote.pairing.cryptoInitFailed' => '無法啟動安全連線。請先登入 Plex。',
 			'companionRemote.pairing.validationHostRequired' => '請輸入主機位址',
 			'companionRemote.pairing.validationHostFormat' => '格式必須為 IP 位址:連接埠（例如 192.168.1.100:48632）',
 			'companionRemote.pairing.connectionTimedOut' => '連線逾時。請確認兩台裝置都使用相同網路。',
-			'companionRemote.pairing.sessionNotFound' => '找不到裝置。請確認主機上已啟動 Plezy。',
+			'companionRemote.pairing.sessionNotFound' => '找不到裝置。請確認主機上已啟動 Narvia。',
 			'companionRemote.pairing.authFailed' => '驗證失敗。兩台裝置需要登入相同的 Plex 帳戶。',
 			'companionRemote.pairing.failedToConnect' => ({required Object error}) => '連線失敗：${error}',
 			'companionRemote.remote.disconnectConfirm' => '是否要中斷遠端連線工作階段？',
@@ -5556,11 +5735,11 @@ extension on TranslationsZhHant {
 			'trakt.connected' => '已連線',
 			'trakt.connectedAs' => ({required Object username}) => '已以 @${username} 身分連線',
 			'trakt.disconnectConfirm' => '中斷與 Trakt 帳戶的連結？',
-			'trakt.disconnectConfirmBody' => 'Plezy 將停止向 Trakt 傳送事件。您可以隨時重新連線。',
+			'trakt.disconnectConfirmBody' => 'Narvia 將停止向 Trakt 傳送事件。您可以隨時重新連線。',
 			'trakt.scrobble' => '即時同步記錄（Scrobble）',
 			'trakt.scrobbleDescription' => '在播放時向 Trakt 傳送播放、暫停和停止等狀態。',
 			'trakt.watchedSync' => '同步已觀看狀態',
-			'trakt.watchedSyncDescription' => '在 Plezy 中將項目標記為已觀看時，也會在 Trakt 上標記為已觀看。',
+			'trakt.watchedSyncDescription' => '在 Narvia 中將項目標記為已觀看時，也會在 Trakt 上標記為已觀看。',
 			'seerr.title' => 'Seerr',
 			'seerr.connectTitle' => '連線至 Seerr',
 			'seerr.serverUrl' => '伺服器 URL',
@@ -5570,10 +5749,10 @@ extension on TranslationsZhHant {
 			'seerr.signInWithEmby' => '使用 Emby 登入',
 			'seerr.signInWithLocal' => '使用本地帳戶',
 			'seerr.email' => '電子郵件',
-			'seerr.noSignInMethods' => '此 Seerr 執行個體未提供 Plezy 支援的登入方式。',
+			'seerr.noSignInMethods' => '此 Seerr 執行個體未提供 Narvia 支援的登入方式。',
 			'seerr.instance' => '執行個體',
 			'seerr.disconnectConfirm' => '中斷與 Seerr 的連線？',
-			'seerr.disconnectConfirmBody' => 'Plezy 將忘記此 Seerr 連線資訊。您可以隨時重新連線。',
+			'seerr.disconnectConfirmBody' => 'Narvia 將忘記此 Seerr 連線資訊。您可以隨時重新連線。',
 			'seerr.request' => '請求',
 			'seerr.request4k' => '請求 4K 版本',
 			'seerr.seasons' => '季',
@@ -5598,7 +5777,7 @@ extension on TranslationsZhHant {
 			'seerr.statusBlocklisted' => '已加入封鎖清單',
 			'seerr.couldNotReach' => ({required Object url, required Object error}) => '無法連線至 ${url}：${error}',
 			'seerr.noInstanceAtUrl' => ({required Object url, required Object status}) => '在 ${url} 找不到 Seerr 執行個體（HTTP ${status}）',
-			'seerr.behindAuthProxy' => '回應來自需要驗證的反向代理（SSO 或 HTTP 驗證），而非 Seerr。Plezy 無法透過它登入：請讓 Seerr 的 /api/v1 路徑為此應用程式繞過代理，或使用可直接連線至 Seerr 的位址。',
+			'seerr.behindAuthProxy' => '回應來自需要驗證的反向代理（SSO 或 HTTP 驗證），而非 Seerr。Narvia 無法透過它登入：請讓 Seerr 的 /api/v1 路徑為此應用程式繞過代理，或使用可直接連線至 Seerr 的位址。',
 			'seerr.invalidUrl' => '請輸入伺服器位址，例如 https://seerr.example.com',
 			'seerr.quickConnectUnsupported' => '此 Seerr 執行個體不支援 Quick Connect。需要 Seerr 3.4 或更新版本。',
 			'seerr.notInitialized' => '此 Seerr 執行個體尚未完成首次執行設定',
@@ -5619,7 +5798,7 @@ extension on TranslationsZhHant {
 			'services.scrobble' => '自動同步播放進度',
 			'services.scrobbleDescription' => '觀賞完一集或一部電影後自動更新您的外部列表。',
 			'services.disconnectConfirm' => ({required Object service}) => '中斷與 ${service} 的連線？',
-			'services.disconnectConfirmBody' => ({required Object service}) => 'Plezy 將停止更新 ${service}。您可以隨時重新連線。',
+			'services.disconnectConfirmBody' => ({required Object service}) => 'Narvia 將停止更新 ${service}。您可以隨時重新連線。',
 			'services.connectFailed' => ({required Object service}) => '無法連線至 ${service}。請重試。',
 			'services.names.mal' => 'MyAnimeList',
 			'services.names.anilist' => 'AniList',
@@ -5627,8 +5806,8 @@ extension on TranslationsZhHant {
 			'services.names.seerr' => 'Seerr',
 			'services.names.mdblist' => 'MDBList',
 			'services.simklReconnect.title' => '重新連線 Simkl',
-			'services.simklReconnect.subtitle' => 'Simkl 即將停用此連線所使用的登入方式。重新連線會開啟 simkl.com 以核准 Plezy — Plezy 絕不會看到您的密碼。您的觀看紀錄仍會保留在 Simkl 上。',
-			'services.deviceCode.title' => ({required Object service}) => '在 ${service} 啟用 Plezy',
+			'services.simklReconnect.subtitle' => 'Simkl 即將停用此連線所使用的登入方式。重新連線會開啟 simkl.com 以核准 Narvia — Narvia 絕不會看到您的密碼。您的觀看紀錄仍會保留在 Simkl 上。',
+			'services.deviceCode.title' => ({required Object service}) => '在 ${service} 啟用 Narvia',
 			'services.deviceCode.instructions' => '掃描 QR 碼，或前往下方網址並輸入此代碼：',
 			'services.deviceCode.openToActivate' => ({required Object service}) => '開啟 ${service} 進行啟用',
 			'services.deviceCode.copyCode' => '複製啟用代碼',
@@ -5698,6 +5877,95 @@ extension on TranslationsZhHant {
 			'addServer.redirectDifferentHost' => ({required Object product}) => '伺服器重新導向至不同的主機。請直接輸入最終的 ${product} URL。',
 			'addServer.redirectInsecure' => '伺服器從 HTTPS 重新導向至不安全的 URL',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => '伺服器重新導向至不支援的 URL。請直接輸入最終的 ${product} URL。',
+			'fntv.status.title' => 'NAS 轉碼狀態',
+			'fntv.status.software' => '軟體',
+			'fntv.status.mode' => '處理方式',
+			'fntv.status.transcoded' => '正在轉碼',
+			'fntv.status.notTranscoded' => '未重新編碼',
+			'fntv.status.video' => '視訊編碼',
+			'fntv.status.audio' => '音訊編碼',
+			'fntv.status.decode' => '解碼方式',
+			'fntv.status.encode' => '編碼方式',
+			'fntv.status.rate' => '轉碼速度',
+			'fntv.status.dropped' => '丟棄影格',
+			'fntv.status.corrupted' => '損壞影格',
+			'fntv.status.reasons' => '轉碼原因',
+			'fntv.status.unavailable' => '暫時無法取得轉碼狀態。',
+			'fntv.status.reasonQuality' => '降低畫質',
+			'fntv.status.reasonBurn' => '字幕燒錄',
+			'fntv.status.reasonVtt' => '字幕轉換為 WebVTT',
+			'fntv.status.reasonVideo' => '視訊格式',
+			'fntv.status.reasonAudio' => '音訊格式',
+			'fntv.status.reasonToneMapping' => '色調對映',
+			'fntv.certificates.title' => '伺服器憑證信任',
+			'fntv.certificates.confirmTitle' => '信任此伺服器憑證？',
+			'fntv.certificates.warning' => '請先透過可信管道核對 SHA-256 指紋。此信任僅適用於目前 HTTPS 主機、連接埠和憑證。',
+			'fntv.certificates.trust' => '信任憑證',
+			'fntv.certificates.inspect' => '檢查憑證',
+			'fntv.certificates.revoke' => '撤銷信任',
+			'fntv.certificates.expired' => '此憑證不在有效期間內，請先更新伺服器憑證。',
+			'fntv.certificates.systemTrusted' => '系統已信任此伺服器憑證，無需新增例外。',
+			'fntv.certificates.empty' => '沒有伺服器憑證信任例外。',
+			'fntv.certificates.failed' => '無法檢查或更新憑證信任。',
+			'fntv.historyError' => '無法讀取或更新登入歷史。',
+			'fntv.loginHistory' => '登入歷史',
+			'fntv.name' => '飛牛影視',
+			'fntv.filters.resolution' => '解析度',
+			'fntv.filters.dynamicRange' => '動態範圍',
+			'fntv.filters.audio' => '音訊格式',
+			'fntv.filters.region' => '地區',
+			'fntv.filters.decade' => '年代',
+			'fntv.filters.recognition' => '識別狀態',
+			'fntv.filters.unwatched' => '未看',
+			'fntv.filters.watched' => '已看',
+			'fntv.sort.title' => '名稱',
+			'fntv.sort.added' => '新增時間',
+			'fntv.sort.year' => '上映日期',
+			'fntv.sort.rating' => '評分',
+			'fntv.serverAddress' => '伺服器位址',
+			'fntv.rememberPassword' => '在此裝置上記住密碼',
+			'fntv.requiredField' => '請填寫此項',
+			'fntv.signInError' => '登入失敗，請檢查伺服器位址、帳號和密碼。',
+			'fntv.fnId' => 'FN ID 或 FN Connect 位址',
+			'fntv.accessCode' => '訪問碼（選填）',
+			'fntv.subtitles.title' => '管理飛牛字幕',
+			'fntv.subtitles.nasFiles' => '新增 NAS 字幕',
+			'fntv.subtitles.localFiles' => '上傳本機字幕',
+			'fntv.subtitles.similar' => '為其他集下載相似字幕',
+			'fntv.subtitles.similarQueued' => '已建立相似字幕下載工作',
+			'fntv.subtitles.confirmDelete' => '從 NAS 刪除這條外掛字幕？',
+			'fntv.subtitles.selectionLimit' => '每次最多選擇 20 個字幕檔案。',
+			'fntv.subtitles.cannotReadFile' => '無法讀取所選字幕檔案。',
+			'fntv.manage.refreshMetadata' => '重新整理中繼資料',
+			'fntv.manage.reidentify' => '重新識別',
+			'fntv.manage.removeOnly' => '僅從媒體庫移除',
+			'fntv.manage.removeWarning' => ({required Object title}) => '從媒體庫移除「${title}」及其子項目？NAS 上的檔案會保留。',
+			'fntv.manage.deleteFiles' => '移除並刪除檔案',
+			'fntv.manage.deleteWarning' => '這會永久刪除項目及其關聯的 NAS 檔案。資料夾、影集和季的操作會包含其子項目。',
+			'fntv.manage.completed' => '請求已提交',
+			'fntv.liveSources' => '播放線路',
+			'fntv.skip.title' => '跳過片頭片尾',
+			'fntv.skip.opening' => '片頭',
+			'fntv.skip.ending' => '片尾',
+			'fntv.skip.seconds' => ({required Object value}) => '${value} 秒',
+			'fntv.skip.scope' => '時長將儲存至伺服器傳回的影片、季或影集設定，適用於該設定下的媒體。',
+			'fntv.skip.usePosition' => '使用目前播放位置',
+			'fntv.skip.useRemaining' => '使用目前剩餘時長',
+			'fntv.skip.reset' => '全部重設為零',
+			'fntv.skip.unavailable' => '伺服器未傳回此項目的跳過設定目標。',
+			'fntv.transcode.customQuality' => 'NAS 自訂畫質',
+			'fntv.transcode.customQualityDescription' => '選擇 NAS 提供的解析度和位元率；選擇一般畫質預設後退出自訂模式。',
+			'fntv.transcode.noQualities' => '此媒體沒有回傳 NAS 自訂畫質參數。',
+			'fntv.transcode.nasProxy' => '此網盤透過 NAS 代理播放',
+			'fntv.transcode.nasProxyDescription' => '關閉時使用網盤來源播放；按帳號和網盤類型分別儲存此設定。',
+			'fntv.transcode.title' => '飛牛影視轉碼',
+			'fntv.transcode.h264' => '強制 H.264',
+			'fntv.transcode.sdr' => '強制 SDR 色彩',
+			'fntv.transcode.description' => '依目前裝置的飛牛帳號儲存，並從目前位置重新播放。開啟任一選項都會使用 NAS 轉碼。',
+			'fntv.transcode.failed' => '播放未能重新啟動，已還原原本的選項。',
+			'fntv.browserSignIn' => '透過 fnOS 授權登入',
+			'fntv.browserDescription' => '使用 fnOS 位址或 FN Connect 入口，在隔離的網頁中登入並授權飛牛影視。',
+			'fntv.browserUnavailable' => '授權頁面載入失敗，請檢查 fnOS 位址和存取碼後重試。',
 			_ => null,
 		};
 	}

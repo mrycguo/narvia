@@ -33,6 +33,7 @@ import '../widgets/dialog_action_button.dart';
 import 'auth/plex_pin_auth_flow.dart';
 import 'profile/profile_switch_screen.dart';
 import 'settings/add_jellyfin_screen.dart';
+import 'settings/add_fntv_screen.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({
@@ -248,6 +249,14 @@ class _AuthScreenState extends State<AuthScreen> {
     unawaited(Navigator.pushReplacement(context, fadeRoute(const ProfileSessionScreen())));
   }
 
+  Future<void> _connectToFnTV() async {
+    if (!await _prepareDatabaseRecoveryForSignIn() || !mounted) return;
+    final added = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const AddFnTVScreen()));
+    if (mounted && added == true) {
+      unawaited(Navigator.pushReplacement(context, fadeRoute(const ProfileSessionScreen())));
+    }
+  }
+
   void _showDebugTokenDialog() {
     unawaited(
       showScopedDialog<void>(
@@ -451,6 +460,16 @@ class _AuthScreenState extends State<AuthScreen> {
             style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
             icon: const BackendBadge(backend: MediaBackend.emby, size: 18),
             label: Text(t.auth.connectToMediaBrowser(product: embyDialect.productName)),
+          ),
+        ),
+        const SizedBox(height: 12),
+        FocusableButton(
+          onPressed: _connectToFnTV,
+          child: OutlinedButton.icon(
+            onPressed: _connectToFnTV,
+            style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
+            icon: const BackendBadge(backend: MediaBackend.fntv, size: 18),
+            label: Text(t.auth.connectToMediaBrowser(product: t.fntv.name)),
           ),
         ),
         if (kDebugMode) ...[

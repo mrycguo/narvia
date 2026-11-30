@@ -103,8 +103,8 @@ class BuildWorkflowGuardTest(unittest.TestCase):
 
     def test_downloaded_signer_execution_is_rejected(self) -> None:
         workflow = self._workflow().replace(
-            "dart run auto_updater:sign_update plezy-windows-installer.exe $keyPath",
-            "dart run sign.dart plezy-windows-installer.exe $keyPath",
+            "dart run auto_updater:sign_update narvia-windows-installer.exe $keyPath",
+            "dart run sign.dart narvia-windows-installer.exe $keyPath",
             1,
         )
 
@@ -135,16 +135,26 @@ class BuildWorkflowGuardTest(unittest.TestCase):
         self.assertIn("cleanup must run from a finally block", result.stderr)
 
     def test_libmpv_cache_without_lock_identity_is_rejected(self) -> None:
-        workflow = self._workflow().replace(
+        original = "hashFiles('mpv-build.lock.json', 'linux/packaging/libmpv-compat.json')"
+        for incomplete in (
             "hashFiles('mpv-build.lock.json')",
-            "hashFiles('linux/packaging/native-inputs.json')",
-            1,
+            "hashFiles('linux/packaging/libmpv-compat.json')",
+        ):
+            with self.subTest(incomplete=incomplete):
+                workflow = self._workflow().replace(original, incomplete, 1)
+                self.assertNotEqual(workflow, self._workflow())
+                result = self._run(workflow)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("mpv-build lock", result.stderr)
+
+    def test_linux_fetch_without_compatibility_lock_is_rejected(self) -> None:
+        workflow = self._workflow().replace(
+            " --compat-lock linux/packaging/libmpv-compat.json", "", 1,
         )
-
+        self.assertNotEqual(workflow, self._workflow())
         result = self._run(workflow)
-
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("mpv-build lock", result.stderr)
+        self.assertIn("compatibility lock", result.stderr)
 
     def test_windows_native_cache_without_lock_identity_is_rejected(self) -> None:
         workflow = self._workflow().replace(

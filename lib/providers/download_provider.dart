@@ -784,6 +784,7 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
       // (`Id` + `Type=Series`).
       final synthesizedRaw = switch (meta.backend) {
         MediaBackend.plex => <String, dynamic>{'key': '/library/metadata/$showRatingKey'},
+        MediaBackend.fntv => <String, dynamic>{'fntvType': 'TV'},
         MediaBackend.jellyfin || MediaBackend.emby => <String, dynamic>{'Id': showRatingKey, 'Type': 'Series'},
       };
       return MediaItem(

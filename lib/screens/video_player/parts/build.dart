@@ -303,6 +303,17 @@ extension _VideoPlayerBuildMethods on VideoPlayerScreenState {
                         sourceSubtitleSidecars: sourceSubtitleSidecars,
                         sourcePartId: _currentMediaInfo?.partId,
                         onPlaybackSourceChanged: _switchPlaybackSource,
+                        onFnTVTranscodeSettingsChanged: _currentMetadata.backend == MediaBackend.fntv && !widget.isLive
+                            ? () async =>
+                                  await _reloadMediaInPlace(
+                                    metadata: _currentMetadata,
+                                    resumePosition: player?.state.position,
+                                    preserveCurrentTrackSelection: true,
+                                    forceTranscode: false,
+                                    reason: 'FN TV transcode preferences',
+                                  ) ==
+                                  MediaReloadOutcome.opened
+                            : null,
                         onTogglePIPMode: _togglePIPMode,
                         boxFitMode: _videoFilterManager?.boxFitMode ?? 0,
                         videoZoomScale: _videoFilterManager?.zoomScale ?? 1.0,
@@ -336,6 +347,7 @@ extension _VideoPlayerBuildMethods on VideoPlayerScreenState {
                         thumbnailDataBuilder: _scrubPreviewSource?.isAvailable == true ? _getThumbnailData : null,
                         isLive: widget.isLive,
                         liveChannelName: _live.channelName,
+                        onSelectLiveSource: _live.session is FnTVLiveSession ? _selectFnTVLiveSource : null,
                         captureBuffer: _live.captureBuffer,
                         isAtLiveEdge: _live.atLiveEdge,
                         liveEpochForPosition: widget.isLive ? _liveEpochForPosition : null,

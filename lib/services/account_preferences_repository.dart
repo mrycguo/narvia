@@ -64,6 +64,7 @@ class AccountPreferencesRepository {
     MediaBackend.jellyfin => AccountPreferencesCapabilities.jellyfin,
     MediaBackend.emby => AccountPreferencesCapabilities.emby,
     MediaBackend.plex => AccountPreferencesCapabilities.plex,
+    MediaBackend.fntv => AccountPreferencesCapabilities.fntv,
   };
 
   /// Last known reachability of [ref] — false once a read failed to resolve a

@@ -775,10 +775,11 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
     if (showVersions) values.add(_selectedVersionLabel());
     if (_state.serverSupportsTranscoding) {
       values.add(
-        qualityPresetLabel(
-          _state.selectedQualityPreset,
-          sourceBitrateKbps: showVersions ? null : _selectedSourceBitrateKbps(),
-        ),
+        _state.customQualityLabel ??
+            qualityPresetLabel(
+              _state.selectedQualityPreset,
+              sourceBitrateKbps: showVersions ? null : _selectedSourceBitrateKbps(),
+            ),
       );
     }
     return values.join(' / ');
@@ -840,6 +841,42 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
             valueText: _formatZoomScale(_zoomScale),
             isHighlighted: (_zoomScale - 1.0).abs() > 0.0001,
             onTap: () => _navigateTo(_SettingsView.zoom),
+          ),
+
+        if (_state.isLive && _state.canControl && _state.onSelectLiveSource != null)
+          _SettingsMenuItem(
+            icon: Symbols.live_tv_rounded,
+            title: t.fntv.liveSources,
+            valueText: '',
+            onTap: () {
+              final selectSource = _state.onSelectLiveSource!;
+              OverlaySheetController.of(context).close();
+              unawaited(selectSource());
+            },
+          ),
+
+        if (_state.canControl && _state.onEditFnTVTranscode != null)
+          _SettingsMenuItem(
+            icon: Symbols.movie_rounded,
+            title: t.fntv.transcode.title,
+            valueText: '',
+            onTap: () {
+              final edit = _state.onEditFnTVTranscode!;
+              OverlaySheetController.of(context).close();
+              unawaited(edit());
+            },
+          ),
+
+        if (_state.canControl && _state.onEditFnTVSkipConfig != null)
+          _SettingsMenuItem(
+            icon: Symbols.skip_next_rounded,
+            title: t.fntv.skip.title,
+            valueText: '',
+            onTap: () {
+              final edit = _state.onEditFnTVSkipConfig!;
+              OverlaySheetController.of(context).close();
+              unawaited(edit());
+            },
           ),
 
         if (_hasVersionQuality)
@@ -1233,6 +1270,8 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
       availableVersions: _state.availableVersions,
       selectedMediaIndex: _state.selectedMediaIndex,
       selectedQualityPreset: _state.selectedQualityPreset,
+      customQualityLabel: _state.customQualityLabel,
+      onEditCustomQuality: _state.onEditFnTVTranscode,
       serverSupportsTranscoding: _state.serverSupportsTranscoding,
       sourceDurationMs: _state.sourceDurationMs,
       onVersionSelected: (index) => _state.onSwitchVersion?.call(index),

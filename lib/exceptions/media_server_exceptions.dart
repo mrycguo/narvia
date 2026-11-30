@@ -163,3 +163,16 @@ class PlaybackSessionTerminatedException extends MediaServerException {
   PlaybackSessionTerminatedException({required this.code, this.reason})
     : super('Server terminated playback session (code $code)${reason == null ? '' : ': $reason'}');
 }
+
+/// A successful HTTP exchange rejected by the FN TV application protocol.
+/// Server-controlled messages and response bodies are deliberately not retained.
+class FnTVApiException extends MediaServerException {
+  FnTVApiException(this.code, {required this.operation}) : super('FN TV business error $code at $operation');
+  final int code;
+  final String operation;
+}
+
+/// An FN Connect / NAS access-code portal answered an API request.
+class FnTVGatewayException extends MediaServerAuthException {
+  const FnTVGatewayException(super.message);
+}

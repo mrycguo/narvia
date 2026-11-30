@@ -100,6 +100,8 @@ dependencies:
   openwatchparty: ^1.1.0
   # The connector passed to openwatchparty, which logs relay connect failures.
   web_socket: ^1.0.1
+  # First upstream version with a Linux WebView backend; pin the full native matrix.
+  flutter_inappwebview: 6.2.0-beta.3
 
 dev_dependencies:
   archive: ^4.0.9
@@ -130,6 +132,12 @@ dev_dependencies:
   analyzer: 10.2.0
 
 dependency_overrides:
+  # WPE 2.48 compatibility; see the vendored package patch notes.
+  flutter_inappwebview_linux:
+    path: packages/flutter_inappwebview_linux
+  # Match Narvia's macOS 14 target; see packages/flutter_inappwebview_macos/NARVIA_PATCH.md.
+  flutter_inappwebview_macos:
+    path: packages/flutter_inappwebview_macos
   # background_downloader 9.6.2 requires hosted connectivity_plus; keep the
   # pinned git source for every consumer.
   connectivity_plus:
@@ -166,6 +174,7 @@ flutter:
     - assets/plex_chevron.svg
     - assets/jellyfin_icon.svg
     - assets/emby_icon.svg
+    - assets/fntv_icon.svg
     - assets/trakt_circlemark.svg
     - assets/mal_mark.svg
     - assets/anilist_mark.svg

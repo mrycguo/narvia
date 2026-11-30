@@ -161,10 +161,19 @@ class MediaServerHttpClient {
   Future<MediaServerResponse> delete(
     String path, {
     Map<String, dynamic>? queryParameters,
+    Object? body,
     Map<String, String>? headers,
     Duration? timeout,
     AbortController? abort,
-  }) => _send('DELETE', path, queryParameters: queryParameters, headers: headers, timeout: timeout, abort: abort);
+  }) => _send(
+    'DELETE',
+    path,
+    queryParameters: queryParameters,
+    headers: headers,
+    body: body,
+    timeout: timeout,
+    abort: abort,
+  );
 
   /// Fetch raw bytes (e.g. images, BIF files, subtitles).
   ///
@@ -178,6 +187,7 @@ class MediaServerHttpClient {
     Duration? timeout,
     AbortController? abort,
     int? maxBytes,
+    bool requireSuccess = false,
   }) {
     return _perform<Uint8List>(
       'GET',
@@ -186,6 +196,15 @@ class MediaServerHttpClient {
       timeout: timeout,
       abort: abort,
       consume: (streamed, scope) async {
+        if (requireSuccess && (streamed.statusCode < 200 || streamed.statusCode >= 300)) {
+          await streamed.stream.listen(null).cancel();
+          throw MediaServerHttpException(
+            type: MediaServerHttpErrorType.unknown,
+            statusCode: streamed.statusCode,
+            requestUri: scope.uri,
+            message: 'HTTP ${streamed.statusCode}',
+          );
+        }
         final bytes = await scope.receive(_readBody(streamed, scope.uri, maxBytes: maxBytes));
         scope.logResponse(streamed.statusCode);
         return bytes;
@@ -307,6 +326,22 @@ class MediaServerHttpClient {
     }
   }
 
+  /// Multipart files keep their source stream, with the same deadlines,
+  /// cancellation and graceful-close ownership as JSON requests.
+  Future<MediaServerResponse> postMultipart(
+    String path, {
+    required http.MultipartFile file,
+    Map<String, String>? headers,
+    AbortController? abort,
+  }) => _send(
+    'POST',
+    path,
+    headers: headers,
+    abort: abort,
+    requestFactory: (uri, trigger) =>
+        http.AbortableMultipartRequest('POST', uri, abortTrigger: trigger)..files.add(file),
+  );
+
   Future<MediaServerResponse> _send(
     String method,
     String path, {
@@ -315,6 +350,7 @@ class MediaServerHttpClient {
     Object? body,
     Duration? timeout,
     AbortController? abort,
+    http.BaseRequest Function(Uri uri, Future<void> trigger)? requestFactory,
   }) {
     return _perform<MediaServerResponse>(
       method,
@@ -322,6 +358,7 @@ class MediaServerHttpClient {
       queryParameters: queryParameters,
       headers: headers,
       body: body,
+      requestFactory: requestFactory,
       timeout: timeout,
       abort: abort,
       consume: (streamed, scope) async {
@@ -371,6 +408,7 @@ class MediaServerHttpClient {
     Object? body,
     Duration? timeout,
     AbortController? abort,
+    http.BaseRequest Function(Uri uri, Future<void> trigger)? requestFactory,
     Future<void> Function()? onError,
     required Future<T> Function(http.StreamedResponse streamed, _RequestScope scope) consume,
   }) async {
@@ -383,9 +421,14 @@ class MediaServerHttpClient {
 
     final requestAbort = AbortController();
     _activeAborts.add(requestAbort);
-    final request = http.AbortableRequest(method, uri, abortTrigger: _abortTrigger(requestAbort, abort));
+    final trigger = _abortTrigger(requestAbort, abort);
+    final request = requestFactory?.call(uri, trigger) ?? http.AbortableRequest(method, uri, abortTrigger: trigger);
     request.headers.addAll({...defaultHeaders, ...?headers});
-    _setBody(request, body);
+    if (request is http.Request) {
+      _setBody(request, body);
+    } else if (body != null) {
+      throw ArgumentError('A streamed request owns its body');
+    }
 
     final scope = _RequestScope(this, uri, operation, requestAbort, timeout ?? receiveTimeout);
     try {

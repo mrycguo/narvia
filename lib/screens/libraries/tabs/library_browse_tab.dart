@@ -19,6 +19,8 @@ import '../../../media/media_filter.dart';
 import '../../../media/media_sort.dart';
 import '../../../widgets/settings_builder.dart';
 import '../../../services/library_query_translator.dart';
+import '../../../services/fntv/fntv_client.dart';
+import '../../../services/fntv/fntv_browse_preferences.dart';
 import '../../../services/plex_constants.dart';
 import '../../../utils/error_message_utils.dart';
 import '../../../utils/app_logger.dart';
@@ -319,6 +321,13 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
   List<LibraryFilter> _selectedFilters = const [];
   MediaSort? _selectedSort;
   bool _isSortDescending = false;
+  String? _fnTVViewType;
+  ViewMode get _effectiveViewMode => _fnTVViewType == null
+      ? SettingsService.instance.read(SettingsService.viewMode)
+      : _fnTVViewType == 'list'
+      ? ViewMode.list
+      : ViewMode.grid;
+
   String _selectedGrouping = 'all'; // all, seasons, episodes, folders
 
   // Alpha jump bar state
@@ -646,7 +655,23 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
       if (!isCurrentLibraryLoad(generation, libraryGlobalKey)) return;
 
       final savedFilters = storage.getLibraryFilters(sectionId: libraryGlobalKey);
-      final savedSort = storage.getLibrarySort(libraryGlobalKey);
+      var savedSort = storage.getLibrarySort(libraryGlobalKey);
+      FnTVBrowsePreferences? fnPreferences;
+      if (client is FnTVClient) {
+        try {
+          fnPreferences = await client.browsePreferences.read(libraryId: library.id);
+          final remoteSort = fnPreferences?.sort;
+          if (remoteSort != null) {
+            savedSort = {
+              'key': remoteSort.field,
+              'descending': remoteSort.direction == LibrarySortDirection.descending,
+            };
+          }
+        } catch (error) {
+          appLogger.w('FN TV browse preferences unavailable', error: error.runtimeType);
+        }
+        if (!isCurrentLibraryLoad(generation, libraryGlobalKey)) return;
+      }
       final savedGrouping = storage.getLibraryGrouping(libraryGlobalKey);
       // Resolve the restored grouping before the sort fetch — music groupings
       // (albums/tracks) request their own per-type sort list.
@@ -685,6 +710,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
         // assigning the empty map is a no-op for Plex and a real payload for MediaBrowser libraries.
         _mediaBrowserFilterValues = loaded.cachedValues;
         _selectedFilters = savedFilters;
+        _fnTVViewType = fnPreferences?.viewType;
         _selectedGrouping = restoredGrouping;
 
         // Restore sort
@@ -1043,6 +1069,13 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
         shrinkWrap: true,
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
+          if (context.getMediaClientForLibrary(widget.library) is FnTVClient)
+            FocusableListTile(
+              leading: const AppIcon(Symbols.view_module_rounded, fill: 1),
+              title: Text(t.settings.viewMode),
+              trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+              onTap: () => _showFnTVLayout(controller),
+            ),
           FocusableListTile(
             leading: const AppIcon(Symbols.category_rounded, fill: 1),
             title: Text(t.libraries.groupings.title),
@@ -1072,6 +1105,70 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
         ],
       ),
     );
+  }
+
+  void _showFnTVLayout(OverlaySheetController controller) {
+    controller
+        .push<String>(
+          builder: (_) => BottomSheetPageScaffold(
+            title: t.settings.viewMode,
+            icon: Symbols.view_module_rounded,
+            onBack: () => controller.pop(),
+            child: ListView(
+              primary: false,
+              shrinkWrap: true,
+              children: [
+                for (final entry in {
+                  'vertical_poster': '${t.settings.gridView} · 2:3',
+                  'horizontal_poster': '${t.settings.gridView} · 16:9',
+                  'list': t.settings.listView,
+                }.entries)
+                  FocusableListTile(
+                    title: Text(entry.value),
+                    leading: AppIcon(
+                      _fnTVViewType == entry.key
+                          ? Symbols.radio_button_checked_rounded
+                          : Symbols.radio_button_unchecked_rounded,
+                    ),
+                    onTap: () => controller.close(entry.key),
+                  ),
+              ],
+            ),
+          ),
+        )
+        .then((value) {
+          if (!mounted || value == null) return;
+          setState(() => _fnTVViewType = value);
+          unawaited(_saveFnTVBrowse(viewType: value));
+        });
+  }
+
+  Future<void> _saveFnTVBrowse({String? viewType, bool saveSort = false}) async {
+    final library = widget.library;
+    final client = context.getMediaClientForLibrary(library);
+    if (client is! FnTVClient) return;
+    try {
+      final live = client.library.libraryCategories[library.id] == 'IPTV';
+      await client.browsePreferences.update(
+        libraryId: library.id,
+        viewType: viewType,
+        sort: !saveSort
+            ? null
+            : LibrarySort(
+                field: _selectedSort?.key ?? (live ? 'sort_title' : 'create_time'),
+                direction: _selectedSort == null
+                    ? (live ? LibrarySortDirection.ascending : LibrarySortDirection.descending)
+                    : _isSortDescending
+                    ? LibrarySortDirection.descending
+                    : LibrarySortDirection.ascending,
+              ),
+      );
+    } catch (error) {
+      if (!mounted || widget.library.globalKey != library.globalKey) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(t.messages.errorLoading(error: localizedErrorReason(error)))));
+    }
   }
 
   void _showGroupingBottomSheet() {
@@ -1360,6 +1457,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
       });
       _loadItems();
       _loadFirstCharacters();
+      unawaited(_saveFnTVBrowse(saveSort: true));
       // Persist the clear — otherwise the stored sort resurrects on the
       // next restore (tab switch, cold start).
       StorageService.getInstance().then((storage) {
@@ -1373,6 +1471,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
       StorageService.getInstance().then((storage) {
         storage.saveLibrarySort(widget.library.globalKey, sort.key, descending: descending);
       });
+      unawaited(_saveFnTVBrowse(saveSort: true));
       _loadItems();
       _loadFirstCharacters();
     }
@@ -1931,7 +2030,12 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
       );
 
       precacheImage(
-        MediaImageHelper.serverArtworkProvider(imageUrl: imageUrl, memWidth: memWidth, memHeight: memHeight),
+        MediaImageHelper.serverArtworkProvider(
+          client: client,
+          imageUrl: imageUrl,
+          memWidth: memWidth,
+          memHeight: memHeight,
+        ),
         context,
       ).ignore();
     }
@@ -2106,7 +2210,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
 
   void _measureFirstListRowHeight() {
     if (!mounted) return;
-    if (SettingsService.instanceOrNull?.read(SettingsService.viewMode) != ViewMode.list) return;
+    if (_effectiveViewMode != ViewMode.list) return;
     final height = (gridItemFocusNodes[0]?.context?.findRenderObject() as RenderBox?)?.size.height;
     if (height == null || height <= 0) return;
     if ((_measuredListRowHeight ?? 0) == height) return;
@@ -2118,7 +2222,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
   /// Builds either a sliver list or sliver grid based on the view mode
   Widget _buildItemsSliver(BuildContext context) {
     final svc = SettingsService.instance;
-    final viewMode = svc.read(SettingsService.viewMode);
+    final viewMode = _effectiveViewMode;
     final libraryDensity = svc.read(SettingsService.libraryDensity);
     final episodePosterMode = svc.read(SettingsService.episodePosterMode);
     final fullCardLayout = PlatformDetector.isTV() && svc.read(SettingsService.tvFullCardLayout);
@@ -2141,6 +2245,8 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
     final isClipLibrary = widget.library.kind == MediaKind.clip;
     final browseShape = isMusicGrouping
         ? CardShape.square
+        : _fnTVViewType == 'horizontal_poster'
+        ? CardShape.wide
         : isClipLibrary
         ? CardShape.wide
         : null;

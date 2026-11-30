@@ -5,6 +5,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      build_macos_control:
+        description: Build an opt-in debug client with authenticated VM control
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -69,10 +74,107 @@ jobs:
       - name: Assemble baseline verification artifact
         run: |
           mkdir -p build/narvia-ci
-          ditto -c -k --sequesterRsrc --keepParent build/macos/Build/Products/Release/Plezy.app build/narvia-ci/macos-baseline.zip
+          ditto -c -k --sequesterRsrc --keepParent build/macos/Build/Products/Release/Narvia.app build/narvia-ci/macos-baseline.zip
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: narvia-macos-baseline
           path: build/narvia-ci/macos-baseline.zip
+          if-no-files-found: error
+          retention-days: 3
+
+  macos-control:
+    name: macOS opt-in control build
+    if: github.event_name == 'workflow_dispatch' && inputs.build_macos_control
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-narvia-flutter
+      - name: Restore locked dependencies
+        run: flutter pub get --enforce-lockfile --no-example
+      - name: Build the existing authenticated development adapter
+        run: >-
+          flutter build macos --debug --no-pub
+          --dart-define=PLEZY_AGENT_CONTROL=true
+          --dart-define=ENABLE_SENTRY=false
+          --dart-define=ENABLE_UPDATE_CHECK=false
+          --dart-define=ENABLE_DONATIONS=false
+          --dart-define=SUPPORTER_MODE=unlocked
+      - name: Package control build
+        run: |
+          mkdir -p build/narvia-control
+          ditto -c -k --sequesterRsrc --keepParent build/macos/Build/Products/Debug/Narvia.app build/narvia-control/macos-control.zip
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: narvia-macos-control
+          path: build/narvia-control/macos-control.zip
+          if-no-files-found: error
+          retention-days: 3
+
+  linux:
+    name: Linux native build (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    container:
+      image: debian:trixie@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-24.04
+            triplet: x86_64-linux-gnu
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            triplet: aarch64-linux-gnu
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install native build and WebKit dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils zstd python3 clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-14-dev libevdev-dev libsecret-1-dev libepoxy-dev libwpewebkit-2.0-dev libwpebackend-fdo-1.0-dev libwayland-dev libfontconfig-dev libfribidi-dev libharfbuzz-dev libfreetype-dev libasound2-dev libpipewire-0.3-dev libpulse-dev libdrm-dev libdisplay-info-dev libgbm-dev wayland-protocols libxkbcommon-dev libva-dev liblua5.2-dev liblcms2-dev libmujs-dev libcurl4-openssl-dev default-jdk-headless
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-narvia-flutter
+      - name: Restore locked dependencies and player
+        run: |
+          flutter pub get --enforce-lockfile --no-example
+          python3 scripts/fetch_linux_libmpv.py --dest .cache/libmpv --compat-lock linux/packaging/libmpv-compat.json
+          # github.workspace is the host path; resolve paths inside the container.
+          export PKG_CONFIG_PATH="$PWD/.cache/libmpv/lib/pkgconfig:$PWD/.cache/libmpv/lib/${{ matrix.triplet }}/pkgconfig"
+          pkg-config --print-errors --cflags --libs mpv
+          echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$PWD/.cache/libmpv/lib:$PWD/.cache/libmpv/lib/${{ matrix.triplet }}" >> "$GITHUB_ENV"
+      - name: Compile the complete Linux client
+        run: >-
+          flutter build linux --release --no-pub
+          --dart-define=ENABLE_SENTRY=false
+          --dart-define=ENABLE_UPDATE_CHECK=false
+          --dart-define=ENABLE_DONATIONS=false
+          --dart-define=SUPPORTER_MODE=unlocked
+      - name: Assemble native verification artifact
+        run: |
+          bundle_dir=$(find build/linux -path '*/release/bundle' -type d -print -quit)
+          test -x "$bundle_dir/narvia"
+          player_dir=$(dirname "$(find .cache/libmpv -name libmpv.so -print -quit)")
+          cp -a "$player_dir"/libmpv.so* "$bundle_dir/lib/"
+          cp -a .cache/libmpv/lib/libshaderc_shared.so* "$bundle_dir/lib/"
+          cp -a .cache/libmpv/lib/libdisplay-info.so* "$bundle_dir/lib/"
+          mkdir -p "$bundle_dir/data/licenses"
+          cp -a .cache/libmpv/share/licenses/libdisplay-info1 "$bundle_dir/data/licenses/"
+          cp linux/packaging/narvia.sh "$bundle_dir/narvia.sh"
+          mkdir -p build/narvia-ci
+          tar -czf "build/narvia-ci/narvia-linux-${{ matrix.arch }}-native.tar.gz" -C "$bundle_dir" .
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: narvia-linux-${{ matrix.arch }}-native
+          path: build/narvia-ci/narvia-linux-${{ matrix.arch }}-native.tar.gz
           if-no-files-found: error
           retention-days: 3

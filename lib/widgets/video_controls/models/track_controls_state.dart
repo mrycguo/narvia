@@ -17,6 +17,7 @@ class TrackControlsState {
   final List<MediaVersion> availableVersions;
   final int selectedMediaIndex;
   final TranscodeQualityPreset selectedQualityPreset;
+  final String? customQualityLabel;
   final bool serverSupportsTranscoding;
   final bool isTranscoding;
   final List<MediaAudioTrack> sourceAudioTracks;
@@ -66,6 +67,9 @@ class TrackControlsState {
   final VoidCallback? onToggleAmbientLighting;
   final bool canControl;
   final bool isLive;
+  final Future<void> Function()? onSelectLiveSource;
+  final Future<void> Function()? onEditFnTVSkipConfig;
+  final Future<void> Function()? onEditFnTVTranscode;
   final bool subtitlesVisible;
   final bool showQueueButton;
   final Function(MediaItem)? onQueueItemSelected;
@@ -88,6 +92,7 @@ class TrackControlsState {
     this.availableVersions = const [],
     this.selectedMediaIndex = 0,
     this.selectedQualityPreset = TranscodeQualityPreset.original,
+    this.customQualityLabel,
     this.serverSupportsTranscoding = false,
     this.isTranscoding = false,
     this.sourceAudioTracks = const [],
@@ -131,6 +136,9 @@ class TrackControlsState {
     this.onToggleAmbientLighting,
     this.canControl = true,
     this.isLive = false,
+    this.onSelectLiveSource,
+    this.onEditFnTVSkipConfig,
+    this.onEditFnTVTranscode,
     this.subtitlesVisible = true,
     this.showQueueButton = false,
     this.onQueueItemSelected,

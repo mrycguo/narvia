@@ -420,7 +420,7 @@ class ActiveProfileBinder {
       // visible" on empty would leak servers attached to other profiles.
       final jellyfinConnectionIds = <String>{
         for (final pc in joinRows)
-          if (connectionsById[pc.connectionId] case JellyfinConnection(:final id)) id,
+          if (connectionsById[pc.connectionId] case JellyfinConnection(:final id) || FnTVConnection(:final id)) id,
       };
       for (final serverId in serverManager.registeredServerIds) {
         final belongs = visibleServerIds.contains(serverId) || expectedServerIds.contains(serverId);
@@ -505,6 +505,8 @@ class ActiveProfileBinder {
           expected.addAll(plexMembership(account));
         case JellyfinConnection(:final serverMachineId):
           expected.add(serverMachineId);
+        case FnTVConnection(:final scopedServerId):
+          expected.add(scopedServerId);
         case null:
           break;
       }
@@ -657,6 +659,9 @@ class ActiveProfileBinder {
         case JellyfinConnection():
           expected.add(conn.serverMachineId);
           futures.add(_bindMediaBrowser(conn, profileId: profile.id, generation: generation));
+        case FnTVConnection():
+          expected.add(conn.scopedServerId);
+          futures.add(_bindFnTV(conn, profileId: profile.id, generation: generation));
       }
     }
     final results = await Future.wait(futures);
@@ -1208,6 +1213,20 @@ class ActiveProfileBinder {
       return _ProfileBindResult.visible({conn.serverMachineId});
     }
     return _ProfileBindResult(visibleServerIds: const {}, expectedServerIds: {conn.serverMachineId});
+  }
+
+  Future<_ProfileBindResult> _bindFnTV(
+    FnTVConnection conn, {
+    required String profileId,
+    required int generation,
+  }) async {
+    final ok = await serverManager.addFnTVConnection(conn);
+    final id = conn.scopedServerId;
+    if (!_isCurrentBind(profileId, generation)) {
+      return _ProfileBindResult(visibleServerIds: const {}, expectedServerIds: {id});
+    }
+    if (ok || serverManager.refusedServerIds.contains(id)) return _ProfileBindResult.visible({id});
+    return _ProfileBindResult(visibleServerIds: const {}, expectedServerIds: {id});
   }
 
   bool _isCurrentBind(String profileId, int generation) {

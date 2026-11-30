@@ -11,6 +11,7 @@ import '../profiles/active_profile_provider.dart';
 import '../providers/multi_server_provider.dart';
 import '../utils/platform_detector.dart';
 import 'agent_control_protocol.dart';
+import 'agent_fntv_commands.dart';
 import 'agent_playback_commands.dart';
 import 'agent_resource_settings_commands.dart';
 import 'agent_scoped_settings_commands.dart';
@@ -56,6 +57,8 @@ class AgentControlService {
     'settings.apply',
     'playback.start',
     'playback.stop',
+    'connection.fntv.login',
+    'connection.fntv.logout',
   };
 
   bool _registered = false;
@@ -268,7 +271,9 @@ class AgentControlService {
         _mutating = true;
         acquiredMutation = true;
       }
-      final result = command.startsWith('settings.')
+      final result = command.startsWith('connection.fntv.')
+          ? await AgentFnTVCommands().handle(command, arguments, context)
+          : command.startsWith('settings.')
           ? await _settingsCommand(command, arguments, context, onRootRebuild: onRootRebuild)
           : await (_playback ??= AgentPlaybackCommands()).handle(command, arguments, context);
       return _success(requestId, result);
@@ -284,6 +289,7 @@ class AgentControlService {
   }
 
   bool _requiresProfile(String command, Map<String, dynamic> arguments) {
+    if (command.startsWith('connection.fntv.')) return false;
     if (!command.startsWith('settings.')) return true;
     if (command == 'settings.apply') {
       final changes = arguments['changes'];

@@ -95,6 +95,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$services$en services = Translations$services$en.internal(_root);
 	late final Translations$addServer$en addServer = Translations$addServer$en.internal(_root);
 	late final Translations$deepLinks$en deepLinks = Translations$deepLinks$en.internal(_root);
+	late final Translations$fntv$en fntv = Translations$fntv$en.internal(_root);
 }
 
 // Path: app
@@ -105,8 +106,8 @@ class Translations$app$en {
 
 	// Translations
 
-	/// en: 'Plezy'
-	String get title => 'Plezy';
+	/// en: 'Narvia'
+	String get title => 'Narvia';
 }
 
 // Path: appIcon
@@ -135,11 +136,11 @@ class Translations$appIcon$en {
 	/// en: 'Couldn't change the app icon'
 	String get changeFailed => 'Couldn\'t change the app icon';
 
-	/// en: 'The new icon appears on your home screen once you leave Plezy.'
-	String get launcherHint => 'The new icon appears on your home screen once you leave Plezy.';
+	/// en: 'The new icon appears on your home screen once you leave Narvia.'
+	String get launcherHint => 'The new icon appears on your home screen once you leave Narvia.';
 
-	/// en: 'The new banner appears once you leave Plezy. Android TV can keep showing the old one until the TV restarts.'
-	String get tvLauncherHint => 'The new banner appears once you leave Plezy. Android TV can keep showing the old one until the TV restarts.';
+	/// en: 'The new banner appears once you leave Narvia. Android TV can keep showing the old one until the TV restarts.'
+	String get tvLauncherHint => 'The new banner appears once you leave Narvia. Android TV can keep showing the old one until the TV restarts.';
 
 	late final Translations$appIcon$names$en names = Translations$appIcon$names$en.internal(_root);
 }
@@ -197,8 +198,8 @@ class Translations$auth$en {
 	/// en: 'Quick Connect expired. Try again.'
 	String get quickConnectExpired => 'Quick Connect expired. Try again.';
 
-	/// en: 'Plezy could not safely recover local sign-in and pending playback data. Please sign in again.'
-	String get localDataRecoveryRequired => 'Plezy could not safely recover local sign-in and pending playback data. Please sign in again.';
+	/// en: 'Narvia could not safely recover local sign-in and pending playback data. Please sign in again.'
+	String get localDataRecoveryRequired => 'Narvia could not safely recover local sign-in and pending playback data. Please sign in again.';
 
 	/// en: 'The Plex PIN check was rejected'
 	String get pinCheckRejected => 'The Plex PIN check was rejected';
@@ -447,8 +448,8 @@ class Translations$supporter$en {
 	/// en: 'App icons'
 	String get appIcons => 'App icons';
 
-	/// en: 'Choose an alternate Plezy icon'
-	String get appIconsDescription => 'Choose an alternate Plezy icon';
+	/// en: 'Choose an alternate Narvia icon'
+	String get appIconsDescription => 'Choose an alternate Narvia icon';
 
 	/// en: 'Buy for ${price}'
 	String buy({required Object price}) => 'Buy for ${price}';
@@ -491,8 +492,8 @@ class Translations$settings$en {
 	/// en: 'Settings'
 	String get title => 'Settings';
 
-	/// en: 'Support Plezy'
-	String get supportDeveloper => 'Support Plezy';
+	/// en: 'Support Narvia'
+	String get supportDeveloper => 'Support Narvia';
 
 	/// en: 'Donate via Liberapay to fund development'
 	String get supportDeveloperDescription => 'Donate via Liberapay to fund development';
@@ -932,8 +933,8 @@ class Translations$settings$en {
 	/// en: 'Settings imported'
 	String get importSettingsSuccess => 'Settings imported';
 
-	/// en: 'This file isn't a valid Plezy settings export'
-	String get importSettingsInvalidFile => 'This file isn\'t a valid Plezy settings export';
+	/// en: 'This file isn't a valid Narvia settings export'
+	String get importSettingsInvalidFile => 'This file isn\'t a valid Narvia settings export';
 
 	/// en: 'Sign in before importing settings'
 	String get importSettingsNoUser => 'Sign in before importing settings';
@@ -1343,8 +1344,8 @@ class Translations$settings$en {
 	/// en: 'Start in fullscreen'
 	String get startInFullscreen => 'Start in fullscreen';
 
-	/// en: 'Open Plezy in fullscreen mode at launch'
-	String get startInFullscreenDescription => 'Open Plezy in fullscreen mode at launch';
+	/// en: 'Open Narvia in fullscreen mode at launch'
+	String get startInFullscreenDescription => 'Open Narvia in fullscreen mode at launch';
 
 	/// en: 'Exit fullscreen on player close'
 	String get exitFullscreenOnPlayerClose => 'Exit fullscreen on player close';
@@ -1493,8 +1494,8 @@ class Translations$settings$en {
 	/// en: 'Per show or movie'
 	String get playerScopeTitle => 'Per show or movie';
 
-	/// en: 'Export Plezy settings'
-	String get exportDialogTitle => 'Export Plezy settings';
+	/// en: 'Export Narvia settings'
+	String get exportDialogTitle => 'Export Narvia settings';
 }
 
 // Path: themeEditor
@@ -2087,11 +2088,11 @@ class Translations$mediaMenu$en {
 		other: '${n} other episodes are stored in the same file and will be deleted too:',
 	);
 
-	/// en: 'Plezy could not check which files this will remove, so it may delete more than the item named above. Cancel and try again, or delete anyway.'
-	String get deleteScopeUnverifiedProbeFailed => 'Plezy could not check which files this will remove, so it may delete more than the item named above. Cancel and try again, or delete anyway.';
+	/// en: 'Narvia could not check which files this will remove, so it may delete more than the item named above. Cancel and try again, or delete anyway.'
+	String get deleteScopeUnverifiedProbeFailed => 'Narvia could not check which files this will remove, so it may delete more than the item named above. Cancel and try again, or delete anyway.';
 
-	/// en: 'Your server did not provide file details for this item, so Plezy cannot check which files this will remove. It may delete more than the item named above.'
-	String get deleteScopeUnverifiedNoFileInfo => 'Your server did not provide file details for this item, so Plezy cannot check which files this will remove. It may delete more than the item named above.';
+	/// en: 'Your server did not provide file details for this item, so Narvia cannot check which files this will remove. It may delete more than the item named above.'
+	String get deleteScopeUnverifiedNoFileInfo => 'Your server did not provide file details for this item, so Narvia cannot check which files this will remove. It may delete more than the item named above.';
 
 	/// en: 'Media item deleted successfully'
 	String get mediaDeletedSuccessfully => 'Media item deleted successfully';
@@ -2917,8 +2918,8 @@ class Translations$profiles$en {
 
 	// Translations
 
-	/// en: 'Add Plezy profile'
-	String get addPlezyProfile => 'Add Plezy profile';
+	/// en: 'Add Narvia profile'
+	String get addPlezyProfile => 'Add Narvia profile';
 
 	/// en: 'Switching profile…'
 	String get switchingProfile => 'Switching profile…';
@@ -3151,8 +3152,8 @@ class Translations$connections$en {
 	/// en: 'Edit ${product} connection'
 	String editMediaBrowserTitle({required Object product}) => 'Edit ${product} connection';
 
-	/// en: 'Add or remove URLs for ${serverName}. Plezy will use the reachable URL with the lowest latency.'
-	String editMediaBrowserIntro({required Object serverName}) => 'Add or remove URLs for ${serverName}. Plezy will use the reachable URL with the lowest latency.';
+	/// en: 'Add or remove URLs for ${serverName}. Narvia will use the reachable URL with the lowest latency.'
+	String editMediaBrowserIntro({required Object serverName}) => 'Add or remove URLs for ${serverName}. Narvia will use the reachable URL with the lowest latency.';
 }
 
 // Path: accountPreferences
@@ -3175,8 +3176,8 @@ class Translations$accountPreferences$en {
 	/// en: 'Every account stores its own preferences. Pick the one to edit.'
 	String get pickAccount => 'Every account stores its own preferences. Pick the one to edit.';
 
-	/// en: 'These options are saved on the account itself, so every app signed in to it uses them — including Plezy on your other devices.'
-	String get storedOnAccount => 'These options are saved on the account itself, so every app signed in to it uses them — including Plezy on your other devices.';
+	/// en: 'These options are saved on the account itself, so every app signed in to it uses them — including Narvia on your other devices.'
+	String get storedOnAccount => 'These options are saved on the account itself, so every app signed in to it uses them — including Narvia on your other devices.';
 
 	/// en: 'No accounts to configure'
 	String get noAccounts => 'No accounts to configure';
@@ -3654,14 +3655,14 @@ class Translations$startup$en {
 
 	// Translations
 
-	/// en: 'Plezy could not start'
-	String get failedTitle => 'Plezy could not start';
+	/// en: 'Narvia could not start'
+	String get failedTitle => 'Narvia could not start';
 
 	/// en: 'Something went wrong during startup. The details below identify what failed.'
 	String get failedBody => 'Something went wrong during startup. The details below identify what failed.';
 
-	/// en: 'Plezy's saved settings file is damaged and has to be rebuilt before Plezy can start. Retrying will not help — choose Repair storage.'
-	String get failedBodyRepairable => 'Plezy\'s saved settings file is damaged and has to be rebuilt before Plezy can start. Retrying will not help — choose Repair storage.';
+	/// en: 'Narvia's saved settings file is damaged and has to be rebuilt before Narvia can start. Retrying will not help — choose Repair storage.'
+	String get failedBodyRepairable => 'Narvia\'s saved settings file is damaged and has to be rebuilt before Narvia can start. Retrying will not help — choose Repair storage.';
 
 	/// en: 'Step'
 	String get phaseLabel => 'Step';
@@ -3687,8 +3688,8 @@ class Translations$startup$en {
 	/// en: 'Repair stored data?'
 	String get repairTitle => 'Repair stored data?';
 
-	/// en: 'Plezy's settings file is damaged and cannot be read. Repairing resets every setting to its default.'
-	String get repairBodyCommon => 'Plezy\'s settings file is damaged and cannot be read. Repairing resets every setting to its default.';
+	/// en: 'Narvia's settings file is damaged and cannot be read. Repairing resets every setting to its default.'
+	String get repairBodyCommon => 'Narvia\'s settings file is damaged and cannot be read. Repairing resets every setting to its default.';
 
 	/// en: 'One saved sign-in is damaged and cannot be read. Repairing removes just that one; your other settings are left alone.'
 	String get repairBodyOneCredential => 'One saved sign-in is damaged and cannot be read. Repairing removes just that one; your other settings are left alone.';
@@ -3699,8 +3700,8 @@ class Translations$startup$en {
 	/// en: 'The key protecting your saved sign-ins cannot be recovered from this file, so you will have to sign in to every server and profile again. Nothing on your media server is affected.'
 	String get repairBodySignInsLost => 'The key protecting your saved sign-ins cannot be recovered from this file, so you will have to sign in to every server and profile again. Nothing on your media server is affected.';
 
-	/// en: 'Trackers (MAL, AniList, Simkl, Trakt) and Seerr are stored separately and may or may not survive. Plezy will tell you exactly what it kept.'
-	String get repairBodySessionsUncertain => 'Trackers (MAL, AniList, Simkl, Trakt) and Seerr are stored separately and may or may not survive. Plezy will tell you exactly what it kept.';
+	/// en: 'Trackers (MAL, AniList, Simkl, Trakt) and Seerr are stored separately and may or may not survive. Narvia will tell you exactly what it kept.'
+	String get repairBodySessionsUncertain => 'Trackers (MAL, AniList, Simkl, Trakt) and Seerr are stored separately and may or may not survive. Narvia will tell you exactly what it kept.';
 
 	/// en: 'Repair'
 	String get repairConfirm => 'Repair';
@@ -3711,11 +3712,11 @@ class Translations$startup$en {
 	/// en: 'Storage repaired — restart required'
 	String get repairNeedsRestart => 'Storage repaired — restart required';
 
-	/// en: 'Your data was repaired, but Plezy has to start fresh before it can use it. Close Plezy and open it again.'
-	String get restartRequiredBody => 'Your data was repaired, but Plezy has to start fresh before it can use it. Close Plezy and open it again.';
+	/// en: 'Your data was repaired, but Narvia has to start fresh before it can use it. Close Narvia and open it again.'
+	String get restartRequiredBody => 'Your data was repaired, but Narvia has to start fresh before it can use it. Close Narvia and open it again.';
 
-	/// en: 'Quit Plezy'
-	String get quitPlezy => 'Quit Plezy';
+	/// en: 'Quit Narvia'
+	String get quitPlezy => 'Quit Narvia';
 
 	/// en: 'Repair failed'
 	String get repairFailed => 'Repair failed';
@@ -3741,8 +3742,8 @@ class Translations$startup$en {
 	/// en: 'Copy deleted.'
 	String get backupDeleted => 'Copy deleted.';
 
-	/// en: 'Plezy failed to start last time'
-	String get previousFailureTitle => 'Plezy failed to start last time';
+	/// en: 'Narvia failed to start last time'
+	String get previousFailureTitle => 'Narvia failed to start last time';
 }
 
 // Path: licenses
@@ -4475,8 +4476,8 @@ class Translations$watchTogether$en {
 	/// en: 'Invite copied. Paste it into a message.'
 	String get inviteCopied => 'Invite copied. Paste it into a message.';
 
-	/// en: 'Join my Watch Together room in Plezy: open Watch Together, choose Join Room and enter ${code}.'
-	String inviteMessage({required Object code}) => 'Join my Watch Together room in Plezy: open Watch Together, choose Join Room and enter ${code}.';
+	/// en: 'Join my Watch Together room in Narvia: open Watch Together, choose Join Room and enter ${code}.'
+	String inviteMessage({required Object code}) => 'Join my Watch Together room in Narvia: open Watch Together, choose Join Room and enter ${code}.';
 
 	/// en: 'Open Watch Together session controls'
 	String get openSessionControls => 'Open Watch Together session controls';
@@ -4553,8 +4554,8 @@ class Translations$watchTogether$en {
 	/// en: 'You don't have this video'
 	String get unavailableTitle => 'You don\'t have this video';
 
-	/// en: 'Plezy couldn't find it in your libraries. Pick a copy yourself or search again.'
-	String get unavailableDescription => 'Plezy couldn\'t find it in your libraries. Pick a copy yourself or search again.';
+	/// en: 'Narvia couldn't find it in your libraries. Pick a copy yourself or search again.'
+	String get unavailableDescription => 'Narvia couldn\'t find it in your libraries. Pick a copy yourself or search again.';
 
 	/// en: 'Choose a Copy'
 	String get chooseCopy => 'Choose a Copy';
@@ -5745,8 +5746,8 @@ class Translations$trakt$en {
 	/// en: 'Disconnect Trakt account?'
 	String get disconnectConfirm => 'Disconnect Trakt account?';
 
-	/// en: 'Plezy will stop sending events to Trakt. You can reconnect any time.'
-	String get disconnectConfirmBody => 'Plezy will stop sending events to Trakt. You can reconnect any time.';
+	/// en: 'Narvia will stop sending events to Trakt. You can reconnect any time.'
+	String get disconnectConfirmBody => 'Narvia will stop sending events to Trakt. You can reconnect any time.';
 
 	/// en: 'Real-time scrobbling'
 	String get scrobble => 'Real-time scrobbling';
@@ -5757,8 +5758,8 @@ class Translations$trakt$en {
 	/// en: 'Sync watched status'
 	String get watchedSync => 'Sync watched status';
 
-	/// en: 'When you mark items as watched in Plezy, they are also marked as watched on Trakt.'
-	String get watchedSyncDescription => 'When you mark items as watched in Plezy, they are also marked as watched on Trakt.';
+	/// en: 'When you mark items as watched in Narvia, they are also marked as watched on Trakt.'
+	String get watchedSyncDescription => 'When you mark items as watched in Narvia, they are also marked as watched on Trakt.';
 }
 
 // Path: seerr
@@ -5796,8 +5797,8 @@ class Translations$seerr$en {
 	/// en: 'Email'
 	String get email => 'Email';
 
-	/// en: 'This Seerr instance offers no sign-in method Plezy supports.'
-	String get noSignInMethods => 'This Seerr instance offers no sign-in method Plezy supports.';
+	/// en: 'This Seerr instance offers no sign-in method Narvia supports.'
+	String get noSignInMethods => 'This Seerr instance offers no sign-in method Narvia supports.';
 
 	/// en: 'Instance'
 	String get instance => 'Instance';
@@ -5805,8 +5806,8 @@ class Translations$seerr$en {
 	/// en: 'Disconnect Seerr?'
 	String get disconnectConfirm => 'Disconnect Seerr?';
 
-	/// en: 'Plezy will forget this Seerr instance. Reconnect any time.'
-	String get disconnectConfirmBody => 'Plezy will forget this Seerr instance. Reconnect any time.';
+	/// en: 'Narvia will forget this Seerr instance. Reconnect any time.'
+	String get disconnectConfirmBody => 'Narvia will forget this Seerr instance. Reconnect any time.';
 
 	/// en: 'Request'
 	String get request => 'Request';
@@ -5880,8 +5881,8 @@ class Translations$seerr$en {
 	/// en: 'No Seerr instance at ${url} (HTTP ${status})'
 	String noInstanceAtUrl({required Object url, required Object status}) => 'No Seerr instance at ${url} (HTTP ${status})';
 
-	/// en: 'An authenticating reverse proxy (SSO or HTTP auth) answered instead of Seerr. Plezy cannot sign in through it: let Seerr's /api/v1 path bypass the proxy for this app, or use an address that reaches Seerr directly.'
-	String get behindAuthProxy => 'An authenticating reverse proxy (SSO or HTTP auth) answered instead of Seerr. Plezy cannot sign in through it: let Seerr\'s /api/v1 path bypass the proxy for this app, or use an address that reaches Seerr directly.';
+	/// en: 'An authenticating reverse proxy (SSO or HTTP auth) answered instead of Seerr. Narvia cannot sign in through it: let Seerr's /api/v1 path bypass the proxy for this app, or use an address that reaches Seerr directly.'
+	String get behindAuthProxy => 'An authenticating reverse proxy (SSO or HTTP auth) answered instead of Seerr. Narvia cannot sign in through it: let Seerr\'s /api/v1 path bypass the proxy for this app, or use an address that reaches Seerr directly.';
 
 	/// en: 'Enter a server address like https://seerr.example.com'
 	String get invalidUrl => 'Enter a server address like https://seerr.example.com';
@@ -5952,8 +5953,8 @@ class Translations$services$en {
 	/// en: 'Disconnect ${service}?'
 	String disconnectConfirm({required Object service}) => 'Disconnect ${service}?';
 
-	/// en: 'Plezy will stop updating ${service}. Reconnect any time.'
-	String disconnectConfirmBody({required Object service}) => 'Plezy will stop updating ${service}. Reconnect any time.';
+	/// en: 'Narvia will stop updating ${service}. Reconnect any time.'
+	String disconnectConfirmBody({required Object service}) => 'Narvia will stop updating ${service}. Reconnect any time.';
 
 	/// en: 'Couldn't connect to ${service}. Try again.'
 	String connectFailed({required Object service}) => 'Couldn\'t connect to ${service}. Try again.';
@@ -6124,8 +6125,8 @@ class Translations$deepLinks$en {
 
 	// Translations
 
-	/// en: 'This Plezy link isn't valid.'
-	String get invalid => 'This Plezy link isn\'t valid.';
+	/// en: 'This Narvia link isn't valid.'
+	String get invalid => 'This Narvia link isn\'t valid.';
 
 	/// en: 'No profile matches "${profile}".'
 	String profileNotFound({required Object profile}) => 'No profile matches "${profile}".';
@@ -6174,6 +6175,65 @@ class Translations$deepLinks$en {
 
 	/// en: 'Link copied'
 	String get copied => 'Link copied';
+}
+
+// Path: fntv
+class Translations$fntv$en {
+	Translations$fntv$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$fntv$status$en status = Translations$fntv$status$en.internal(_root);
+	late final Translations$fntv$certificates$en certificates = Translations$fntv$certificates$en.internal(_root);
+
+	/// en: 'Could not read or update login history.'
+	String get historyError => 'Could not read or update login history.';
+
+	/// en: 'Login history'
+	String get loginHistory => 'Login history';
+
+	/// en: 'FN TV'
+	String get name => 'FN TV';
+
+	late final Translations$fntv$filters$en filters = Translations$fntv$filters$en.internal(_root);
+	late final Translations$fntv$sort$en sort = Translations$fntv$sort$en.internal(_root);
+
+	/// en: 'Server address'
+	String get serverAddress => 'Server address';
+
+	/// en: 'Remember password on this device'
+	String get rememberPassword => 'Remember password on this device';
+
+	/// en: 'Enter a value'
+	String get requiredField => 'Enter a value';
+
+	/// en: 'Sign-in failed. Check the server address, username and password.'
+	String get signInError => 'Sign-in failed. Check the server address, username and password.';
+
+	/// en: 'FN ID or FN Connect address'
+	String get fnId => 'FN ID or FN Connect address';
+
+	/// en: 'Access code (optional)'
+	String get accessCode => 'Access code (optional)';
+
+	late final Translations$fntv$subtitles$en subtitles = Translations$fntv$subtitles$en.internal(_root);
+	late final Translations$fntv$manage$en manage = Translations$fntv$manage$en.internal(_root);
+
+	/// en: 'Playback sources'
+	String get liveSources => 'Playback sources';
+
+	late final Translations$fntv$skip$en skip = Translations$fntv$skip$en.internal(_root);
+	late final Translations$fntv$transcode$en transcode = Translations$fntv$transcode$en.internal(_root);
+
+	/// en: 'Authorize with fnOS'
+	String get browserSignIn => 'Authorize with fnOS';
+
+	/// en: 'Use the fnOS address or FN Connect entry. Sign in and authorize FN TV in a private browser window.'
+	String get browserDescription => 'Use the fnOS address or FN Connect entry. Sign in and authorize FN TV in a private browser window.';
+
+	/// en: 'The authorization page could not load. Check the fnOS address and access code, then retry.'
+	String get browserUnavailable => 'The authorization page could not load. Check the fnOS address and access code, then retry.';
 }
 
 // Path: appIcon.names
@@ -7624,8 +7684,8 @@ class Translations$watchTogether$errors$en {
 	/// en: 'Too many attempts. Wait a moment and try again.'
 	String get rateLimited => 'Too many attempts. Wait a moment and try again.';
 
-	/// en: 'This version of Plezy can't use the relay. Update the app.'
-	String get clientBlocked => 'This version of Plezy can\'t use the relay. Update the app.';
+	/// en: 'This version of Narvia can't use the relay. Update the app.'
+	String get clientBlocked => 'This version of Narvia can\'t use the relay. Update the app.';
 
 	/// en: 'Only the host can do that.'
 	String get forbidden => 'Only the host can do that.';
@@ -7669,17 +7729,17 @@ class Translations$downloads$backgroundWarning$en {
 	/// en: 'Background downloads may be limited'
 	String get sheetTitleDegraded => 'Background downloads may be limited';
 
-	/// en: 'Android is preventing Plezy from downloading reliably in the background.'
-	String get sheetIntro => 'Android is preventing Plezy from downloading reliably in the background.';
+	/// en: 'Android is preventing Narvia from downloading reliably in the background.'
+	String get sheetIntro => 'Android is preventing Narvia from downloading reliably in the background.';
 
-	/// en: 'Your device is limiting when Plezy can download in the background.'
-	String get sheetIntroDegraded => 'Your device is limiting when Plezy can download in the background.';
+	/// en: 'Your device is limiting when Narvia can download in the background.'
+	String get sheetIntroDegraded => 'Your device is limiting when Narvia can download in the background.';
 
-	/// en: 'Plezy's background usage is restricted. Set its battery or background usage to "Unrestricted".'
-	String get reasonBackgroundRestricted => 'Plezy\'s background usage is restricted. Set its battery or background usage to "Unrestricted".';
+	/// en: 'Narvia's background usage is restricted. Set its battery or background usage to "Unrestricted".'
+	String get reasonBackgroundRestricted => 'Narvia\'s background usage is restricted. Set its battery or background usage to "Unrestricted".';
 
-	/// en: 'Android has put Plezy in a restricted standby state. Set its battery usage to "Unrestricted".'
-	String get reasonStandbyRestricted => 'Android has put Plezy in a restricted standby state. Set its battery usage to "Unrestricted".';
+	/// en: 'Android has put Narvia in a restricted standby state. Set its battery usage to "Unrestricted".'
+	String get reasonStandbyRestricted => 'Android has put Narvia in a restricted standby state. Set its battery usage to "Unrestricted".';
 
 	/// en: 'Download notifications are turned off, so progress and controls may be unavailable.'
 	String get reasonDownloadChannelBlocked => 'Download notifications are turned off, so progress and controls may be unavailable.';
@@ -7690,8 +7750,8 @@ class Translations$downloads$backgroundWarning$en {
 	/// en: 'Data Saver is on, which blocks background downloads on mobile data. Downloads should still run on Wi-Fi.'
 	String get reasonDataSaver => 'Data Saver is on, which blocks background downloads on mobile data. Downloads should still run on Wi-Fi.';
 
-	/// en: 'Downloads repeatedly stopped while Plezy was in the background. Check Plezy's battery or background usage settings.'
-	String get reasonOemUnknown => 'Downloads repeatedly stopped while Plezy was in the background. Check Plezy\'s battery or background usage settings.';
+	/// en: 'Downloads repeatedly stopped while Narvia was in the background. Check Narvia's battery or background usage settings.'
+	String get reasonOemUnknown => 'Downloads repeatedly stopped while Narvia was in the background. Check Narvia\'s battery or background usage settings.';
 
 	/// en: 'Open settings'
 	String get openSettings => 'Open settings';
@@ -7801,8 +7861,8 @@ class Translations$companionRemote$pairing$en {
 
 	// Translations
 
-	/// en: 'Plezy devices with the same Plex account appear here'
-	String get discoveryDescription => 'Plezy devices with the same Plex account appear here';
+	/// en: 'Narvia devices with the same Plex account appear here'
+	String get discoveryDescription => 'Narvia devices with the same Plex account appear here';
 
 	/// en: '192.168.1.100:48632'
 	String get hostAddressHint => '192.168.1.100:48632';
@@ -7816,8 +7876,8 @@ class Translations$companionRemote$pairing$en {
 	/// en: 'No devices found on your network'
 	String get noDevicesFound => 'No devices found on your network';
 
-	/// en: 'Open Plezy on desktop and use the same Wi-Fi'
-	String get noDevicesHint => 'Open Plezy on desktop and use the same Wi-Fi';
+	/// en: 'Open Narvia on desktop and use the same Wi-Fi'
+	String get noDevicesHint => 'Open Narvia on desktop and use the same Wi-Fi';
 
 	/// en: 'Available Devices'
 	String get availableDevices => 'Available Devices';
@@ -7837,8 +7897,8 @@ class Translations$companionRemote$pairing$en {
 	/// en: 'Connection timed out. Use the same network on both devices.'
 	String get connectionTimedOut => 'Connection timed out. Use the same network on both devices.';
 
-	/// en: 'Device not found. Make sure Plezy is running on the host.'
-	String get sessionNotFound => 'Device not found. Make sure Plezy is running on the host.';
+	/// en: 'Device not found. Make sure Narvia is running on the host.'
+	String get sessionNotFound => 'Device not found. Make sure Narvia is running on the host.';
 
 	/// en: 'Authentication failed. Both devices need the same Plex account.'
 	String get authFailed => 'Authentication failed. Both devices need the same Plex account.';
@@ -8005,8 +8065,8 @@ class Translations$services$simklReconnect$en {
 	/// en: 'Reconnect Simkl'
 	String get title => 'Reconnect Simkl';
 
-	/// en: 'Simkl is retiring the sign-in method this connection uses. Reconnecting opens simkl.com to approve Plezy — Plezy never sees your password. Your watch history stays on Simkl.'
-	String get subtitle => 'Simkl is retiring the sign-in method this connection uses. Reconnecting opens simkl.com to approve Plezy — Plezy never sees your password. Your watch history stays on Simkl.';
+	/// en: 'Simkl is retiring the sign-in method this connection uses. Reconnecting opens simkl.com to approve Narvia — Narvia never sees your password. Your watch history stays on Simkl.'
+	String get subtitle => 'Simkl is retiring the sign-in method this connection uses. Reconnecting opens simkl.com to approve Narvia — Narvia never sees your password. Your watch history stays on Simkl.';
 }
 
 // Path: services.deviceCode
@@ -8017,8 +8077,8 @@ class Translations$services$deviceCode$en {
 
 	// Translations
 
-	/// en: 'Activate Plezy on ${service}'
-	String title({required Object service}) => 'Activate Plezy on ${service}';
+	/// en: 'Activate Narvia on ${service}'
+	String title({required Object service}) => 'Activate Narvia on ${service}';
 
 	/// en: 'Scan the QR code, or visit the address below and enter this code:'
 	String get instructions => 'Scan the QR code, or visit the address below and enter this code:';
@@ -8114,6 +8174,306 @@ class Translations$services$libraryFilter$en {
 	String get noLibraries => 'No libraries available';
 }
 
+// Path: fntv.status
+class Translations$fntv$status$en {
+	Translations$fntv$status$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'NAS transcode status'
+	String get title => 'NAS transcode status';
+
+	/// en: 'Software'
+	String get software => 'Software';
+
+	/// en: 'Processing'
+	String get mode => 'Processing';
+
+	/// en: 'Transcoding'
+	String get transcoded => 'Transcoding';
+
+	/// en: 'No re-encoding'
+	String get notTranscoded => 'No re-encoding';
+
+	/// en: 'Video codec'
+	String get video => 'Video codec';
+
+	/// en: 'Audio codec'
+	String get audio => 'Audio codec';
+
+	/// en: 'Decode method'
+	String get decode => 'Decode method';
+
+	/// en: 'Encode method'
+	String get encode => 'Encode method';
+
+	/// en: 'Transcode rate'
+	String get rate => 'Transcode rate';
+
+	/// en: 'Dropped frames'
+	String get dropped => 'Dropped frames';
+
+	/// en: 'Corrupted frames'
+	String get corrupted => 'Corrupted frames';
+
+	/// en: 'Transcode reasons'
+	String get reasons => 'Transcode reasons';
+
+	/// en: 'Transcode status is not available.'
+	String get unavailable => 'Transcode status is not available.';
+
+	/// en: 'Lower quality'
+	String get reasonQuality => 'Lower quality';
+
+	/// en: 'Subtitle burn-in'
+	String get reasonBurn => 'Subtitle burn-in';
+
+	/// en: 'WebVTT subtitle conversion'
+	String get reasonVtt => 'WebVTT subtitle conversion';
+
+	/// en: 'Video format'
+	String get reasonVideo => 'Video format';
+
+	/// en: 'Audio format'
+	String get reasonAudio => 'Audio format';
+
+	/// en: 'Tone mapping'
+	String get reasonToneMapping => 'Tone mapping';
+}
+
+// Path: fntv.certificates
+class Translations$fntv$certificates$en {
+	Translations$fntv$certificates$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Server certificate trust'
+	String get title => 'Server certificate trust';
+
+	/// en: 'Trust this server certificate?'
+	String get confirmTitle => 'Trust this server certificate?';
+
+	/// en: 'Verify the SHA-256 fingerprint through a trusted channel before continuing. This exception applies only to this HTTPS host, port and certificate.'
+	String get warning => 'Verify the SHA-256 fingerprint through a trusted channel before continuing. This exception applies only to this HTTPS host, port and certificate.';
+
+	/// en: 'Trust certificate'
+	String get trust => 'Trust certificate';
+
+	/// en: 'Inspect certificate'
+	String get inspect => 'Inspect certificate';
+
+	/// en: 'Revoke trust'
+	String get revoke => 'Revoke trust';
+
+	/// en: 'This certificate is outside its validity period. Update the server certificate before continuing.'
+	String get expired => 'This certificate is outside its validity period. Update the server certificate before continuing.';
+
+	/// en: 'The system already trusts this server certificate. No exception is needed.'
+	String get systemTrusted => 'The system already trusts this server certificate. No exception is needed.';
+
+	/// en: 'No server certificate exceptions.'
+	String get empty => 'No server certificate exceptions.';
+
+	/// en: 'Could not inspect or update certificate trust.'
+	String get failed => 'Could not inspect or update certificate trust.';
+}
+
+// Path: fntv.filters
+class Translations$fntv$filters$en {
+	Translations$fntv$filters$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Resolution'
+	String get resolution => 'Resolution';
+
+	/// en: 'Dynamic range'
+	String get dynamicRange => 'Dynamic range';
+
+	/// en: 'Audio format'
+	String get audio => 'Audio format';
+
+	/// en: 'Region'
+	String get region => 'Region';
+
+	/// en: 'Decade'
+	String get decade => 'Decade';
+
+	/// en: 'Identification status'
+	String get recognition => 'Identification status';
+
+	/// en: 'Unwatched'
+	String get unwatched => 'Unwatched';
+
+	/// en: 'Watched'
+	String get watched => 'Watched';
+}
+
+// Path: fntv.sort
+class Translations$fntv$sort$en {
+	Translations$fntv$sort$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Title'
+	String get title => 'Title';
+
+	/// en: 'Date added'
+	String get added => 'Date added';
+
+	/// en: 'Release date'
+	String get year => 'Release date';
+
+	/// en: 'Rating'
+	String get rating => 'Rating';
+}
+
+// Path: fntv.subtitles
+class Translations$fntv$subtitles$en {
+	Translations$fntv$subtitles$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Manage FN TV subtitles'
+	String get title => 'Manage FN TV subtitles';
+
+	/// en: 'Add NAS subtitles'
+	String get nasFiles => 'Add NAS subtitles';
+
+	/// en: 'Upload local subtitles'
+	String get localFiles => 'Upload local subtitles';
+
+	/// en: 'Download similar subtitles for other episodes'
+	String get similar => 'Download similar subtitles for other episodes';
+
+	/// en: 'Similar subtitle download task queued'
+	String get similarQueued => 'Similar subtitle download task queued';
+
+	/// en: 'Delete this external subtitle from the NAS?'
+	String get confirmDelete => 'Delete this external subtitle from the NAS?';
+
+	/// en: 'Select up to 20 subtitle files.'
+	String get selectionLimit => 'Select up to 20 subtitle files.';
+
+	/// en: 'Cannot read the selected subtitle file.'
+	String get cannotReadFile => 'Cannot read the selected subtitle file.';
+}
+
+// Path: fntv.manage
+class Translations$fntv$manage$en {
+	Translations$fntv$manage$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Refresh metadata'
+	String get refreshMetadata => 'Refresh metadata';
+
+	/// en: 'Identify again'
+	String get reidentify => 'Identify again';
+
+	/// en: 'Remove from library'
+	String get removeOnly => 'Remove from library';
+
+	/// en: 'Remove "${title}" and its child items from the library? Files on the NAS will be kept.'
+	String removeWarning({required Object title}) => 'Remove "${title}" and its child items from the library? Files on the NAS will be kept.';
+
+	/// en: 'Remove and delete files'
+	String get deleteFiles => 'Remove and delete files';
+
+	/// en: 'This permanently deletes the item and its associated files on the NAS. A folder, show or season includes its children.'
+	String get deleteWarning => 'This permanently deletes the item and its associated files on the NAS. A folder, show or season includes its children.';
+
+	/// en: 'Request accepted'
+	String get completed => 'Request accepted';
+}
+
+// Path: fntv.skip
+class Translations$fntv$skip$en {
+	Translations$fntv$skip$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Skip opening and ending'
+	String get title => 'Skip opening and ending';
+
+	/// en: 'Opening'
+	String get opening => 'Opening';
+
+	/// en: 'Ending'
+	String get ending => 'Ending';
+
+	/// en: '${value} seconds'
+	String seconds({required Object value}) => '${value} seconds';
+
+	/// en: 'These timings are saved on the server for the returned item, season or show configuration.'
+	String get scope => 'These timings are saved on the server for the returned item, season or show configuration.';
+
+	/// en: 'Use current playback position'
+	String get usePosition => 'Use current playback position';
+
+	/// en: 'Use remaining playback time'
+	String get useRemaining => 'Use remaining playback time';
+
+	/// en: 'Reset both to zero'
+	String get reset => 'Reset both to zero';
+
+	/// en: 'The server did not return a configuration target for this item.'
+	String get unavailable => 'The server did not return a configuration target for this item.';
+}
+
+// Path: fntv.transcode
+class Translations$fntv$transcode$en {
+	Translations$fntv$transcode$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'NAS custom quality'
+	String get customQuality => 'NAS custom quality';
+
+	/// en: 'Choose a resolution and bitrate provided by the NAS. Choosing a standard preset exits custom mode.'
+	String get customQualityDescription => 'Choose a resolution and bitrate provided by the NAS. Choosing a standard preset exits custom mode.';
+
+	/// en: 'This media has no advertised NAS quality profiles.'
+	String get noQualities => 'This media has no advertised NAS quality profiles.';
+
+	/// en: 'Use NAS proxy for this cloud provider'
+	String get nasProxy => 'Use NAS proxy for this cloud provider';
+
+	/// en: 'Off uses the provider source. This preference is saved separately for each account and cloud provider.'
+	String get nasProxyDescription => 'Off uses the provider source. This preference is saved separately for each account and cloud provider.';
+
+	/// en: 'FN TV transcoding'
+	String get title => 'FN TV transcoding';
+
+	/// en: 'Force H.264'
+	String get h264 => 'Force H.264';
+
+	/// en: 'Force SDR color'
+	String get sdr => 'Force SDR color';
+
+	/// en: 'Save for this FN TV account on this device and restart at the current position. Either option uses NAS transcoding.'
+	String get description => 'Save for this FN TV account on this device and restart at the current position. Either option uses NAS transcoding.';
+
+	/// en: 'Playback did not restart. The previous options have been restored.'
+	String get failed => 'Playback did not restart. The previous options have been restored.';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -8122,15 +8482,15 @@ class Translations$services$libraryFilter$en {
 extension on Translations {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
-			'app.title' => 'Plezy',
+			'app.title' => 'Narvia',
 			'appIcon.title' => 'App icon',
 			'appIcon.defaultIcon' => 'Default',
 			'appIcon.current' => 'Current icon',
 			'appIcon.locked' => 'Part of the Theme & Icon Pack',
 			'appIcon.lockedHint' => 'Alternate icons are part of the Theme & Icon Pack.',
 			'appIcon.changeFailed' => 'Couldn\'t change the app icon',
-			'appIcon.launcherHint' => 'The new icon appears on your home screen once you leave Plezy.',
-			'appIcon.tvLauncherHint' => 'The new banner appears once you leave Plezy. Android TV can keep showing the old one until the TV restarts.',
+			'appIcon.launcherHint' => 'The new icon appears on your home screen once you leave Narvia.',
+			'appIcon.tvLauncherHint' => 'The new banner appears once you leave Narvia. Android TV can keep showing the old one until the TV restarts.',
 			'appIcon.names.midnight' => 'Midnight',
 			'appIcon.names.ember' => 'Ember',
 			'appIcon.names.paper' => 'Paper',
@@ -8169,7 +8529,7 @@ extension on Translations {
 			'auth.quickConnectWaiting' => 'Waiting for approval…',
 			'auth.quickConnectCancel' => 'Cancel',
 			'auth.quickConnectExpired' => 'Quick Connect expired. Try again.',
-			'auth.localDataRecoveryRequired' => 'Plezy could not safely recover local sign-in and pending playback data. Please sign in again.',
+			'auth.localDataRecoveryRequired' => 'Narvia could not safely recover local sign-in and pending playback data. Please sign in again.',
 			'auth.pinCheckRejected' => 'The Plex PIN check was rejected',
 			'common.cancel' => 'Cancel',
 			'common.save' => 'Save',
@@ -8264,7 +8624,7 @@ extension on Translations {
 			'supporter.customTheme' => 'Custom theme',
 			'supporter.customThemeDescription' => 'Pick every color yourself',
 			'supporter.appIcons' => 'App icons',
-			'supporter.appIconsDescription' => 'Choose an alternate Plezy icon',
+			'supporter.appIconsDescription' => 'Choose an alternate Narvia icon',
 			'supporter.buy' => ({required Object price}) => 'Buy for ${price}',
 			'supporter.loadingPrice' => 'Loading price...',
 			'supporter.restore' => 'Restore Purchases',
@@ -8281,7 +8641,7 @@ extension on Translations {
 			'supporter.errors.restoreFailed' => 'Couldn\'t reach the store to restore your purchase. Try again.',
 			'supporter.errors.nothingToRestore' => 'No Theme & Icon Pack purchase was found for this store account.',
 			'settings.title' => 'Settings',
-			'settings.supportDeveloper' => 'Support Plezy',
+			'settings.supportDeveloper' => 'Support Narvia',
 			'settings.supportDeveloperDescription' => 'Donate via Liberapay to fund development',
 			'settings.language' => 'Language',
 			'settings.theme' => 'Theme',
@@ -8428,7 +8788,7 @@ extension on Translations {
 			'settings.importSettingsDescription' => 'Restore preferences from a file',
 			'settings.importSettingsConfirm' => 'This will replace your current settings. Continue?',
 			'settings.importSettingsSuccess' => 'Settings imported',
-			'settings.importSettingsInvalidFile' => 'This file isn\'t a valid Plezy settings export',
+			'settings.importSettingsInvalidFile' => 'This file isn\'t a valid Narvia settings export',
 			'settings.importSettingsNoUser' => 'Sign in before importing settings',
 			'settings.shortcutsReset' => 'Shortcuts reset to defaults',
 			'settings.resetShortcutsConfirm' => 'This will replace your custom shortcuts with the defaults. Continue?',
@@ -8565,7 +8925,7 @@ extension on Translations {
 			'settings.forceTvMode' => 'Force TV mode',
 			'settings.forceTvModeDescription' => 'Force TV layout. For devices that don\'t auto-detect. Requires restart.',
 			'settings.startInFullscreen' => 'Start in fullscreen',
-			'settings.startInFullscreenDescription' => 'Open Plezy in fullscreen mode at launch',
+			'settings.startInFullscreenDescription' => 'Open Narvia in fullscreen mode at launch',
 			'settings.exitFullscreenOnPlayerClose' => 'Exit fullscreen on player close',
 			'settings.exitFullscreenOnPlayerCloseDescription' => 'Automatically exit fullscreen when closing the video player',
 			'settings.autoHidePerformanceOverlay' => 'Auto-Hide Performance Overlay',
@@ -8615,7 +8975,7 @@ extension on Translations {
 			'settings.playerScopeGlobal' => 'Everywhere',
 			'settings.playerScopeLibrary' => 'Per library',
 			'settings.playerScopeTitle' => 'Per show or movie',
-			'settings.exportDialogTitle' => 'Export Plezy settings',
+			'settings.exportDialogTitle' => 'Export Narvia settings',
 			'themeEditor.builtIn' => 'Built-in',
 			'themeEditor.presets' => 'Presets',
 			'themeEditor.custom' => 'Custom',
@@ -8833,8 +9193,8 @@ extension on Translations {
 			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'This deletes all ${n} episode in it, and its file.', other: 'This deletes all ${n} episodes in it, and their files.', ), 
 			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'This item is stored as ${n} file, which will be deleted.', other: 'This item is stored across ${n} files, and all of them will be deleted.', ), 
 			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} other episode is stored in the same file and will be deleted too:', other: '${n} other episodes are stored in the same file and will be deleted too:', ), 
-			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Plezy could not check which files this will remove, so it may delete more than the item named above. Cancel and try again, or delete anyway.',
-			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Your server did not provide file details for this item, so Plezy cannot check which files this will remove. It may delete more than the item named above.',
+			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Narvia could not check which files this will remove, so it may delete more than the item named above. Cancel and try again, or delete anyway.',
+			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Your server did not provide file details for this item, so Narvia cannot check which files this will remove. It may delete more than the item named above.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Media item deleted successfully',
 			'mediaMenu.mediaFailedToDelete' => 'Failed to delete media item',
 			'mediaMenu.mediaDeletionDisabledOnServer' => 'Media deletion is turned off on this server. Turn on "Allow media deletion" in the server\'s Library settings.',
@@ -9086,7 +9446,7 @@ extension on Translations {
 			'mpvConfig.removeLine' => 'Remove line',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context and gpu-api are ignored on Linux: embedded video always renders through vo=libmpv on the video plane, and gpu-next (which compute shaders like ArtCNN need) cannot run embedded.',
 			'dialog.confirmAction' => 'Confirm Action',
-			'profiles.addPlezyProfile' => 'Add Plezy profile',
+			'profiles.addPlezyProfile' => 'Add Narvia profile',
 			'profiles.switchingProfile' => 'Switching profile…',
 			'profiles.deleteThisProfileTitle' => 'Delete this profile?',
 			'profiles.deleteThisProfileMessage' => ({required Object displayName}) => 'Remove ${displayName}. Connections aren\'t affected.',
@@ -9163,12 +9523,12 @@ extension on Translations {
 			'connections.accessDeniedMany' => ({required Object count}) => '${count} servers refused access for this account',
 			'connections.signInAgain' => 'Sign in again',
 			'connections.editMediaBrowserTitle' => ({required Object product}) => 'Edit ${product} connection',
-			'connections.editMediaBrowserIntro' => ({required Object serverName}) => 'Add or remove URLs for ${serverName}. Plezy will use the reachable URL with the lowest latency.',
+			'connections.editMediaBrowserIntro' => ({required Object serverName}) => 'Add or remove URLs for ${serverName}. Narvia will use the reachable URL with the lowest latency.',
 			'accountPreferences.sectionTitle' => 'Account preferences',
 			'accountPreferences.hubSubtitleSingle' => ({required Object account}) => 'Audio, subtitle and library options saved on ${account}',
 			'accountPreferences.hubSubtitleMultiple' => ({required Object count}) => 'Audio, subtitle and library options saved on ${count} accounts',
 			'accountPreferences.pickAccount' => 'Every account stores its own preferences. Pick the one to edit.',
-			'accountPreferences.storedOnAccount' => 'These options are saved on the account itself, so every app signed in to it uses them — including Plezy on your other devices.',
+			'accountPreferences.storedOnAccount' => 'These options are saved on the account itself, so every app signed in to it uses them — including Narvia on your other devices.',
 			'accountPreferences.noAccounts' => 'No accounts to configure',
 			'accountPreferences.noAccountsHint' => 'Sign in to Plex, or connect a Jellyfin or Emby server, and the preferences stored on that account show up here.',
 			'accountPreferences.unavailable' => 'Can\'t reach this account',
@@ -9402,9 +9762,9 @@ extension on Translations {
 			'logs.clearLogs' => 'Clear Logs',
 			'logs.copyLogs' => 'Copy Logs',
 			'logs.uploadLogs' => 'Upload Logs',
-			'startup.failedTitle' => 'Plezy could not start',
+			'startup.failedTitle' => 'Narvia could not start',
 			'startup.failedBody' => 'Something went wrong during startup. The details below identify what failed.',
-			'startup.failedBodyRepairable' => 'Plezy\'s saved settings file is damaged and has to be rebuilt before Plezy can start. Retrying will not help — choose Repair storage.',
+			'startup.failedBodyRepairable' => 'Narvia\'s saved settings file is damaged and has to be rebuilt before Narvia can start. Retrying will not help — choose Repair storage.',
 			'startup.phaseLabel' => 'Step',
 			'startup.showDetails' => 'Show details',
 			'startup.hideDetails' => 'Hide details',
@@ -9413,16 +9773,16 @@ extension on Translations {
 			'startup.uploadDetails' => 'Upload details',
 			'startup.repairStorage' => 'Repair storage',
 			'startup.repairTitle' => 'Repair stored data?',
-			'startup.repairBodyCommon' => 'Plezy\'s settings file is damaged and cannot be read. Repairing resets every setting to its default.',
+			'startup.repairBodyCommon' => 'Narvia\'s settings file is damaged and cannot be read. Repairing resets every setting to its default.',
 			'startup.repairBodyOneCredential' => 'One saved sign-in is damaged and cannot be read. Repairing removes just that one; your other settings are left alone.',
 			'startup.repairBodySignInsKept' => 'Your servers and profiles should stay signed in.',
 			'startup.repairBodySignInsLost' => 'The key protecting your saved sign-ins cannot be recovered from this file, so you will have to sign in to every server and profile again. Nothing on your media server is affected.',
-			'startup.repairBodySessionsUncertain' => 'Trackers (MAL, AniList, Simkl, Trakt) and Seerr are stored separately and may or may not survive. Plezy will tell you exactly what it kept.',
+			'startup.repairBodySessionsUncertain' => 'Trackers (MAL, AniList, Simkl, Trakt) and Seerr are stored separately and may or may not survive. Narvia will tell you exactly what it kept.',
 			'startup.repairConfirm' => 'Repair',
 			'startup.repairSucceeded' => 'Storage repaired',
 			'startup.repairNeedsRestart' => 'Storage repaired — restart required',
-			'startup.restartRequiredBody' => 'Your data was repaired, but Plezy has to start fresh before it can use it. Close Plezy and open it again.',
-			'startup.quitPlezy' => 'Quit Plezy',
+			'startup.restartRequiredBody' => 'Your data was repaired, but Narvia has to start fresh before it can use it. Close Narvia and open it again.',
+			'startup.quitPlezy' => 'Quit Narvia',
 			'startup.repairFailed' => 'Repair failed',
 			'startup.repairKeptSignIns' => 'Your servers and profiles are still signed in.',
 			'startup.repairLostSignIns' => 'The key protecting your saved sign-ins could not be recovered. You will have to sign in to every server and profile again.',
@@ -9431,7 +9791,7 @@ extension on Translations {
 			'startup.backupWarning' => 'It contains your sign-in credentials. Do not upload or share it.',
 			'startup.deleteBackup' => 'Delete copy',
 			'startup.backupDeleted' => 'Copy deleted.',
-			'startup.previousFailureTitle' => 'Plezy failed to start last time',
+			'startup.previousFailureTitle' => 'Narvia failed to start last time',
 			'licenses.relatedPackages' => 'Related Packages',
 			'licenses.license' => 'License',
 			'licenses.licenseNumber' => ({required Object number}) => 'License ${number}',
@@ -9777,7 +10137,7 @@ extension on Translations {
 			'watchTogether.codeCopied' => 'Room code copied',
 			'watchTogether.shareInvite' => 'Share Invite',
 			'watchTogether.inviteCopied' => 'Invite copied. Paste it into a message.',
-			'watchTogether.inviteMessage' => ({required Object code}) => 'Join my Watch Together room in Plezy: open Watch Together, choose Join Room and enter ${code}.',
+			'watchTogether.inviteMessage' => ({required Object code}) => 'Join my Watch Together room in Narvia: open Watch Together, choose Join Room and enter ${code}.',
 			'watchTogether.openSessionControls' => 'Open Watch Together session controls',
 			'watchTogether.reconnecting' => 'Reconnecting...',
 			'watchTogether.reconnectingDescription' => 'The connection dropped. You rejoin the room automatically.',
@@ -9803,7 +10163,7 @@ extension on Translations {
 			'watchTogether.chooseAnotherCopy' => 'Choose Another Copy',
 			'watchTogether.dontPlay' => 'Don\'t Play',
 			'watchTogether.unavailableTitle' => 'You don\'t have this video',
-			'watchTogether.unavailableDescription' => 'Plezy couldn\'t find it in your libraries. Pick a copy yourself or search again.',
+			'watchTogether.unavailableDescription' => 'Narvia couldn\'t find it in your libraries. Pick a copy yourself or search again.',
 			'watchTogether.chooseCopy' => 'Choose a Copy',
 			'watchTogether.searchAgain' => 'Search Again',
 			'watchTogether.noCandidates' => 'No copies found in your libraries.',
@@ -9895,7 +10255,7 @@ extension on Translations {
 			'watchTogether.errors.relayFull' => 'Watch Together is busy right now. Try again later.',
 			'watchTogether.errors.unreachable' => 'Couldn\'t reach the Watch Together relay. Check your connection.',
 			'watchTogether.errors.rateLimited' => 'Too many attempts. Wait a moment and try again.',
-			'watchTogether.errors.clientBlocked' => 'This version of Plezy can\'t use the relay. Update the app.',
+			'watchTogether.errors.clientBlocked' => 'This version of Narvia can\'t use the relay. Update the app.',
 			'watchTogether.errors.forbidden' => 'Only the host can do that.',
 			'watchTogether.errors.notInRoom' => 'You\'re not in a room.',
 			'watchTogether.errors.alreadyInRoom' => 'You\'re already in a room.',
@@ -9989,14 +10349,14 @@ extension on Translations {
 			'downloads.backgroundWarning.bannerAction' => 'Details',
 			'downloads.backgroundWarning.sheetTitle' => 'Background downloads are blocked',
 			'downloads.backgroundWarning.sheetTitleDegraded' => 'Background downloads may be limited',
-			'downloads.backgroundWarning.sheetIntro' => 'Android is preventing Plezy from downloading reliably in the background.',
-			'downloads.backgroundWarning.sheetIntroDegraded' => 'Your device is limiting when Plezy can download in the background.',
-			'downloads.backgroundWarning.reasonBackgroundRestricted' => 'Plezy\'s background usage is restricted. Set its battery or background usage to "Unrestricted".',
-			'downloads.backgroundWarning.reasonStandbyRestricted' => 'Android has put Plezy in a restricted standby state. Set its battery usage to "Unrestricted".',
+			'downloads.backgroundWarning.sheetIntro' => 'Android is preventing Narvia from downloading reliably in the background.',
+			'downloads.backgroundWarning.sheetIntroDegraded' => 'Your device is limiting when Narvia can download in the background.',
+			'downloads.backgroundWarning.reasonBackgroundRestricted' => 'Narvia\'s background usage is restricted. Set its battery or background usage to "Unrestricted".',
+			'downloads.backgroundWarning.reasonStandbyRestricted' => 'Android has put Narvia in a restricted standby state. Set its battery usage to "Unrestricted".',
 			'downloads.backgroundWarning.reasonDownloadChannelBlocked' => 'Download notifications are turned off, so progress and controls may be unavailable.',
 			'downloads.backgroundWarning.reasonNotificationsDisabled' => 'Notifications are turned off. On Android 13 or newer, they are required for long background downloads.',
 			'downloads.backgroundWarning.reasonDataSaver' => 'Data Saver is on, which blocks background downloads on mobile data. Downloads should still run on Wi-Fi.',
-			'downloads.backgroundWarning.reasonOemUnknown' => 'Downloads repeatedly stopped while Plezy was in the background. Check Plezy\'s battery or background usage settings.',
+			'downloads.backgroundWarning.reasonOemUnknown' => 'Downloads repeatedly stopped while Narvia was in the background. Check Narvia\'s battery or background usage settings.',
 			'downloads.backgroundWarning.openSettings' => 'Open settings',
 			'downloads.backgroundWarning.stillNotWorking' => 'Device-specific help',
 			'downloads.backgroundWarning.stillNotWorkingDescription' => 'See steps for your device, or send a log from Settings › View Logs if the issue continues.',
@@ -10060,19 +10420,19 @@ extension on Translations {
 			'companionRemote.session.stopServer' => 'Stop Server',
 			'companionRemote.session.minimize' => 'Minimize',
 			'companionRemote.session.manualAddressHint' => 'Manual connection address:',
-			'companionRemote.pairing.discoveryDescription' => 'Plezy devices with the same Plex account appear here',
+			'companionRemote.pairing.discoveryDescription' => 'Narvia devices with the same Plex account appear here',
 			'companionRemote.pairing.hostAddressHint' => '192.168.1.100:48632',
 			'companionRemote.pairing.connecting' => 'Connecting...',
 			'companionRemote.pairing.searchingForDevices' => 'Looking for devices...',
 			'companionRemote.pairing.noDevicesFound' => 'No devices found on your network',
-			'companionRemote.pairing.noDevicesHint' => 'Open Plezy on desktop and use the same Wi-Fi',
+			'companionRemote.pairing.noDevicesHint' => 'Open Narvia on desktop and use the same Wi-Fi',
 			'companionRemote.pairing.availableDevices' => 'Available Devices',
 			'companionRemote.pairing.manualConnection' => 'Manual Connection',
 			'companionRemote.pairing.cryptoInitFailed' => 'Couldn\'t start secure connection. Sign in to Plex first.',
 			'companionRemote.pairing.validationHostRequired' => 'Please enter host address',
 			'companionRemote.pairing.validationHostFormat' => 'Format must be IP:port (e.g., 192.168.1.100:48632)',
 			'companionRemote.pairing.connectionTimedOut' => 'Connection timed out. Use the same network on both devices.',
-			'companionRemote.pairing.sessionNotFound' => 'Device not found. Make sure Plezy is running on the host.',
+			'companionRemote.pairing.sessionNotFound' => 'Device not found. Make sure Narvia is running on the host.',
 			'companionRemote.pairing.authFailed' => 'Authentication failed. Both devices need the same Plex account.',
 			'companionRemote.pairing.failedToConnect' => ({required Object error}) => 'Failed to connect: ${error}',
 			'companionRemote.remote.disconnectConfirm' => 'Do you want to disconnect from the remote session?',
@@ -10301,11 +10661,11 @@ extension on Translations {
 			'trakt.connected' => 'Connected',
 			'trakt.connectedAs' => ({required Object username}) => 'Connected as @${username}',
 			'trakt.disconnectConfirm' => 'Disconnect Trakt account?',
-			'trakt.disconnectConfirmBody' => 'Plezy will stop sending events to Trakt. You can reconnect any time.',
+			'trakt.disconnectConfirmBody' => 'Narvia will stop sending events to Trakt. You can reconnect any time.',
 			'trakt.scrobble' => 'Real-time scrobbling',
 			'trakt.scrobbleDescription' => 'Send play, pause, and stop events to Trakt during playback.',
 			'trakt.watchedSync' => 'Sync watched status',
-			'trakt.watchedSyncDescription' => 'When you mark items as watched in Plezy, they are also marked as watched on Trakt.',
+			'trakt.watchedSyncDescription' => 'When you mark items as watched in Narvia, they are also marked as watched on Trakt.',
 			'seerr.title' => 'Seerr',
 			'seerr.connectTitle' => 'Connect Seerr',
 			'seerr.serverUrl' => 'Server URL',
@@ -10315,10 +10675,10 @@ extension on Translations {
 			'seerr.signInWithEmby' => 'Sign in with Emby',
 			'seerr.signInWithLocal' => 'Use a local account',
 			'seerr.email' => 'Email',
-			'seerr.noSignInMethods' => 'This Seerr instance offers no sign-in method Plezy supports.',
+			'seerr.noSignInMethods' => 'This Seerr instance offers no sign-in method Narvia supports.',
 			'seerr.instance' => 'Instance',
 			'seerr.disconnectConfirm' => 'Disconnect Seerr?',
-			'seerr.disconnectConfirmBody' => 'Plezy will forget this Seerr instance. Reconnect any time.',
+			'seerr.disconnectConfirmBody' => 'Narvia will forget this Seerr instance. Reconnect any time.',
 			'seerr.request' => 'Request',
 			'seerr.request4k' => 'Request in 4K',
 			'seerr.seasons' => 'Seasons',
@@ -10343,7 +10703,7 @@ extension on Translations {
 			'seerr.statusBlocklisted' => 'Blocklisted',
 			'seerr.couldNotReach' => ({required Object url, required Object error}) => 'Could not reach ${url}: ${error}',
 			'seerr.noInstanceAtUrl' => ({required Object url, required Object status}) => 'No Seerr instance at ${url} (HTTP ${status})',
-			'seerr.behindAuthProxy' => 'An authenticating reverse proxy (SSO or HTTP auth) answered instead of Seerr. Plezy cannot sign in through it: let Seerr\'s /api/v1 path bypass the proxy for this app, or use an address that reaches Seerr directly.',
+			'seerr.behindAuthProxy' => 'An authenticating reverse proxy (SSO or HTTP auth) answered instead of Seerr. Narvia cannot sign in through it: let Seerr\'s /api/v1 path bypass the proxy for this app, or use an address that reaches Seerr directly.',
 			'seerr.invalidUrl' => 'Enter a server address like https://seerr.example.com',
 			'seerr.quickConnectUnsupported' => 'This Seerr instance does not support Quick Connect. It needs Seerr 3.4 or newer.',
 			'seerr.notInitialized' => 'This Seerr instance has not completed first-run setup',
@@ -10364,7 +10724,7 @@ extension on Translations {
 			'services.scrobble' => 'Track progress automatically',
 			'services.scrobbleDescription' => 'Update your list when you finish an episode or movie.',
 			'services.disconnectConfirm' => ({required Object service}) => 'Disconnect ${service}?',
-			'services.disconnectConfirmBody' => ({required Object service}) => 'Plezy will stop updating ${service}. Reconnect any time.',
+			'services.disconnectConfirmBody' => ({required Object service}) => 'Narvia will stop updating ${service}. Reconnect any time.',
 			'services.connectFailed' => ({required Object service}) => 'Couldn\'t connect to ${service}. Try again.',
 			'services.names.mal' => 'MyAnimeList',
 			'services.names.anilist' => 'AniList',
@@ -10372,8 +10732,8 @@ extension on Translations {
 			'services.names.seerr' => 'Seerr',
 			'services.names.mdblist' => 'MDBList',
 			'services.simklReconnect.title' => 'Reconnect Simkl',
-			'services.simklReconnect.subtitle' => 'Simkl is retiring the sign-in method this connection uses. Reconnecting opens simkl.com to approve Plezy — Plezy never sees your password. Your watch history stays on Simkl.',
-			'services.deviceCode.title' => ({required Object service}) => 'Activate Plezy on ${service}',
+			'services.simklReconnect.subtitle' => 'Simkl is retiring the sign-in method this connection uses. Reconnecting opens simkl.com to approve Narvia — Narvia never sees your password. Your watch history stays on Simkl.',
+			'services.deviceCode.title' => ({required Object service}) => 'Activate Narvia on ${service}',
 			'services.deviceCode.instructions' => 'Scan the QR code, or visit the address below and enter this code:',
 			'services.deviceCode.openToActivate' => ({required Object service}) => 'Open ${service} to activate',
 			'services.deviceCode.copyCode' => 'Copy activation code',
@@ -10443,7 +10803,7 @@ extension on Translations {
 			'addServer.redirectDifferentHost' => ({required Object product}) => 'The server redirected to a different host. Enter the final ${product} URL directly.',
 			'addServer.redirectInsecure' => 'The server redirected from HTTPS to an insecure URL',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => 'The server redirected to an unsupported URL. Enter the final ${product} URL directly.',
-			'deepLinks.invalid' => 'This Plezy link isn\'t valid.',
+			'deepLinks.invalid' => 'This Narvia link isn\'t valid.',
 			'deepLinks.profileNotFound' => ({required Object profile}) => 'No profile matches "${profile}".',
 			'deepLinks.serverUnavailable' => 'Couldn\'t reach the server for this link.',
 			'deepLinks.notFound' => 'Couldn\'t find this title in your libraries.',
@@ -10460,6 +10820,95 @@ extension on Translations {
 			'deepLinks.openAsProfile' => ({required Object name}) => 'Open as ${name}',
 			'deepLinks.copy' => 'Copy',
 			'deepLinks.copied' => 'Link copied',
+			'fntv.status.title' => 'NAS transcode status',
+			'fntv.status.software' => 'Software',
+			'fntv.status.mode' => 'Processing',
+			'fntv.status.transcoded' => 'Transcoding',
+			'fntv.status.notTranscoded' => 'No re-encoding',
+			'fntv.status.video' => 'Video codec',
+			'fntv.status.audio' => 'Audio codec',
+			'fntv.status.decode' => 'Decode method',
+			'fntv.status.encode' => 'Encode method',
+			'fntv.status.rate' => 'Transcode rate',
+			'fntv.status.dropped' => 'Dropped frames',
+			'fntv.status.corrupted' => 'Corrupted frames',
+			'fntv.status.reasons' => 'Transcode reasons',
+			'fntv.status.unavailable' => 'Transcode status is not available.',
+			'fntv.status.reasonQuality' => 'Lower quality',
+			'fntv.status.reasonBurn' => 'Subtitle burn-in',
+			'fntv.status.reasonVtt' => 'WebVTT subtitle conversion',
+			'fntv.status.reasonVideo' => 'Video format',
+			'fntv.status.reasonAudio' => 'Audio format',
+			'fntv.status.reasonToneMapping' => 'Tone mapping',
+			'fntv.certificates.title' => 'Server certificate trust',
+			'fntv.certificates.confirmTitle' => 'Trust this server certificate?',
+			'fntv.certificates.warning' => 'Verify the SHA-256 fingerprint through a trusted channel before continuing. This exception applies only to this HTTPS host, port and certificate.',
+			'fntv.certificates.trust' => 'Trust certificate',
+			'fntv.certificates.inspect' => 'Inspect certificate',
+			'fntv.certificates.revoke' => 'Revoke trust',
+			'fntv.certificates.expired' => 'This certificate is outside its validity period. Update the server certificate before continuing.',
+			'fntv.certificates.systemTrusted' => 'The system already trusts this server certificate. No exception is needed.',
+			'fntv.certificates.empty' => 'No server certificate exceptions.',
+			'fntv.certificates.failed' => 'Could not inspect or update certificate trust.',
+			'fntv.historyError' => 'Could not read or update login history.',
+			'fntv.loginHistory' => 'Login history',
+			'fntv.name' => 'FN TV',
+			'fntv.filters.resolution' => 'Resolution',
+			'fntv.filters.dynamicRange' => 'Dynamic range',
+			'fntv.filters.audio' => 'Audio format',
+			'fntv.filters.region' => 'Region',
+			'fntv.filters.decade' => 'Decade',
+			'fntv.filters.recognition' => 'Identification status',
+			'fntv.filters.unwatched' => 'Unwatched',
+			'fntv.filters.watched' => 'Watched',
+			'fntv.sort.title' => 'Title',
+			'fntv.sort.added' => 'Date added',
+			'fntv.sort.year' => 'Release date',
+			'fntv.sort.rating' => 'Rating',
+			'fntv.serverAddress' => 'Server address',
+			'fntv.rememberPassword' => 'Remember password on this device',
+			'fntv.requiredField' => 'Enter a value',
+			'fntv.signInError' => 'Sign-in failed. Check the server address, username and password.',
+			'fntv.fnId' => 'FN ID or FN Connect address',
+			'fntv.accessCode' => 'Access code (optional)',
+			'fntv.subtitles.title' => 'Manage FN TV subtitles',
+			'fntv.subtitles.nasFiles' => 'Add NAS subtitles',
+			'fntv.subtitles.localFiles' => 'Upload local subtitles',
+			'fntv.subtitles.similar' => 'Download similar subtitles for other episodes',
+			'fntv.subtitles.similarQueued' => 'Similar subtitle download task queued',
+			'fntv.subtitles.confirmDelete' => 'Delete this external subtitle from the NAS?',
+			'fntv.subtitles.selectionLimit' => 'Select up to 20 subtitle files.',
+			'fntv.subtitles.cannotReadFile' => 'Cannot read the selected subtitle file.',
+			'fntv.manage.refreshMetadata' => 'Refresh metadata',
+			'fntv.manage.reidentify' => 'Identify again',
+			'fntv.manage.removeOnly' => 'Remove from library',
+			'fntv.manage.removeWarning' => ({required Object title}) => 'Remove "${title}" and its child items from the library? Files on the NAS will be kept.',
+			'fntv.manage.deleteFiles' => 'Remove and delete files',
+			'fntv.manage.deleteWarning' => 'This permanently deletes the item and its associated files on the NAS. A folder, show or season includes its children.',
+			'fntv.manage.completed' => 'Request accepted',
+			'fntv.liveSources' => 'Playback sources',
+			'fntv.skip.title' => 'Skip opening and ending',
+			'fntv.skip.opening' => 'Opening',
+			'fntv.skip.ending' => 'Ending',
+			'fntv.skip.seconds' => ({required Object value}) => '${value} seconds',
+			'fntv.skip.scope' => 'These timings are saved on the server for the returned item, season or show configuration.',
+			'fntv.skip.usePosition' => 'Use current playback position',
+			'fntv.skip.useRemaining' => 'Use remaining playback time',
+			'fntv.skip.reset' => 'Reset both to zero',
+			'fntv.skip.unavailable' => 'The server did not return a configuration target for this item.',
+			'fntv.transcode.customQuality' => 'NAS custom quality',
+			'fntv.transcode.customQualityDescription' => 'Choose a resolution and bitrate provided by the NAS. Choosing a standard preset exits custom mode.',
+			'fntv.transcode.noQualities' => 'This media has no advertised NAS quality profiles.',
+			'fntv.transcode.nasProxy' => 'Use NAS proxy for this cloud provider',
+			'fntv.transcode.nasProxyDescription' => 'Off uses the provider source. This preference is saved separately for each account and cloud provider.',
+			'fntv.transcode.title' => 'FN TV transcoding',
+			'fntv.transcode.h264' => 'Force H.264',
+			'fntv.transcode.sdr' => 'Force SDR color',
+			'fntv.transcode.description' => 'Save for this FN TV account on this device and restart at the current position. Either option uses NAS transcoding.',
+			'fntv.transcode.failed' => 'Playback did not restart. The previous options have been restored.',
+			'fntv.browserSignIn' => 'Authorize with fnOS',
+			'fntv.browserDescription' => 'Use the fnOS address or FN Connect entry. Sign in and authorize FN TV in a private browser window.',
+			'fntv.browserUnavailable' => 'The authorization page could not load. Check the fnOS address and access code, then retry.',
 			_ => null,
 		};
 	}

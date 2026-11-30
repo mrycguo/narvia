@@ -8,6 +8,9 @@ import '../media/media_source_info.dart';
 import '../utils/app_logger.dart';
 import '../utils/plex_cache_parser.dart';
 import 'api_cache.dart';
+import 'fntv/fntv_api_cache.dart';
+import 'fntv/fntv_media_info_mapper.dart';
+import 'fntv/fntv_playback_service.dart';
 import 'jellyfin_api_cache.dart';
 import 'jellyfin_cache_resolver.dart';
 import 'jellyfin_media_info_mapper.dart';
@@ -27,6 +30,7 @@ class CachedPlaybackMetadataService {
   }) async {
     try {
       return await switch (backend) {
+        MediaBackend.fntv => _fetchFnTVMediaSourceInfo(cacheServerId, itemId, mediaIndex: mediaIndex),
         MediaBackend.plex => _fetchPlexMediaSourceInfo(
           ServerId(cacheServerId),
           itemId,
@@ -56,6 +60,7 @@ class CachedPlaybackMetadataService {
   }) async {
     try {
       return await switch (backend) {
+        MediaBackend.fntv => _fetchFnTVPlaybackExtras(cacheServerId, itemId),
         MediaBackend.plex => _fetchPlexPlaybackExtras(
           ServerId(cacheServerId),
           itemId,
@@ -76,6 +81,19 @@ class CachedPlaybackMetadataService {
       appLogger.d('Cached playback extras unavailable for $cacheServerId:$itemId', error: e);
       return null;
     }
+  }
+
+  static Future<MediaSourceInfo?> _fetchFnTVMediaSourceInfo(String scope, String id, {required int mediaIndex}) async {
+    final data = await FnTVApiCache.instance.get(ServerId(scope), '/fntv/streams/$id');
+    if (data == null) return null;
+    // Offline callers substitute the local media URL; no credential or signed
+    // external URL is persisted in the neutral cache.
+    return FnTVMediaInfoMapper.source(data, baseUrl: '', videoUrl: '', mediaIndex: mediaIndex);
+  }
+
+  static Future<PlaybackExtras?> _fetchFnTVPlaybackExtras(String scope, String id) async {
+    final data = await FnTVApiCache.instance.get(ServerId(scope), '/fntv/skip/$id');
+    return data == null ? null : FnTVPlaybackService.extrasFromData(data);
   }
 
   static Future<MediaSourceInfo?> _fetchPlexMediaSourceInfo(

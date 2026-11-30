@@ -5,6 +5,7 @@ import 'package:http/io_client.dart';
 import 'package:win_http/win_http.dart';
 
 import 'app_logger.dart';
+import 'certificate_trust.dart';
 import 'happy_eyeballs.dart';
 import 'managed_http_client.dart';
 import 'media_server_timeouts.dart';
@@ -40,6 +41,7 @@ void _logPlatformClient(String platform, String client) {
 /// does, costs a handshake only after a lull, never inside a fan-out.
 ManagedHttpClient _createIoClient(String debugLabel, Duration connectTimeout) {
   final httpClient = HttpClient()
+    ..badCertificateCallback = CertificateTrust.acceptsServerCertificate
     ..connectionTimeout = connectTimeout
     ..maxConnectionsPerHost = 12
     ..idleTimeout = const Duration(seconds: 15)
@@ -71,7 +73,7 @@ http.Client createPlatformClient({Duration connectTimeout = MediaServerTimeouts.
         WinHttpClientConfiguration(connectTimeout: connectTimeout, receiveTimeout: Duration.zero),
       );
       _logPlatformClient('windows', 'WinHttpClient');
-      return ManagedHttpClient(client, debugLabel: 'WinHttpClient');
+      return ManagedHttpClient(_CertificateAwareWindowsClient(client, connectTimeout), debugLabel: 'WinHttpClient');
     } catch (e, st) {
       appLogger.w('WinHttpClient init failed, falling back to IOClient', error: e, stackTrace: st);
       _logPlatformClient('windows', 'IOClient (fallback)');
@@ -80,4 +82,28 @@ http.Client createPlatformClient({Duration connectTimeout = MediaServerTimeouts.
   }
   _logPlatformClient(Platform.operatingSystem, 'IOClient');
   return _createIoClient('IOClient', connectTimeout);
+}
+
+/// Schannel remains the default; only explicitly pinned server origins use the
+/// Dart TLS callback. Other backends and Windows system-proxy handling stay on
+/// the original transport.
+class _CertificateAwareWindowsClient extends http.BaseClient {
+  _CertificateAwareWindowsClient(this._system, this._connectTimeout);
+  final http.Client _system;
+  final Duration _connectTimeout;
+  http.Client? _pinned;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    if (CertificateTrust.hasServerPin(request.url)) {
+      return (_pinned ??= _createIoClient('Pinned server IOClient', _connectTimeout)).send(request);
+    }
+    return _system.send(request);
+  }
+
+  @override
+  void close() {
+    _pinned?.close();
+    _system.close();
+  }
 }

@@ -66,6 +66,15 @@ AccountPreferenceResolution resolveAccountPreferenceAccounts({
         ),
         connection: connection,
       ),
+      FnTVConnection() => AccountPreferenceAccount(
+        target: AccountPreferenceTarget(
+          ref: AccountRef.fntv(connectionId: connection.id),
+          label: connection.displayLabel,
+          subtitle: connection.displaySubtitle,
+          isDefaultConnection: row.isDefault,
+        ),
+        connection: connection,
+      ),
       PlexAccountConnection() => _resolvePlexAccount(
         profile: profile,
         isPlexHomeProfile: isPlexHomeProfile,

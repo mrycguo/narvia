@@ -120,6 +120,14 @@ LiveTvServerInfo? liveTvServerInfoForChannel(MultiServerProvider multiServer, Li
   if (serverId == null) return multiServer.liveTvServers.firstOrNull;
 
   final dvrKey = channel.liveDvrKey;
+  // A channel returned by FN TV's library API is already configured. Its
+  // first library launch need not wait for the home screen's live-TV probe.
+  if (dvrKey == MediaBackend.fntv.id) {
+    final client = multiServer.getClientForServer(ServerId(serverId));
+    if (client?.backend == MediaBackend.fntv && multiServer.onlineServerIds.contains(serverId)) {
+      return LiveTvServerInfo(serverId: serverId, dvrKey: MediaBackend.fntv.id);
+    }
+  }
   if (dvrKey != null) {
     return multiServer.liveTvServers.where((s) => s.serverId == serverId && s.dvrKey == dvrKey).firstOrNull;
   }

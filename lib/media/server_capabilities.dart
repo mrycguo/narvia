@@ -156,6 +156,17 @@ class ServerCapabilities {
     libraryChangeEvents: true,
   );
 
+  /// FN TV capabilities implemented by its dedicated adapter. The protocol
+  /// has IPTV but no DVR and does not offer music mixes or numeric user ratings.
+  static const ServerCapabilities fntv = ServerCapabilities(
+    liveTv: true,
+    videoTranscoding: true,
+    userFavorites: true,
+    continueWatchingRemoval: true,
+    externalSubtitleSearch: true,
+    folderGrouping: true,
+  );
+
   /// Every flag here is fixed per backend *kind* except [videoTranscoding],
   /// which Plex probes per server (`PlexClient.capabilities`) — so that is the
   /// only override this type needs. Widen the parameter list if another flag

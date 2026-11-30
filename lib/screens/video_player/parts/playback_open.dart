@@ -1,5 +1,7 @@
 part of '../../video_player_screen.dart';
 
+final _fnTlsDefaults = Expando<({String verify, String caFile})>('FN TLS defaults');
+
 /// Outcome of the pre-open display negotiation for one open: which
 /// pre-switch ran (ExoPlayer only), whether playback must open paused behind
 /// a startup gate, and which post-open follow-up releases it.
@@ -894,6 +896,24 @@ extension _VideoPlayerOpenMethods on VideoPlayerScreenState {
       isTranscoding: isTranscoding,
       selectedVersion: selectedVersion,
     );
+    if (!shouldContinue()) return const _MediaOpenResult(didOpen: false);
+
+    final uri = Uri.parse(videoUrl);
+    final fnHttps = widget.metadata.backend == MediaBackend.fntv && uri.scheme == 'https';
+    final caFile = fnHttps ? await FnTVCertificateStore.caFileFor(uri) : null;
+    if (!shouldContinue()) return const _MediaOpenResult(didOpen: false);
+    if (fnHttps) {
+      final original = _fnTlsDefaults[player] ??= (
+        verify: await player.getProperty('tls-verify') ?? 'yes',
+        caFile: await player.getProperty('tls-ca-file') ?? '',
+      );
+      await player.setProperty('tls-ca-file', caFile ?? original.caFile);
+      await player.setProperty('tls-verify', 'yes');
+    } else if (_fnTlsDefaults[player] case final original?) {
+      await player.setProperty('tls-ca-file', original.caFile);
+      await player.setProperty('tls-verify', original.verify);
+      _fnTlsDefaults[player] = null;
+    }
     if (!shouldContinue()) return const _MediaOpenResult(didOpen: false);
 
     final media = Media(videoUrl, start: timing.mediaStart, headers: headers);

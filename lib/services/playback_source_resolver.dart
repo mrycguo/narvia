@@ -4,6 +4,8 @@ import '../media/media_backend.dart';
 import '../media/media_kind.dart';
 import '../media/media_server_client.dart';
 import 'multi_server_manager.dart';
+import 'fntv/fntv_playback_preferences.dart';
+import 'fntv/fntv_client.dart';
 import 'playback_context.dart';
 import 'playback_initialization_service.dart';
 
@@ -25,10 +27,25 @@ class PlaybackSourceResolver {
   }) async {
     final metadata = options.metadata;
     final reportingClient = _playbackClient(serverIdOrNull(metadata.serverId), offlineLibraryMode: offlineLibraryMode);
+    final fnPreferences = reportingClient?.backend == MediaBackend.fntv
+        ? FnTVPlaybackPreferences.read(reportingClient!.serverId)
+        : const FnTVPlaybackPreferences();
+    int? cloudProvider;
+    if (reportingClient is FnTVClient && fnPreferences.nasProxyProviders.isNotEmpty && !offlineLibraryMode) {
+      final cached = await reportingClient.cache.get(reportingClient.serverId, '/fntv/streams/${metadata.id}');
+      final provider = cached?['cloud_storage_type'];
+      if (provider is num) cloudProvider = provider.toInt();
+    }
+    final requiresFnTranscode =
+        fnPreferences.forceH264 ||
+        fnPreferences.forceSdr ||
+        fnPreferences.customQuality != null ||
+        fnPreferences.useNasProxy(cloudProvider);
     final service = PlaybackInitializationService(client: reportingClient, database: database);
     final result = await service.getPlaybackData(
       options,
-      preferOffline: offlineLibraryMode || options.qualityPreset.isOriginal || downloadOutranksQuality,
+      preferOffline:
+          offlineLibraryMode || (!requiresFnTranscode && (options.qualityPreset.isOriginal || downloadOutranksQuality)),
       requireOffline: offlineLibraryMode,
     );
 
@@ -52,6 +69,7 @@ class PlaybackSourceResolver {
         client: reportingClient,
         sourceKind: sourceKind,
         sessionIdentifier: options.sessionIdentifier,
+        resourceUrl: result.videoUrl,
         trackStreamUrl: metadata.kind == MediaKind.track ? result.videoUrl : null,
       ),
     );
@@ -68,10 +86,11 @@ class PlaybackSourceResolver {
     required PlaybackSourceKind sourceKind,
     String? sessionIdentifier,
     String? trackStreamUrl,
+    String? resourceUrl,
   }) {
     if (client == null || sourceKind == PlaybackSourceKind.localFile) return null;
 
-    final headers = Map<String, String>.from(client.streamHeaders);
+    final headers = Map<String, String>.from(client.streamHeadersFor(resourceUrl ?? ''));
     if (client.backend == MediaBackend.plex &&
         sessionIdentifier != null &&
         Uri.tryParse(trackStreamUrl ?? '')?.queryParameters['X-Plex-Session-Identifier'] != sessionIdentifier) {

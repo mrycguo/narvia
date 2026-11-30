@@ -11,6 +11,7 @@ from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent / "fetch_linux_libmpv.py"
 HAS_ZSTD = shutil.which("zstd") is not None
+HAS_DPKG = shutil.which("dpkg-deb") is not None
 
 
 class FetchLinuxLibmpvTest(unittest.TestCase):
@@ -53,9 +54,9 @@ class FetchLinuxLibmpvTest(unittest.TestCase):
         )
         return lock
 
-    def _run(self, lock: Path, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    def _run(self, lock: Path, env: dict[str, str] | None = None, extra_args: list[str] | None = None) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            [sys.executable, str(SCRIPT), "--lock", str(lock), "--dest", str(self.dest)],
+            [sys.executable, str(SCRIPT), "--lock", str(lock), "--dest", str(self.dest), *(extra_args or [])],
             check=False,
             capture_output=True,
             text=True,
@@ -96,6 +97,58 @@ class FetchLinuxLibmpvTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(f"no linux asset for {platform.machine()!r}", result.stderr)
         self.assertIn("not-this-machine", result.stderr)
+        self.assertFalse(self.dest.exists())
+
+    def _compatibility_lock(self, checksum: str | None = None) -> Path:
+        package = self.root / "compat-package"
+        (package / "DEBIAN").mkdir(parents=True)
+        (package / "DEBIAN/control").write_text(
+            "Package: libdisplay-info1\nVersion: 0.1.1-2build1\n"
+            "Architecture: all\nMaintainer: Test <test@example.invalid>\n"
+            "Description: Local compatibility test fixture\n",
+            encoding="utf-8",
+        )
+        library = package / "usr/lib/test/libdisplay-info.so.0.1.1"
+        library.parent.mkdir(parents=True)
+        library.write_bytes(b"test ABI 1 library")
+        notice = package / "usr/share/doc/libdisplay-info1/copyright"
+        notice.parent.mkdir(parents=True)
+        notice.write_text("Test copyright notice", encoding="utf-8")
+        archive = self.root / "compat.deb"
+        subprocess.run(["dpkg-deb", "--build", "--root-owner-group", str(package), str(archive)],
+                       check=True, capture_output=True)
+        lock = self.root / "compat.json"
+        lock.write_text(json.dumps({
+            "formatVersion": 1,
+            "package": "libdisplay-info1",
+            "assets": {platform.machine(): {
+                "url": archive.as_uri(),
+                "sha256": checksum or hashlib.sha256(archive.read_bytes()).hexdigest(),
+            }},
+        }), encoding="utf-8")
+        return lock
+
+    @unittest.skipUnless(HAS_ZSTD and HAS_DPKG, "zstd and dpkg-deb required")
+    def test_compatibility_library_and_notice_are_bundled(self) -> None:
+        compatibility = self._compatibility_lock()
+        result = self._run(self._write_lock(self._digest()),
+                           extra_args=["--compat-lock", str(compatibility)])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        soname = self.dest / "lib/libdisplay-info.so.1"
+        self.assertTrue(soname.is_symlink())
+        self.assertEqual(soname.read_bytes(), b"test ABI 1 library")
+        self.assertEqual(
+            (self.dest / "share/licenses/libdisplay-info1/copyright").read_text(),
+            "Test copyright notice",
+        )
+
+    @unittest.skipUnless(HAS_ZSTD and HAS_DPKG, "zstd and dpkg-deb required")
+    def test_invalid_compatibility_checksum_leaves_prefix_untouched(self) -> None:
+        compatibility = self._compatibility_lock("0" * 64)
+        result = self._run(self._write_lock(self._digest()),
+                           extra_args=["--compat-lock", str(compatibility)])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("does not match locked", result.stderr)
         self.assertFalse(self.dest.exists())
 
     def test_missing_zstd_fails_before_fetching(self) -> None:

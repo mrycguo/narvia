@@ -16,6 +16,8 @@ import '../profiles/profile_connection_registry.dart';
 import '../services/account_preferences_accounts.dart';
 import '../services/account_preferences_repository.dart';
 import '../services/jellyfin_client.dart';
+import '../services/fntv/fntv_client.dart';
+import '../services/fntv/fntv_account_preferences_source.dart';
 import '../services/media_browser_account_preferences_source.dart';
 import '../services/multi_server_manager.dart';
 import '../services/plex_account_preferences_source.dart';
@@ -433,6 +435,17 @@ class AccountPreferencesController extends ChangeNotifier with DisposableChangeN
           return null;
         }
         return MediaBrowserAccountPreferencesSource(client);
+      case MediaBackend.fntv:
+        final connection = selected.connection;
+        if (connection is! FnTVConnection) return null;
+        final client = _serverManager?.getClientByScope(connection.scopedServerId);
+        if (client is! FnTVClient ||
+            client.connection.accessToken != connection.accessToken ||
+            client.connection.deviceId != connection.deviceId ||
+            client.connection.cookie != connection.cookie) {
+          return null;
+        }
+        return FnTVAccountPreferencesSource(client.transport);
       case MediaBackend.plex:
         final token = selected.plexToken;
         if (token == null || token.isEmpty) return null;

@@ -93,6 +93,7 @@ class TranslationsHu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$seerr$hu seerr = _Translations$seerr$hu._(_root);
 	@override late final _Translations$services$hu services = _Translations$services$hu._(_root);
 	@override late final _Translations$addServer$hu addServer = _Translations$addServer$hu._(_root);
+	@override late final _Translations$fntv$hu fntv = _Translations$fntv$hu._(_root);
 }
 
 // Path: app
@@ -102,7 +103,7 @@ class _Translations$app$hu extends Translations$app$en {
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Plezy';
+	@override String get title => 'Narvia';
 }
 
 // Path: appIcon
@@ -118,8 +119,8 @@ class _Translations$appIcon$hu extends Translations$appIcon$en {
 	@override String get locked => 'A Téma- és ikoncsomag része';
 	@override String get lockedHint => 'Az alternatív ikonok a Téma- és ikoncsomag részei.';
 	@override String get changeFailed => 'Nem sikerült módosítani az alkalmazásikont';
-	@override String get launcherHint => 'Az új ikon azután jelenik meg a kezdőképernyőn, hogy kiléptél a Plezyből.';
-	@override String get tvLauncherHint => 'Az új banner azután jelenik meg, hogy kiléptél a Plezyből. Az Android TV a TV újraindításáig még a régit is mutathatja.';
+	@override String get launcherHint => 'Az új ikon azután jelenik meg a kezdőképernyőn, hogy kiléptél a Narviaből.';
+	@override String get tvLauncherHint => 'Az új banner azután jelenik meg, hogy kiléptél a Narviaből. Az Android TV a TV újraindításáig még a régit is mutathatja.';
 	@override late final _Translations$appIcon$names$hu names = _Translations$appIcon$names$hu._(_root);
 }
 
@@ -145,7 +146,7 @@ class _Translations$auth$hu extends Translations$auth$en {
 	@override String get quickConnectWaiting => 'Várakozás a jóváhagyásra…';
 	@override String get quickConnectCancel => 'Mégse';
 	@override String get quickConnectExpired => 'A Quick Connect kód lejárt. Próbáld újra.';
-	@override String get localDataRecoveryRequired => 'A Plezy nem tudta biztonságosan helyreállítani a helyi bejelentkezés és a függőben lévő lejátszás adatait. Jelentkezz be újra.';
+	@override String get localDataRecoveryRequired => 'A Narvia nem tudta biztonságosan helyreállítani a helyi bejelentkezés és a függőben lévő lejátszás adatait. Jelentkezz be újra.';
 	@override String get pinCheckRejected => 'A Plex PIN ellenőrzését elutasították';
 }
 
@@ -253,7 +254,7 @@ class _Translations$supporter$hu extends Translations$supporter$en {
 	@override String get customTheme => 'Egyéni téma';
 	@override String get customThemeDescription => 'Minden színt te választasz ki';
 	@override String get appIcons => 'Alkalmazásikonok';
-	@override String get appIconsDescription => 'Válassz egy alternatív Plezy-ikont';
+	@override String get appIconsDescription => 'Válassz egy alternatív Narvia-ikont';
 	@override String buy({required Object price}) => 'Megvásárlás: ${price}';
 	@override String get loadingPrice => 'Ár betöltése...';
 	@override String get restore => 'Vásárlások visszaállítása';
@@ -274,7 +275,7 @@ class _Translations$settings$hu extends Translations$settings$en {
 
 	// Translations
 	@override String get title => 'Beállítások';
-	@override String get supportDeveloper => 'Plezy támogatása';
+	@override String get supportDeveloper => 'Narvia támogatása';
 	@override String get supportDeveloperDescription => 'A fejlesztés támogatása Liberapay-en keresztül';
 	@override String get language => 'Nyelv';
 	@override String get theme => 'Téma';
@@ -421,7 +422,7 @@ class _Translations$settings$hu extends Translations$settings$en {
 	@override String get importSettingsDescription => 'Beállítások visszaállítása fájlból';
 	@override String get importSettingsConfirm => 'Ez felülírja a jelenlegi beállításaidat. Folytatod?';
 	@override String get importSettingsSuccess => 'Beállítások importálva';
-	@override String get importSettingsInvalidFile => 'Ez a fájl nem érvényes Plezy-beállításexport';
+	@override String get importSettingsInvalidFile => 'Ez a fájl nem érvényes Narvia-beállításexport';
 	@override String get importSettingsNoUser => 'Jelentkezz be a beállítások importálása előtt';
 	@override String get shortcutsReset => 'A billentyűparancsok visszaálltak az alapértelmezettekre';
 	@override String get resetShortcutsConfirm => 'Ezzel az egyéni billentyűparancsaid helyére az alapértelmezettek kerülnek. Folytatod?';
@@ -558,7 +559,7 @@ class _Translations$settings$hu extends Translations$settings$en {
 	@override String get forceTvMode => 'TV-mód kényszerítése';
 	@override String get forceTvModeDescription => 'TV-elrendezés kényszerítése az automatikus felismeréssel nem rendelkező eszközökön. Újraindítást igényel.';
 	@override String get startInFullscreen => 'Indítás teljes képernyőn';
-	@override String get startInFullscreenDescription => 'A Plezy megnyitása teljes képernyős módban indításkor';
+	@override String get startInFullscreenDescription => 'A Narvia megnyitása teljes képernyős módban indításkor';
 	@override String get exitFullscreenOnPlayerClose => 'Kilépés a teljes képernyőből a lejátszó bezárásakor';
 	@override String get exitFullscreenOnPlayerCloseDescription => 'Automatikus kilépés a teljes képernyőből a videólejátszó bezárásakor';
 	@override String get autoHidePerformanceOverlay => 'Teljesítményadatok automatikus elrejtése';
@@ -608,7 +609,7 @@ class _Translations$settings$hu extends Translations$settings$en {
 	@override String get playerScopeGlobal => 'Mindenhol';
 	@override String get playerScopeLibrary => 'Könyvtáronként';
 	@override String get playerScopeTitle => 'Sorozatonként vagy filmenként';
-	@override String get exportDialogTitle => 'Plezy-beállítások exportálása';
+	@override String get exportDialogTitle => 'Narvia-beállítások exportálása';
 }
 
 // Path: themeEditor
@@ -843,8 +844,8 @@ class _Translations$mediaMenu$hu extends Translations$mediaMenu$en {
 		one: 'További ${n} epizód is ugyanabban a fájlban van, és szintén törlésre kerül:',
 		other: 'További ${n} epizód is ugyanabban a fájlban van, és szintén törlésre kerül:',
 	);
-	@override String get deleteScopeUnverifiedProbeFailed => 'A Plezy nem tudta ellenőrizni, mely fájlokat távolítja el ez, ezért a fent nevezett elemnél többet is törölhet. Szakítsa meg és próbálja újra, vagy töröljön mindenképp.';
-	@override String get deleteScopeUnverifiedNoFileInfo => 'A szerver nem szolgáltatott fájladatokat ehhez az elemhez, ezért a Plezy nem tudja ellenőrizni, mely fájlokat távolít el. A fent nevezett elemnél többet is törölhet.';
+	@override String get deleteScopeUnverifiedProbeFailed => 'A Narvia nem tudta ellenőrizni, mely fájlokat távolítja el ez, ezért a fent nevezett elemnél többet is törölhet. Szakítsa meg és próbálja újra, vagy töröljön mindenképp.';
+	@override String get deleteScopeUnverifiedNoFileInfo => 'A szerver nem szolgáltatott fájladatokat ehhez az elemhez, ezért a Narvia nem tudja ellenőrizni, mely fájlokat távolít el. A fent nevezett elemnél többet is törölhet.';
 	@override String get mediaDeletedSuccessfully => 'Médiaelem sikeresen törölve';
 	@override String get mediaFailedToDelete => 'Nem sikerült a médiaelem törlése';
 	@override String get rate => 'Értékelés';
@@ -1178,7 +1179,7 @@ class _Translations$profiles$hu extends Translations$profiles$en {
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
-	@override String get addPlezyProfile => 'Plezy profil hozzáadása';
+	@override String get addPlezyProfile => 'Narvia profil hozzáadása';
 	@override String get switchingProfile => 'Profilváltás…';
 	@override String get deleteThisProfileTitle => 'Törlöd ezt a profilt?';
 	@override String deleteThisProfileMessage({required Object displayName}) => '${displayName} eltávolítása. A kapcsolatokat nem érinti.';
@@ -1262,7 +1263,7 @@ class _Translations$connections$hu extends Translations$connections$en {
 	@override String accessDeniedMany({required Object count}) => '${count} szerver megtagadta a hozzáférést ettől a fióktól';
 	@override String get signInAgain => 'Bejelentkezés újra';
 	@override String editMediaBrowserTitle({required Object product}) => 'A(z) ${product} kapcsolat szerkesztése';
-	@override String editMediaBrowserIntro({required Object serverName}) => 'Adjon hozzá vagy távolítson el URL-eket a(z) ${serverName} esetén. A Plezy a legkisebb késleltetésű, elérhető URL-t fogja használni.';
+	@override String editMediaBrowserIntro({required Object serverName}) => 'Adjon hozzá vagy távolítson el URL-eket a(z) ${serverName} esetén. A Narvia a legkisebb késleltetésű, elérhető URL-t fogja használni.';
 }
 
 // Path: accountPreferences
@@ -1276,7 +1277,7 @@ class _Translations$accountPreferences$hu extends Translations$accountPreference
 	@override String hubSubtitleSingle({required Object account}) => 'Hang-, felirat- és könyvtárbeállítások mentve a(z) ${account} fiókra';
 	@override String hubSubtitleMultiple({required Object count}) => 'Hang-, felirat- és könyvtárbeállítások mentve ${count} fiókra';
 	@override String get pickAccount => 'Minden fiók a saját beállításait tárolja. Válaszd ki a szerkesztendőt.';
-	@override String get storedOnAccount => 'Ezek a beállítások magán a fiókon tárolódnak, így minden bejelentkezett alkalmazás használja őket — beleértve a Plezyt a többi eszközödön.';
+	@override String get storedOnAccount => 'Ezek a beállítások magán a fiókon tárolódnak, így minden bejelentkezett alkalmazás használja őket — beleértve a Narviat a többi eszközödön.';
 	@override String get noAccounts => 'Nincs beállítható fiók';
 	@override String get noAccountsHint => 'Jelentkezz be a Plexbe, vagy csatlakoztass egy Jellyfin- vagy Emby-szervert, és az azon a fiókon tárolt beállítások itt jelennek meg.';
 	@override String get unavailable => 'Ez a fiók nem érhető el';
@@ -1488,9 +1489,9 @@ class _Translations$startup$hu extends Translations$startup$en {
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
-	@override String get failedTitle => 'A Plezy nem tudott elindulni';
+	@override String get failedTitle => 'A Narvia nem tudott elindulni';
 	@override String get failedBody => 'Valami hiba történt az indítás során. Az alábbi részletek mutatják, mi hibázott.';
-	@override String get failedBodyRepairable => 'A Plezy mentett beállításfájlja sérült, és újra kell építeni, mielőtt a Plezy elindulhatna. Az újrapróbálkozás nem segít – válassza a Tárhely javítása lehetőséget.';
+	@override String get failedBodyRepairable => 'A Narvia mentett beállításfájlja sérült, és újra kell építeni, mielőtt a Narvia elindulhatna. Az újrapróbálkozás nem segít – válassza a Tárhely javítása lehetőséget.';
 	@override String get phaseLabel => 'Lépés';
 	@override String get showDetails => 'Részletek megjelenítése';
 	@override String get hideDetails => 'Részletek elrejtése';
@@ -1499,16 +1500,16 @@ class _Translations$startup$hu extends Translations$startup$en {
 	@override String get uploadDetails => 'Részletek feltöltése';
 	@override String get repairStorage => 'Tárhely javítása';
 	@override String get repairTitle => 'Javítsuk a tárolt adatokat?';
-	@override String get repairBodyCommon => 'A Plezy beállításfájlja sérült, és nem olvasható. A javítás minden beállítást visszaállít az alapértelmezettre.';
+	@override String get repairBodyCommon => 'A Narvia beállításfájlja sérült, és nem olvasható. A javítás minden beállítást visszaállít az alapértelmezettre.';
 	@override String get repairBodyOneCredential => 'Egy mentett bejelentkezés sérült, és nem olvasható. A javítás csak azt távolítja el; a többi beállítása érintetlen marad.';
 	@override String get repairBodySignInsKept => 'A szervereinek és profiljainak bejelentkezve kell maradniuk.';
 	@override String get repairBodySignInsLost => 'A mentett bejelentkezéseket védő kulcs nem nyerhető vissza ebből a fájlból, ezért minden szerverre és profilba újra be kell jelentkeznie. A médiaszerveren semmi nem érintett.';
-	@override String get repairBodySessionsUncertain => 'A nyomkövetők (MAL, AniList, Simkl, Trakt) és a Seerr külön vannak tárolva, és megmaradhatnak vagy nem. A Plezy pontosan megmondja, mit őrzött meg.';
+	@override String get repairBodySessionsUncertain => 'A nyomkövetők (MAL, AniList, Simkl, Trakt) és a Seerr külön vannak tárolva, és megmaradhatnak vagy nem. A Narvia pontosan megmondja, mit őrzött meg.';
 	@override String get repairConfirm => 'Javítás';
 	@override String get repairSucceeded => 'A tárhely javítva';
 	@override String get repairNeedsRestart => 'A tárhely javítva – újraindítás szükséges';
-	@override String get restartRequiredBody => 'Az adatait kijavítottuk, de a Plezy-nek frissen kell elindulnia, mielőtt használhatná. Zárja be a Plezy-t, és nyissa meg újra.';
-	@override String get quitPlezy => 'Kilépés a Plezy-ből';
+	@override String get restartRequiredBody => 'Az adatait kijavítottuk, de a Narvia-nek frissen kell elindulnia, mielőtt használhatná. Zárja be a Narvia-t, és nyissa meg újra.';
+	@override String get quitPlezy => 'Kilépés a Narvia-ből';
 	@override String get repairFailed => 'A javítás nem sikerült';
 	@override String get repairKeptSignIns => 'A szerverei és profiljai továbbra is be vannak jelentkezve.';
 	@override String get repairLostSignIns => 'A mentett bejelentkezéseket védő kulcs nem volt visszanyerhető. Minden szerverre és profilba újra be kell jelentkeznie.';
@@ -1517,7 +1518,7 @@ class _Translations$startup$hu extends Translations$startup$en {
 	@override String get backupWarning => 'Bejelentkezési adatait tartalmazza. Ne töltse fel és ne ossza meg.';
 	@override String get deleteBackup => 'Másolat törlése';
 	@override String get backupDeleted => 'A másolat törölve.';
-	@override String get previousFailureTitle => 'A Plezy legutóbb nem tudott elindulni';
+	@override String get previousFailureTitle => 'A Narvia legutóbb nem tudott elindulni';
 }
 
 // Path: licenses
@@ -1823,7 +1824,7 @@ class _Translations$watchTogether$hu extends Translations$watchTogether$en {
 	@override String get codeCopied => 'Szobakód másolva';
 	@override String get shareInvite => 'Meghívó megosztása';
 	@override String get inviteCopied => 'Meghívó másolva. Illeszd be egy üzenetbe.';
-	@override String inviteMessage({required Object code}) => 'Csatlakozz a Watch Together-szobámhoz a Plezyben: nyisd meg a Watch Together (Közös nézés) menüt, válaszd a Csatlakozás szobához lehetőséget, és írd be ezt a kódot: ${code}.';
+	@override String inviteMessage({required Object code}) => 'Csatlakozz a Watch Together-szobámhoz a Narviaben: nyisd meg a Watch Together (Közös nézés) menüt, válaszd a Csatlakozás szobához lehetőséget, és írd be ezt a kódot: ${code}.';
 	@override String get openSessionControls => 'Watch Together munkamenet-vezérlők megnyitása';
 	@override String get reconnecting => 'Újracsatlakozás...';
 	@override String get reconnectingDescription => 'Megszakadt a kapcsolat. Automatikusan visszacsatlakozol a szobához.';
@@ -1849,7 +1850,7 @@ class _Translations$watchTogether$hu extends Translations$watchTogether$en {
 	@override String get chooseAnotherCopy => 'Másik példány választása';
 	@override String get dontPlay => 'Ne játszd le';
 	@override String get unavailableTitle => 'Ez a videó nincs meg neked';
-	@override String get unavailableDescription => 'A Plezy nem találta meg a könyvtáraidban. Válassz ki magad egy példányt, vagy keress újra.';
+	@override String get unavailableDescription => 'A Narvia nem találta meg a könyvtáraidban. Válassz ki magad egy példányt, vagy keress újra.';
 	@override String get chooseCopy => 'Példány választása';
 	@override String get searchAgain => 'Keresés újra';
 	@override String get noCandidates => 'Nem található példány a könyvtáraidban.';
@@ -2312,11 +2313,11 @@ class _Translations$trakt$hu extends Translations$trakt$en {
 	@override String get connected => 'Csatlakoztatva';
 	@override String connectedAs({required Object username}) => '@${username} néven csatlakoztatva';
 	@override String get disconnectConfirm => 'Leválasztod a Trakt-fiókot?';
-	@override String get disconnectConfirmBody => 'A Plezy nem küld több eseményt a Traktnak. Bármikor újracsatlakozhatsz.';
+	@override String get disconnectConfirmBody => 'A Narvia nem küld több eseményt a Traktnak. Bármikor újracsatlakozhatsz.';
 	@override String get scrobble => 'Valós idejű scrobbling';
 	@override String get scrobbleDescription => 'Lejátszási, szüneteltetési és leállítási események küldése a Traktnak lejátszás közben.';
 	@override String get watchedSync => 'Megtekintési állapot szinkronizálása';
-	@override String get watchedSyncDescription => 'Ha egy elemet megtekintettként jelölsz meg a Plezyben, a Trakt is megtekintettként jelöli.';
+	@override String get watchedSyncDescription => 'Ha egy elemet megtekintettként jelölsz meg a Narviaben, a Trakt is megtekintettként jelöli.';
 }
 
 // Path: seerr
@@ -2335,10 +2336,10 @@ class _Translations$seerr$hu extends Translations$seerr$en {
 	@override String get signInWithEmby => 'Bejelentkezés Emby-vel';
 	@override String get signInWithLocal => 'Helyi fiók használata';
 	@override String get email => 'E-mail';
-	@override String get noSignInMethods => 'Ez a Seerr példány nem kínál olyan bejelentkezési módot, amit a Plezy támogat.';
+	@override String get noSignInMethods => 'Ez a Seerr példány nem kínál olyan bejelentkezési módot, amit a Narvia támogat.';
 	@override String get instance => 'Példány';
 	@override String get disconnectConfirm => 'Leválasztod a Seerr-kapcsolatot?';
-	@override String get disconnectConfirmBody => 'A Plezy elfelejti ezt a Seerr példányt. Bármikor újracsatlakozhatsz.';
+	@override String get disconnectConfirmBody => 'A Narvia elfelejti ezt a Seerr példányt. Bármikor újracsatlakozhatsz.';
 	@override String get request => 'Igénylés';
 	@override String get request4k => 'Igénylés 4K-ban';
 	@override String get seasons => 'Évadok';
@@ -2363,7 +2364,7 @@ class _Translations$seerr$hu extends Translations$seerr$en {
 	@override String get statusBlocklisted => 'Tiltólistán';
 	@override String couldNotReach({required Object url, required Object error}) => 'Nem sikerült elérni ezt: ${url}: ${error}';
 	@override String noInstanceAtUrl({required Object url, required Object status}) => 'Nem található Seerr-példány ezen a címen: ${url} (HTTP ${status})';
-	@override String get behindAuthProxy => 'A Seerr helyett egy hitelesítő fordított proxy (SSO vagy HTTP-hitelesítés) válaszolt. A Plezy nem tud rajta bejelentkezni: engedd, hogy a Seerr /api/v1 útvonala megkerülje a proxyt ennél az alkalmazásnál, vagy használj olyan címet, amely közvetlenül eléri a Seerr-t.';
+	@override String get behindAuthProxy => 'A Seerr helyett egy hitelesítő fordított proxy (SSO vagy HTTP-hitelesítés) válaszolt. A Narvia nem tud rajta bejelentkezni: engedd, hogy a Seerr /api/v1 útvonala megkerülje a proxyt ennél az alkalmazásnál, vagy használj olyan címet, amely közvetlenül eléri a Seerr-t.';
 	@override String get invalidUrl => 'Adj meg egy szervercímet, például: https://seerr.example.com';
 	@override String get quickConnectUnsupported => 'Ez a Seerr-példány nem támogatja a Quick Connectet. Seerr 3.4 vagy újabb verzió szükséges.';
 	@override String get notInitialized => 'Ennek a Seerr-példánynak a kezdeti beállítása még nem fejeződött be';
@@ -2393,7 +2394,7 @@ class _Translations$services$hu extends Translations$services$en {
 	@override String get scrobble => 'Haladás automatikus követése';
 	@override String get scrobbleDescription => 'Lista frissítése, amikor befejezel egy epizódot vagy filmet.';
 	@override String disconnectConfirm({required Object service}) => 'Leválasztod a(z) ${service} szolgáltatást?';
-	@override String disconnectConfirmBody({required Object service}) => 'A Plezy nem frissíti többé a(z) ${service} adatait. Bármikor újracsatlakozhatsz.';
+	@override String disconnectConfirmBody({required Object service}) => 'A Narvia nem frissíti többé a(z) ${service} adatait. Bármikor újracsatlakozhatsz.';
 	@override String connectFailed({required Object service}) => 'Nem sikerült csatlakozni a következőhöz: ${service}. Próbáld újra.';
 	@override late final _Translations$services$names$hu names = _Translations$services$names$hu._(_root);
 	@override late final _Translations$services$simklReconnect$hu simklReconnect = _Translations$services$simklReconnect$hu._(_root);
@@ -2457,6 +2458,21 @@ class _Translations$addServer$hu extends Translations$addServer$en {
 	@override String redirectDifferentHost({required Object product}) => 'A szerver egy másik gazdagépre irányított át. Add meg közvetlenül a végleges ${product} URL-t.';
 	@override String get redirectInsecure => 'A szerver HTTPS-ről nem biztonságos URL-re irányított át';
 	@override String redirectUnsupportedEnterFinal({required Object product}) => 'A szerver nem támogatott URL-re irányított át. Add meg közvetlenül a végleges ${product} URL-t.';
+}
+
+// Path: fntv
+class _Translations$fntv$hu extends Translations$fntv$en {
+	_Translations$fntv$hu._(TranslationsHu root) : this._root = root, super.internal(root);
+
+	final TranslationsHu _root; // ignore: unused_field
+
+	// Translations
+	@override String get liveSources => 'Playback sources';
+	@override late final _Translations$fntv$skip$hu skip = _Translations$fntv$skip$hu._(_root);
+	@override late final _Translations$fntv$transcode$hu transcode = _Translations$fntv$transcode$hu._(_root);
+	@override String get browserSignIn => 'Authorize with fnOS';
+	@override String get browserDescription => 'Use the fnOS address or FN Connect entry. Sign in and authorize FN TV in a private browser window.';
+	@override String get browserUnavailable => 'The authorization page could not load. Check the fnOS address and access code, then retry.';
 }
 
 // Path: appIcon.names
@@ -3153,7 +3169,7 @@ class _Translations$watchTogether$errors$hu extends Translations$watchTogether$e
 	@override String get relayFull => 'A Watch Together jelenleg túlterhelt. Próbáld újra később.';
 	@override String get unreachable => 'Nem sikerült elérni a Watch Together-relét. Ellenőrizd a kapcsolatot.';
 	@override String get rateLimited => 'Túl sok próbálkozás. Várj egy kicsit, majd próbáld újra.';
-	@override String get clientBlocked => 'A Plezy ezen verziója nem tudja használni a relét. Frissítsd az alkalmazást.';
+	@override String get clientBlocked => 'A Narvia ezen verziója nem tudja használni a relét. Frissítsd az alkalmazást.';
 	@override String get forbidden => 'Ezt csak a házigazda teheti meg.';
 	@override String get notInRoom => 'Nem vagy szobában.';
 	@override String get alreadyInRoom => 'Már egy szobában vagy.';
@@ -3174,14 +3190,14 @@ class _Translations$downloads$backgroundWarning$hu extends Translations$download
 	@override String get bannerAction => 'Részletek';
 	@override String get sheetTitle => 'A háttérbeli letöltések le vannak tiltva';
 	@override String get sheetTitleDegraded => 'A háttérbeli letöltések korlátozottak lehetnek';
-	@override String get sheetIntro => 'Az Android megakadályozza, hogy a Plezy megbízhatóan töltsön le a háttérben.';
-	@override String get sheetIntroDegraded => 'Az eszközöd korlátozza, hogy a Plezy mikor tölthet le a háttérben.';
-	@override String get reasonBackgroundRestricted => 'A Plezy háttérbeli használata korlátozva van. Állítsd az akkumulátor- vagy háttérhasználatát „Korlátlan” értékre.';
-	@override String get reasonStandbyRestricted => 'Az Android korlátozott készenléti állapotba helyezte a Plezyt. Állítsd az akkumulátorhasználatát „Korlátlan” értékre.';
+	@override String get sheetIntro => 'Az Android megakadályozza, hogy a Narvia megbízhatóan töltsön le a háttérben.';
+	@override String get sheetIntroDegraded => 'Az eszközöd korlátozza, hogy a Narvia mikor tölthet le a háttérben.';
+	@override String get reasonBackgroundRestricted => 'A Narvia háttérbeli használata korlátozva van. Állítsd az akkumulátor- vagy háttérhasználatát „Korlátlan” értékre.';
+	@override String get reasonStandbyRestricted => 'Az Android korlátozott készenléti állapotba helyezte a Narviat. Állítsd az akkumulátorhasználatát „Korlátlan” értékre.';
 	@override String get reasonDownloadChannelBlocked => 'A letöltési értesítések ki vannak kapcsolva, ezért előfordulhat, hogy a folyamatjelzés és a vezérlők nem érhetők el.';
 	@override String get reasonNotificationsDisabled => 'Az értesítések ki vannak kapcsolva. Android 13 vagy újabb rendszeren szükségesek a hosszú háttérbeli letöltésekhez.';
 	@override String get reasonDataSaver => 'Az Adatforgalom-csökkentő be van kapcsolva, ezért mobiladat-kapcsolaton nem működnek a háttérbeli letöltések. Wi-Fi-n továbbra is működniük kell.';
-	@override String get reasonOemUnknown => 'A letöltések többször leálltak, miközben a Plezy a háttérben futott. Ellenőrizd a Plezy akkumulátor- vagy háttérhasználati beállításait.';
+	@override String get reasonOemUnknown => 'A letöltések többször leálltak, miközben a Narvia a háttérben futott. Ellenőrizd a Narvia akkumulátor- vagy háttérhasználati beállításait.';
 	@override String get openSettings => 'Beállítások megnyitása';
 	@override String get stillNotWorking => 'Eszközspecifikus segítség';
 	@override String get stillNotWorkingDescription => 'Nézd meg az eszközödhöz tartozó lépéseket, vagy ha a probléma továbbra is fennáll, küldj naplót a Beállítások › Naplók megtekintése menüből.';
@@ -3236,19 +3252,19 @@ class _Translations$companionRemote$pairing$hu extends Translations$companionRem
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
-	@override String get discoveryDescription => 'Az azonos Plex-fiókot használó Plezy-eszközök itt jelennek meg';
+	@override String get discoveryDescription => 'Az azonos Plex-fiókot használó Narvia-eszközök itt jelennek meg';
 	@override String get hostAddressHint => '192.168.1.100:48632';
 	@override String get connecting => 'Csatlakozás...';
 	@override String get searchingForDevices => 'Eszközök keresése...';
 	@override String get noDevicesFound => 'Nem találhatók eszközök a hálózaton';
-	@override String get noDevicesHint => 'Nyisd meg a Plezyt asztali gépen, és használd ugyanazt a Wi-Fi-hálózatot';
+	@override String get noDevicesHint => 'Nyisd meg a Narviat asztali gépen, és használd ugyanazt a Wi-Fi-hálózatot';
 	@override String get availableDevices => 'Elérhető eszközök';
 	@override String get manualConnection => 'Kézi csatlakozás';
 	@override String get cryptoInitFailed => 'Nem sikerült elindítani a biztonságos kapcsolatot. Először jelentkezz be a Plexbe.';
 	@override String get validationHostRequired => 'Add meg a gazdagép címét';
 	@override String get validationHostFormat => 'A formátumnak IP:port kell lennie (pl. 192.168.1.100:48632)';
 	@override String get connectionTimedOut => 'A csatlakozás túllépte az időkorlátot. Használd ugyanazt a hálózatot mindkét eszközön.';
-	@override String get sessionNotFound => 'Az eszköz nem található. Győződj meg arról, hogy a Plezy fut a gazdagépen.';
+	@override String get sessionNotFound => 'Az eszköz nem található. Győződj meg arról, hogy a Narvia fut a gazdagépen.';
 	@override String get authFailed => 'A hitelesítés nem sikerült. Mindkét eszközön ugyanazt a Plex-fiókot kell használni.';
 	@override String failedToConnect({required Object error}) => 'Nem sikerült a csatlakozás: ${error}';
 }
@@ -3328,7 +3344,7 @@ class _Translations$services$simklReconnect$hu extends Translations$services$sim
 
 	// Translations
 	@override String get title => 'Simkl újracsatlakoztatása';
-	@override String get subtitle => 'A Simkl kivezeti a kapcsolat által használt bejelentkezési módot. Az újracsatlakozás megnyitja a simkl.com oldalt, ahol jóváhagyhatod a Plezyt — a Plezy sosem látja a jelszavadat. A megtekintési előzményeid a Simklen maradnak.';
+	@override String get subtitle => 'A Simkl kivezeti a kapcsolat által használt bejelentkezési módot. Az újracsatlakozás megnyitja a simkl.com oldalt, ahol jóváhagyhatod a Narviat — a Narvia sosem látja a jelszavadat. A megtekintési előzményeid a Simklen maradnak.';
 }
 
 // Path: services.deviceCode
@@ -3338,7 +3354,7 @@ class _Translations$services$deviceCode$hu extends Translations$services$deviceC
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
-	@override String title({required Object service}) => 'Plezy aktiválása a következőn: ${service}';
+	@override String title({required Object service}) => 'Narvia aktiválása a következőn: ${service}';
 	@override String get instructions => 'Olvasd be a QR-kódot, vagy nyisd meg az alábbi címet, és írd be ezt a kódot:';
 	@override String openToActivate({required Object service}) => 'Nyisd meg a(z) ${service} oldalt az aktiváláshoz';
 	@override String get copyCode => 'Aktiválási kód másolása';
@@ -3390,6 +3406,38 @@ class _Translations$services$libraryFilter$hu extends Translations$services$libr
 	@override String get noLibraries => 'Nincsenek elérhető könyvtárak';
 }
 
+// Path: fntv.skip
+class _Translations$fntv$skip$hu extends Translations$fntv$skip$en {
+	_Translations$fntv$skip$hu._(TranslationsHu root) : this._root = root, super.internal(root);
+
+	final TranslationsHu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Skip opening and ending';
+	@override String get opening => 'Opening';
+	@override String get ending => 'Ending';
+	@override String seconds({required Object value}) => '${value} seconds';
+	@override String get scope => 'These timings are saved on the server for the returned item, season or show configuration.';
+	@override String get usePosition => 'Use current playback position';
+	@override String get useRemaining => 'Use remaining playback time';
+	@override String get reset => 'Reset both to zero';
+	@override String get unavailable => 'The server did not return a configuration target for this item.';
+}
+
+// Path: fntv.transcode
+class _Translations$fntv$transcode$hu extends Translations$fntv$transcode$en {
+	_Translations$fntv$transcode$hu._(TranslationsHu root) : this._root = root, super.internal(root);
+
+	final TranslationsHu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'FN TV transcoding';
+	@override String get h264 => 'Force H.264';
+	@override String get sdr => 'Force SDR color';
+	@override String get description => 'Save for this FN TV account on this device and restart at the current position. Either option uses NAS transcoding.';
+	@override String get failed => 'Playback did not restart. The previous options have been restored.';
+}
+
 /// The flat map containing all translations for locale <hu>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -3398,15 +3446,15 @@ class _Translations$services$libraryFilter$hu extends Translations$services$libr
 extension on TranslationsHu {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
-			'app.title' => 'Plezy',
+			'app.title' => 'Narvia',
 			'appIcon.title' => 'Alkalmazásikon',
 			'appIcon.defaultIcon' => 'Alapértelmezett',
 			'appIcon.current' => 'Jelenlegi ikon',
 			'appIcon.locked' => 'A Téma- és ikoncsomag része',
 			'appIcon.lockedHint' => 'Az alternatív ikonok a Téma- és ikoncsomag részei.',
 			'appIcon.changeFailed' => 'Nem sikerült módosítani az alkalmazásikont',
-			'appIcon.launcherHint' => 'Az új ikon azután jelenik meg a kezdőképernyőn, hogy kiléptél a Plezyből.',
-			'appIcon.tvLauncherHint' => 'Az új banner azután jelenik meg, hogy kiléptél a Plezyből. Az Android TV a TV újraindításáig még a régit is mutathatja.',
+			'appIcon.launcherHint' => 'Az új ikon azután jelenik meg a kezdőképernyőn, hogy kiléptél a Narviaből.',
+			'appIcon.tvLauncherHint' => 'Az új banner azután jelenik meg, hogy kiléptél a Narviaből. Az Android TV a TV újraindításáig még a régit is mutathatja.',
 			'appIcon.names.midnight' => 'Éjfél',
 			'appIcon.names.ember' => 'Parázs',
 			'appIcon.names.paper' => 'Papír',
@@ -3445,7 +3493,7 @@ extension on TranslationsHu {
 			'auth.quickConnectWaiting' => 'Várakozás a jóváhagyásra…',
 			'auth.quickConnectCancel' => 'Mégse',
 			'auth.quickConnectExpired' => 'A Quick Connect kód lejárt. Próbáld újra.',
-			'auth.localDataRecoveryRequired' => 'A Plezy nem tudta biztonságosan helyreállítani a helyi bejelentkezés és a függőben lévő lejátszás adatait. Jelentkezz be újra.',
+			'auth.localDataRecoveryRequired' => 'A Narvia nem tudta biztonságosan helyreállítani a helyi bejelentkezés és a függőben lévő lejátszás adatait. Jelentkezz be újra.',
 			'auth.pinCheckRejected' => 'A Plex PIN ellenőrzését elutasították',
 			'common.cancel' => 'Mégse',
 			'common.save' => 'Mentés',
@@ -3540,7 +3588,7 @@ extension on TranslationsHu {
 			'supporter.customTheme' => 'Egyéni téma',
 			'supporter.customThemeDescription' => 'Minden színt te választasz ki',
 			'supporter.appIcons' => 'Alkalmazásikonok',
-			'supporter.appIconsDescription' => 'Válassz egy alternatív Plezy-ikont',
+			'supporter.appIconsDescription' => 'Válassz egy alternatív Narvia-ikont',
 			'supporter.buy' => ({required Object price}) => 'Megvásárlás: ${price}',
 			'supporter.loadingPrice' => 'Ár betöltése...',
 			'supporter.restore' => 'Vásárlások visszaállítása',
@@ -3557,7 +3605,7 @@ extension on TranslationsHu {
 			'supporter.errors.restoreFailed' => 'Nem sikerült elérni az áruházat a vásárlás visszaállításához. Próbáld újra.',
 			'supporter.errors.nothingToRestore' => 'Ehhez az áruházfiókhoz nem található Téma- és ikoncsomag-vásárlás.',
 			'settings.title' => 'Beállítások',
-			'settings.supportDeveloper' => 'Plezy támogatása',
+			'settings.supportDeveloper' => 'Narvia támogatása',
 			'settings.supportDeveloperDescription' => 'A fejlesztés támogatása Liberapay-en keresztül',
 			'settings.language' => 'Nyelv',
 			'settings.theme' => 'Téma',
@@ -3704,7 +3752,7 @@ extension on TranslationsHu {
 			'settings.importSettingsDescription' => 'Beállítások visszaállítása fájlból',
 			'settings.importSettingsConfirm' => 'Ez felülírja a jelenlegi beállításaidat. Folytatod?',
 			'settings.importSettingsSuccess' => 'Beállítások importálva',
-			'settings.importSettingsInvalidFile' => 'Ez a fájl nem érvényes Plezy-beállításexport',
+			'settings.importSettingsInvalidFile' => 'Ez a fájl nem érvényes Narvia-beállításexport',
 			'settings.importSettingsNoUser' => 'Jelentkezz be a beállítások importálása előtt',
 			'settings.shortcutsReset' => 'A billentyűparancsok visszaálltak az alapértelmezettekre',
 			'settings.resetShortcutsConfirm' => 'Ezzel az egyéni billentyűparancsaid helyére az alapértelmezettek kerülnek. Folytatod?',
@@ -3841,7 +3889,7 @@ extension on TranslationsHu {
 			'settings.forceTvMode' => 'TV-mód kényszerítése',
 			'settings.forceTvModeDescription' => 'TV-elrendezés kényszerítése az automatikus felismeréssel nem rendelkező eszközökön. Újraindítást igényel.',
 			'settings.startInFullscreen' => 'Indítás teljes képernyőn',
-			'settings.startInFullscreenDescription' => 'A Plezy megnyitása teljes képernyős módban indításkor',
+			'settings.startInFullscreenDescription' => 'A Narvia megnyitása teljes képernyős módban indításkor',
 			'settings.exitFullscreenOnPlayerClose' => 'Kilépés a teljes képernyőből a lejátszó bezárásakor',
 			'settings.exitFullscreenOnPlayerCloseDescription' => 'Automatikus kilépés a teljes képernyőből a videólejátszó bezárásakor',
 			'settings.autoHidePerformanceOverlay' => 'Teljesítményadatok automatikus elrejtése',
@@ -3891,7 +3939,7 @@ extension on TranslationsHu {
 			'settings.playerScopeGlobal' => 'Mindenhol',
 			'settings.playerScopeLibrary' => 'Könyvtáronként',
 			'settings.playerScopeTitle' => 'Sorozatonként vagy filmenként',
-			'settings.exportDialogTitle' => 'Plezy-beállítások exportálása',
+			'settings.exportDialogTitle' => 'Narvia-beállítások exportálása',
 			'themeEditor.builtIn' => 'Beépített',
 			'themeEditor.presets' => 'Előre beállított',
 			'themeEditor.custom' => 'Egyéni',
@@ -4109,8 +4157,8 @@ extension on TranslationsHu {
 			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'Ez törli az összes (${n}) epizódot benne és a hozzá tartozó fájlt.', other: 'Ez törli az összes (${n}) epizódot benne és a fájljaikat.', ), 
 			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'Ez az elem ${n} fájlban van tárolva, amely törlésre kerül.', other: 'Ez az elem ${n} fájlban van tárolva, és mindegyik törlésre kerül.', ), 
 			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'További ${n} epizód is ugyanabban a fájlban van, és szintén törlésre kerül:', other: 'További ${n} epizód is ugyanabban a fájlban van, és szintén törlésre kerül:', ), 
-			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'A Plezy nem tudta ellenőrizni, mely fájlokat távolítja el ez, ezért a fent nevezett elemnél többet is törölhet. Szakítsa meg és próbálja újra, vagy töröljön mindenképp.',
-			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'A szerver nem szolgáltatott fájladatokat ehhez az elemhez, ezért a Plezy nem tudja ellenőrizni, mely fájlokat távolít el. A fent nevezett elemnél többet is törölhet.',
+			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'A Narvia nem tudta ellenőrizni, mely fájlokat távolítja el ez, ezért a fent nevezett elemnél többet is törölhet. Szakítsa meg és próbálja újra, vagy töröljön mindenképp.',
+			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'A szerver nem szolgáltatott fájladatokat ehhez az elemhez, ezért a Narvia nem tudja ellenőrizni, mely fájlokat távolít el. A fent nevezett elemnél többet is törölhet.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Médiaelem sikeresen törölve',
 			'mediaMenu.mediaFailedToDelete' => 'Nem sikerült a médiaelem törlése',
 			'mediaMenu.rate' => 'Értékelés',
@@ -4358,7 +4406,7 @@ extension on TranslationsHu {
 			'mpvConfig.removeLine' => 'Sor eltávolítása',
 			'mpvConfig.embeddedVoHint' => 'A vo, gpu-context és gpu-api beállítások Linuxon figyelmen kívül maradnak: a beágyazott videó mindig a vo=libmpv-n keresztül jelenik meg a videósíkon, a gpu-next (amelyre az ArtCNN-hez hasonló compute shadereknek szükségük van) pedig nem futhat beágyazva.',
 			'dialog.confirmAction' => 'Művelet megerősítése',
-			'profiles.addPlezyProfile' => 'Plezy profil hozzáadása',
+			'profiles.addPlezyProfile' => 'Narvia profil hozzáadása',
 			'profiles.switchingProfile' => 'Profilváltás…',
 			'profiles.deleteThisProfileTitle' => 'Törlöd ezt a profilt?',
 			'profiles.deleteThisProfileMessage' => ({required Object displayName}) => '${displayName} eltávolítása. A kapcsolatokat nem érinti.',
@@ -4435,12 +4483,12 @@ extension on TranslationsHu {
 			'connections.accessDeniedMany' => ({required Object count}) => '${count} szerver megtagadta a hozzáférést ettől a fióktól',
 			'connections.signInAgain' => 'Bejelentkezés újra',
 			'connections.editMediaBrowserTitle' => ({required Object product}) => 'A(z) ${product} kapcsolat szerkesztése',
-			'connections.editMediaBrowserIntro' => ({required Object serverName}) => 'Adjon hozzá vagy távolítson el URL-eket a(z) ${serverName} esetén. A Plezy a legkisebb késleltetésű, elérhető URL-t fogja használni.',
+			'connections.editMediaBrowserIntro' => ({required Object serverName}) => 'Adjon hozzá vagy távolítson el URL-eket a(z) ${serverName} esetén. A Narvia a legkisebb késleltetésű, elérhető URL-t fogja használni.',
 			'accountPreferences.sectionTitle' => 'Fiókbeállítások',
 			'accountPreferences.hubSubtitleSingle' => ({required Object account}) => 'Hang-, felirat- és könyvtárbeállítások mentve a(z) ${account} fiókra',
 			'accountPreferences.hubSubtitleMultiple' => ({required Object count}) => 'Hang-, felirat- és könyvtárbeállítások mentve ${count} fiókra',
 			'accountPreferences.pickAccount' => 'Minden fiók a saját beállításait tárolja. Válaszd ki a szerkesztendőt.',
-			'accountPreferences.storedOnAccount' => 'Ezek a beállítások magán a fiókon tárolódnak, így minden bejelentkezett alkalmazás használja őket — beleértve a Plezyt a többi eszközödön.',
+			'accountPreferences.storedOnAccount' => 'Ezek a beállítások magán a fiókon tárolódnak, így minden bejelentkezett alkalmazás használja őket — beleértve a Narviat a többi eszközödön.',
 			'accountPreferences.noAccounts' => 'Nincs beállítható fiók',
 			'accountPreferences.noAccountsHint' => 'Jelentkezz be a Plexbe, vagy csatlakoztass egy Jellyfin- vagy Emby-szervert, és az azon a fiókon tárolt beállítások itt jelennek meg.',
 			'accountPreferences.unavailable' => 'Ez a fiók nem érhető el',
@@ -4670,9 +4718,9 @@ extension on TranslationsHu {
 			'logs.clearLogs' => 'Naplók törlése',
 			'logs.copyLogs' => 'Naplók másolása',
 			'logs.uploadLogs' => 'Naplók feltöltése',
-			'startup.failedTitle' => 'A Plezy nem tudott elindulni',
+			'startup.failedTitle' => 'A Narvia nem tudott elindulni',
 			'startup.failedBody' => 'Valami hiba történt az indítás során. Az alábbi részletek mutatják, mi hibázott.',
-			'startup.failedBodyRepairable' => 'A Plezy mentett beállításfájlja sérült, és újra kell építeni, mielőtt a Plezy elindulhatna. Az újrapróbálkozás nem segít – válassza a Tárhely javítása lehetőséget.',
+			'startup.failedBodyRepairable' => 'A Narvia mentett beállításfájlja sérült, és újra kell építeni, mielőtt a Narvia elindulhatna. Az újrapróbálkozás nem segít – válassza a Tárhely javítása lehetőséget.',
 			'startup.phaseLabel' => 'Lépés',
 			'startup.showDetails' => 'Részletek megjelenítése',
 			'startup.hideDetails' => 'Részletek elrejtése',
@@ -4681,16 +4729,16 @@ extension on TranslationsHu {
 			'startup.uploadDetails' => 'Részletek feltöltése',
 			'startup.repairStorage' => 'Tárhely javítása',
 			'startup.repairTitle' => 'Javítsuk a tárolt adatokat?',
-			'startup.repairBodyCommon' => 'A Plezy beállításfájlja sérült, és nem olvasható. A javítás minden beállítást visszaállít az alapértelmezettre.',
+			'startup.repairBodyCommon' => 'A Narvia beállításfájlja sérült, és nem olvasható. A javítás minden beállítást visszaállít az alapértelmezettre.',
 			'startup.repairBodyOneCredential' => 'Egy mentett bejelentkezés sérült, és nem olvasható. A javítás csak azt távolítja el; a többi beállítása érintetlen marad.',
 			'startup.repairBodySignInsKept' => 'A szervereinek és profiljainak bejelentkezve kell maradniuk.',
 			'startup.repairBodySignInsLost' => 'A mentett bejelentkezéseket védő kulcs nem nyerhető vissza ebből a fájlból, ezért minden szerverre és profilba újra be kell jelentkeznie. A médiaszerveren semmi nem érintett.',
-			'startup.repairBodySessionsUncertain' => 'A nyomkövetők (MAL, AniList, Simkl, Trakt) és a Seerr külön vannak tárolva, és megmaradhatnak vagy nem. A Plezy pontosan megmondja, mit őrzött meg.',
+			'startup.repairBodySessionsUncertain' => 'A nyomkövetők (MAL, AniList, Simkl, Trakt) és a Seerr külön vannak tárolva, és megmaradhatnak vagy nem. A Narvia pontosan megmondja, mit őrzött meg.',
 			'startup.repairConfirm' => 'Javítás',
 			'startup.repairSucceeded' => 'A tárhely javítva',
 			'startup.repairNeedsRestart' => 'A tárhely javítva – újraindítás szükséges',
-			'startup.restartRequiredBody' => 'Az adatait kijavítottuk, de a Plezy-nek frissen kell elindulnia, mielőtt használhatná. Zárja be a Plezy-t, és nyissa meg újra.',
-			'startup.quitPlezy' => 'Kilépés a Plezy-ből',
+			'startup.restartRequiredBody' => 'Az adatait kijavítottuk, de a Narvia-nek frissen kell elindulnia, mielőtt használhatná. Zárja be a Narvia-t, és nyissa meg újra.',
+			'startup.quitPlezy' => 'Kilépés a Narvia-ből',
 			'startup.repairFailed' => 'A javítás nem sikerült',
 			'startup.repairKeptSignIns' => 'A szerverei és profiljai továbbra is be vannak jelentkezve.',
 			'startup.repairLostSignIns' => 'A mentett bejelentkezéseket védő kulcs nem volt visszanyerhető. Minden szerverre és profilba újra be kell jelentkeznie.',
@@ -4699,7 +4747,7 @@ extension on TranslationsHu {
 			'startup.backupWarning' => 'Bejelentkezési adatait tartalmazza. Ne töltse fel és ne ossza meg.',
 			'startup.deleteBackup' => 'Másolat törlése',
 			'startup.backupDeleted' => 'A másolat törölve.',
-			'startup.previousFailureTitle' => 'A Plezy legutóbb nem tudott elindulni',
+			'startup.previousFailureTitle' => 'A Narvia legutóbb nem tudott elindulni',
 			'licenses.relatedPackages' => 'Kapcsolódó csomagok',
 			'licenses.license' => 'Licenc',
 			'licenses.licenseNumber' => ({required Object number}) => '${number}. licenc',
@@ -5044,7 +5092,7 @@ extension on TranslationsHu {
 			'watchTogether.codeCopied' => 'Szobakód másolva',
 			'watchTogether.shareInvite' => 'Meghívó megosztása',
 			'watchTogether.inviteCopied' => 'Meghívó másolva. Illeszd be egy üzenetbe.',
-			'watchTogether.inviteMessage' => ({required Object code}) => 'Csatlakozz a Watch Together-szobámhoz a Plezyben: nyisd meg a Watch Together (Közös nézés) menüt, válaszd a Csatlakozás szobához lehetőséget, és írd be ezt a kódot: ${code}.',
+			'watchTogether.inviteMessage' => ({required Object code}) => 'Csatlakozz a Watch Together-szobámhoz a Narviaben: nyisd meg a Watch Together (Közös nézés) menüt, válaszd a Csatlakozás szobához lehetőséget, és írd be ezt a kódot: ${code}.',
 			'watchTogether.openSessionControls' => 'Watch Together munkamenet-vezérlők megnyitása',
 			'watchTogether.reconnecting' => 'Újracsatlakozás...',
 			'watchTogether.reconnectingDescription' => 'Megszakadt a kapcsolat. Automatikusan visszacsatlakozol a szobához.',
@@ -5070,7 +5118,7 @@ extension on TranslationsHu {
 			'watchTogether.chooseAnotherCopy' => 'Másik példány választása',
 			'watchTogether.dontPlay' => 'Ne játszd le',
 			'watchTogether.unavailableTitle' => 'Ez a videó nincs meg neked',
-			'watchTogether.unavailableDescription' => 'A Plezy nem találta meg a könyvtáraidban. Válassz ki magad egy példányt, vagy keress újra.',
+			'watchTogether.unavailableDescription' => 'A Narvia nem találta meg a könyvtáraidban. Válassz ki magad egy példányt, vagy keress újra.',
 			'watchTogether.chooseCopy' => 'Példány választása',
 			'watchTogether.searchAgain' => 'Keresés újra',
 			'watchTogether.noCandidates' => 'Nem található példány a könyvtáraidban.',
@@ -5162,7 +5210,7 @@ extension on TranslationsHu {
 			'watchTogether.errors.relayFull' => 'A Watch Together jelenleg túlterhelt. Próbáld újra később.',
 			'watchTogether.errors.unreachable' => 'Nem sikerült elérni a Watch Together-relét. Ellenőrizd a kapcsolatot.',
 			'watchTogether.errors.rateLimited' => 'Túl sok próbálkozás. Várj egy kicsit, majd próbáld újra.',
-			'watchTogether.errors.clientBlocked' => 'A Plezy ezen verziója nem tudja használni a relét. Frissítsd az alkalmazást.',
+			'watchTogether.errors.clientBlocked' => 'A Narvia ezen verziója nem tudja használni a relét. Frissítsd az alkalmazást.',
 			'watchTogether.errors.forbidden' => 'Ezt csak a házigazda teheti meg.',
 			'watchTogether.errors.notInRoom' => 'Nem vagy szobában.',
 			'watchTogether.errors.alreadyInRoom' => 'Már egy szobában vagy.',
@@ -5256,14 +5304,14 @@ extension on TranslationsHu {
 			'downloads.backgroundWarning.bannerAction' => 'Részletek',
 			'downloads.backgroundWarning.sheetTitle' => 'A háttérbeli letöltések le vannak tiltva',
 			'downloads.backgroundWarning.sheetTitleDegraded' => 'A háttérbeli letöltések korlátozottak lehetnek',
-			'downloads.backgroundWarning.sheetIntro' => 'Az Android megakadályozza, hogy a Plezy megbízhatóan töltsön le a háttérben.',
-			'downloads.backgroundWarning.sheetIntroDegraded' => 'Az eszközöd korlátozza, hogy a Plezy mikor tölthet le a háttérben.',
-			'downloads.backgroundWarning.reasonBackgroundRestricted' => 'A Plezy háttérbeli használata korlátozva van. Állítsd az akkumulátor- vagy háttérhasználatát „Korlátlan” értékre.',
-			'downloads.backgroundWarning.reasonStandbyRestricted' => 'Az Android korlátozott készenléti állapotba helyezte a Plezyt. Állítsd az akkumulátorhasználatát „Korlátlan” értékre.',
+			'downloads.backgroundWarning.sheetIntro' => 'Az Android megakadályozza, hogy a Narvia megbízhatóan töltsön le a háttérben.',
+			'downloads.backgroundWarning.sheetIntroDegraded' => 'Az eszközöd korlátozza, hogy a Narvia mikor tölthet le a háttérben.',
+			'downloads.backgroundWarning.reasonBackgroundRestricted' => 'A Narvia háttérbeli használata korlátozva van. Állítsd az akkumulátor- vagy háttérhasználatát „Korlátlan” értékre.',
+			'downloads.backgroundWarning.reasonStandbyRestricted' => 'Az Android korlátozott készenléti állapotba helyezte a Narviat. Állítsd az akkumulátorhasználatát „Korlátlan” értékre.',
 			'downloads.backgroundWarning.reasonDownloadChannelBlocked' => 'A letöltési értesítések ki vannak kapcsolva, ezért előfordulhat, hogy a folyamatjelzés és a vezérlők nem érhetők el.',
 			'downloads.backgroundWarning.reasonNotificationsDisabled' => 'Az értesítések ki vannak kapcsolva. Android 13 vagy újabb rendszeren szükségesek a hosszú háttérbeli letöltésekhez.',
 			'downloads.backgroundWarning.reasonDataSaver' => 'Az Adatforgalom-csökkentő be van kapcsolva, ezért mobiladat-kapcsolaton nem működnek a háttérbeli letöltések. Wi-Fi-n továbbra is működniük kell.',
-			'downloads.backgroundWarning.reasonOemUnknown' => 'A letöltések többször leálltak, miközben a Plezy a háttérben futott. Ellenőrizd a Plezy akkumulátor- vagy háttérhasználati beállításait.',
+			'downloads.backgroundWarning.reasonOemUnknown' => 'A letöltések többször leálltak, miközben a Narvia a háttérben futott. Ellenőrizd a Narvia akkumulátor- vagy háttérhasználati beállításait.',
 			'downloads.backgroundWarning.openSettings' => 'Beállítások megnyitása',
 			'downloads.backgroundWarning.stillNotWorking' => 'Eszközspecifikus segítség',
 			'downloads.backgroundWarning.stillNotWorkingDescription' => 'Nézd meg az eszközödhöz tartozó lépéseket, vagy ha a probléma továbbra is fennáll, küldj naplót a Beállítások › Naplók megtekintése menüből.',
@@ -5327,19 +5375,19 @@ extension on TranslationsHu {
 			'companionRemote.session.stopServer' => 'Szerver leállítása',
 			'companionRemote.session.minimize' => 'Kis méret',
 			'companionRemote.session.manualAddressHint' => 'Kézi kapcsolódási cím:',
-			'companionRemote.pairing.discoveryDescription' => 'Az azonos Plex-fiókot használó Plezy-eszközök itt jelennek meg',
+			'companionRemote.pairing.discoveryDescription' => 'Az azonos Plex-fiókot használó Narvia-eszközök itt jelennek meg',
 			'companionRemote.pairing.hostAddressHint' => '192.168.1.100:48632',
 			'companionRemote.pairing.connecting' => 'Csatlakozás...',
 			'companionRemote.pairing.searchingForDevices' => 'Eszközök keresése...',
 			'companionRemote.pairing.noDevicesFound' => 'Nem találhatók eszközök a hálózaton',
-			'companionRemote.pairing.noDevicesHint' => 'Nyisd meg a Plezyt asztali gépen, és használd ugyanazt a Wi-Fi-hálózatot',
+			'companionRemote.pairing.noDevicesHint' => 'Nyisd meg a Narviat asztali gépen, és használd ugyanazt a Wi-Fi-hálózatot',
 			'companionRemote.pairing.availableDevices' => 'Elérhető eszközök',
 			'companionRemote.pairing.manualConnection' => 'Kézi csatlakozás',
 			'companionRemote.pairing.cryptoInitFailed' => 'Nem sikerült elindítani a biztonságos kapcsolatot. Először jelentkezz be a Plexbe.',
 			'companionRemote.pairing.validationHostRequired' => 'Add meg a gazdagép címét',
 			'companionRemote.pairing.validationHostFormat' => 'A formátumnak IP:port kell lennie (pl. 192.168.1.100:48632)',
 			'companionRemote.pairing.connectionTimedOut' => 'A csatlakozás túllépte az időkorlátot. Használd ugyanazt a hálózatot mindkét eszközön.',
-			'companionRemote.pairing.sessionNotFound' => 'Az eszköz nem található. Győződj meg arról, hogy a Plezy fut a gazdagépen.',
+			'companionRemote.pairing.sessionNotFound' => 'Az eszköz nem található. Győződj meg arról, hogy a Narvia fut a gazdagépen.',
 			'companionRemote.pairing.authFailed' => 'A hitelesítés nem sikerült. Mindkét eszközön ugyanazt a Plex-fiókot kell használni.',
 			'companionRemote.pairing.failedToConnect' => ({required Object error}) => 'Nem sikerült a csatlakozás: ${error}',
 			'companionRemote.remote.disconnectConfirm' => 'Bontod a kapcsolatot a távoli munkamenettel?',
@@ -5567,11 +5615,11 @@ extension on TranslationsHu {
 			'trakt.connected' => 'Csatlakoztatva',
 			'trakt.connectedAs' => ({required Object username}) => '@${username} néven csatlakoztatva',
 			'trakt.disconnectConfirm' => 'Leválasztod a Trakt-fiókot?',
-			'trakt.disconnectConfirmBody' => 'A Plezy nem küld több eseményt a Traktnak. Bármikor újracsatlakozhatsz.',
+			'trakt.disconnectConfirmBody' => 'A Narvia nem küld több eseményt a Traktnak. Bármikor újracsatlakozhatsz.',
 			'trakt.scrobble' => 'Valós idejű scrobbling',
 			'trakt.scrobbleDescription' => 'Lejátszási, szüneteltetési és leállítási események küldése a Traktnak lejátszás közben.',
 			'trakt.watchedSync' => 'Megtekintési állapot szinkronizálása',
-			'trakt.watchedSyncDescription' => 'Ha egy elemet megtekintettként jelölsz meg a Plezyben, a Trakt is megtekintettként jelöli.',
+			'trakt.watchedSyncDescription' => 'Ha egy elemet megtekintettként jelölsz meg a Narviaben, a Trakt is megtekintettként jelöli.',
 			'seerr.title' => 'Seerr',
 			'seerr.connectTitle' => 'Seerr csatlakoztatása',
 			'seerr.serverUrl' => 'Szerver URL-címe',
@@ -5581,10 +5629,10 @@ extension on TranslationsHu {
 			'seerr.signInWithEmby' => 'Bejelentkezés Emby-vel',
 			'seerr.signInWithLocal' => 'Helyi fiók használata',
 			'seerr.email' => 'E-mail',
-			'seerr.noSignInMethods' => 'Ez a Seerr példány nem kínál olyan bejelentkezési módot, amit a Plezy támogat.',
+			'seerr.noSignInMethods' => 'Ez a Seerr példány nem kínál olyan bejelentkezési módot, amit a Narvia támogat.',
 			'seerr.instance' => 'Példány',
 			'seerr.disconnectConfirm' => 'Leválasztod a Seerr-kapcsolatot?',
-			'seerr.disconnectConfirmBody' => 'A Plezy elfelejti ezt a Seerr példányt. Bármikor újracsatlakozhatsz.',
+			'seerr.disconnectConfirmBody' => 'A Narvia elfelejti ezt a Seerr példányt. Bármikor újracsatlakozhatsz.',
 			'seerr.request' => 'Igénylés',
 			'seerr.request4k' => 'Igénylés 4K-ban',
 			'seerr.seasons' => 'Évadok',
@@ -5609,7 +5657,7 @@ extension on TranslationsHu {
 			'seerr.statusBlocklisted' => 'Tiltólistán',
 			'seerr.couldNotReach' => ({required Object url, required Object error}) => 'Nem sikerült elérni ezt: ${url}: ${error}',
 			'seerr.noInstanceAtUrl' => ({required Object url, required Object status}) => 'Nem található Seerr-példány ezen a címen: ${url} (HTTP ${status})',
-			'seerr.behindAuthProxy' => 'A Seerr helyett egy hitelesítő fordított proxy (SSO vagy HTTP-hitelesítés) válaszolt. A Plezy nem tud rajta bejelentkezni: engedd, hogy a Seerr /api/v1 útvonala megkerülje a proxyt ennél az alkalmazásnál, vagy használj olyan címet, amely közvetlenül eléri a Seerr-t.',
+			'seerr.behindAuthProxy' => 'A Seerr helyett egy hitelesítő fordított proxy (SSO vagy HTTP-hitelesítés) válaszolt. A Narvia nem tud rajta bejelentkezni: engedd, hogy a Seerr /api/v1 útvonala megkerülje a proxyt ennél az alkalmazásnál, vagy használj olyan címet, amely közvetlenül eléri a Seerr-t.',
 			'seerr.invalidUrl' => 'Adj meg egy szervercímet, például: https://seerr.example.com',
 			'seerr.quickConnectUnsupported' => 'Ez a Seerr-példány nem támogatja a Quick Connectet. Seerr 3.4 vagy újabb verzió szükséges.',
 			'seerr.notInitialized' => 'Ennek a Seerr-példánynak a kezdeti beállítása még nem fejeződött be',
@@ -5630,7 +5678,7 @@ extension on TranslationsHu {
 			'services.scrobble' => 'Haladás automatikus követése',
 			'services.scrobbleDescription' => 'Lista frissítése, amikor befejezel egy epizódot vagy filmet.',
 			'services.disconnectConfirm' => ({required Object service}) => 'Leválasztod a(z) ${service} szolgáltatást?',
-			'services.disconnectConfirmBody' => ({required Object service}) => 'A Plezy nem frissíti többé a(z) ${service} adatait. Bármikor újracsatlakozhatsz.',
+			'services.disconnectConfirmBody' => ({required Object service}) => 'A Narvia nem frissíti többé a(z) ${service} adatait. Bármikor újracsatlakozhatsz.',
 			'services.connectFailed' => ({required Object service}) => 'Nem sikerült csatlakozni a következőhöz: ${service}. Próbáld újra.',
 			'services.names.mal' => 'MyAnimeList',
 			'services.names.anilist' => 'AniList',
@@ -5638,8 +5686,8 @@ extension on TranslationsHu {
 			'services.names.seerr' => 'Seerr',
 			'services.names.mdblist' => 'MDBList',
 			'services.simklReconnect.title' => 'Simkl újracsatlakoztatása',
-			'services.simklReconnect.subtitle' => 'A Simkl kivezeti a kapcsolat által használt bejelentkezési módot. Az újracsatlakozás megnyitja a simkl.com oldalt, ahol jóváhagyhatod a Plezyt — a Plezy sosem látja a jelszavadat. A megtekintési előzményeid a Simklen maradnak.',
-			'services.deviceCode.title' => ({required Object service}) => 'Plezy aktiválása a következőn: ${service}',
+			'services.simklReconnect.subtitle' => 'A Simkl kivezeti a kapcsolat által használt bejelentkezési módot. Az újracsatlakozás megnyitja a simkl.com oldalt, ahol jóváhagyhatod a Narviat — a Narvia sosem látja a jelszavadat. A megtekintési előzményeid a Simklen maradnak.',
+			'services.deviceCode.title' => ({required Object service}) => 'Narvia aktiválása a következőn: ${service}',
 			'services.deviceCode.instructions' => 'Olvasd be a QR-kódot, vagy nyisd meg az alábbi címet, és írd be ezt a kódot:',
 			'services.deviceCode.openToActivate' => ({required Object service}) => 'Nyisd meg a(z) ${service} oldalt az aktiváláshoz',
 			'services.deviceCode.copyCode' => 'Aktiválási kód másolása',
@@ -5709,6 +5757,24 @@ extension on TranslationsHu {
 			'addServer.redirectDifferentHost' => ({required Object product}) => 'A szerver egy másik gazdagépre irányított át. Add meg közvetlenül a végleges ${product} URL-t.',
 			'addServer.redirectInsecure' => 'A szerver HTTPS-ről nem biztonságos URL-re irányított át',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => 'A szerver nem támogatott URL-re irányított át. Add meg közvetlenül a végleges ${product} URL-t.',
+			'fntv.liveSources' => 'Playback sources',
+			'fntv.skip.title' => 'Skip opening and ending',
+			'fntv.skip.opening' => 'Opening',
+			'fntv.skip.ending' => 'Ending',
+			'fntv.skip.seconds' => ({required Object value}) => '${value} seconds',
+			'fntv.skip.scope' => 'These timings are saved on the server for the returned item, season or show configuration.',
+			'fntv.skip.usePosition' => 'Use current playback position',
+			'fntv.skip.useRemaining' => 'Use remaining playback time',
+			'fntv.skip.reset' => 'Reset both to zero',
+			'fntv.skip.unavailable' => 'The server did not return a configuration target for this item.',
+			'fntv.transcode.title' => 'FN TV transcoding',
+			'fntv.transcode.h264' => 'Force H.264',
+			'fntv.transcode.sdr' => 'Force SDR color',
+			'fntv.transcode.description' => 'Save for this FN TV account on this device and restart at the current position. Either option uses NAS transcoding.',
+			'fntv.transcode.failed' => 'Playback did not restart. The previous options have been restored.',
+			'fntv.browserSignIn' => 'Authorize with fnOS',
+			'fntv.browserDescription' => 'Use the fnOS address or FN Connect entry. Sign in and authorize FN TV in a private browser window.',
+			'fntv.browserUnavailable' => 'The authorization page could not load. Check the fnOS address and access code, then retry.',
 			_ => null,
 		};
 	}

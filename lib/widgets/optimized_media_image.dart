@@ -491,6 +491,7 @@ class _OptimizedMediaImageState extends State<OptimizedMediaImage> {
     );
 
     final resizedProvider = MediaImageHelper.serverArtworkProvider(
+      client: widget.client,
       imageUrl: imageUrl,
       memWidth: memWidth,
       memHeight: memHeight,

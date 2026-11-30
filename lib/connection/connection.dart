@@ -365,3 +365,125 @@ class JellyfinConnection extends Connection {
     return tag == null || tag.isEmpty ? null : tag;
   }
 }
+
+/// One FN TV server account. Stable server/user GUIDs own its identity; URLs
+/// and authentication credentials may change independently.
+class FnTVConnection extends Connection {
+  FnTVConnection({
+    required this.id,
+    required this.baseUrl,
+    required this.serverMachineId,
+    required this.serverName,
+    required this.userId,
+    required this.userName,
+    required this.accessToken,
+    required this.deviceId,
+    required this.createdAt,
+    this.lastAuthenticatedAt,
+    this.isAdministrator = false,
+    this.cookie,
+    this.avatar,
+    this.rememberedPassword,
+  });
+
+  @override
+  final String id;
+  final String baseUrl;
+  final String serverMachineId;
+  final String serverName;
+  final String userId;
+  final String userName;
+  final String accessToken;
+  final String deviceId;
+  @override
+  final DateTime createdAt;
+  @override
+  final DateTime? lastAuthenticatedAt;
+  final bool isAdministrator;
+  final String? cookie;
+  final String? avatar;
+  final String? rememberedPassword;
+
+  @override
+  MediaBackend get kind => MediaBackend.fntv;
+  String get scopedServerId => 'fntv-$serverMachineId/$userId';
+  String get accountScope => scopedServerId;
+  @override
+  String get displayName => '$userName · $serverName';
+  @override
+  String get displayLabel => serverName;
+  @override
+  String get displaySubtitle => '$userName · $baseUrl';
+
+  FnTVConnection copyWith({
+    String? id,
+    String? baseUrl,
+    String? serverMachineId,
+    String? serverName,
+    String? userId,
+    String? userName,
+    String? accessToken,
+    String? deviceId,
+    DateTime? createdAt,
+    DateTime? lastAuthenticatedAt,
+    bool? isAdministrator,
+    String? cookie,
+    String? avatar,
+    String? rememberedPassword,
+    bool clearCookie = false,
+    bool clearAvatar = false,
+    bool clearRememberedPassword = false,
+  }) => FnTVConnection(
+    id: id ?? this.id,
+    baseUrl: baseUrl ?? this.baseUrl,
+    serverMachineId: serverMachineId ?? this.serverMachineId,
+    serverName: serverName ?? this.serverName,
+    userId: userId ?? this.userId,
+    userName: userName ?? this.userName,
+    accessToken: accessToken ?? this.accessToken,
+    deviceId: deviceId ?? this.deviceId,
+    createdAt: createdAt ?? this.createdAt,
+    lastAuthenticatedAt: lastAuthenticatedAt ?? this.lastAuthenticatedAt,
+    isAdministrator: isAdministrator ?? this.isAdministrator,
+    cookie: clearCookie ? null : (cookie ?? this.cookie),
+    avatar: clearAvatar ? null : (avatar ?? this.avatar),
+    rememberedPassword: clearRememberedPassword ? null : (rememberedPassword ?? this.rememberedPassword),
+  );
+
+  @override
+  Map<String, Object?> toConfigJson() => {
+    'baseUrl': baseUrl,
+    'serverMachineId': serverMachineId,
+    'serverName': serverName,
+    'userId': userId,
+    'userName': userName,
+    'accessToken': accessToken,
+    'deviceId': deviceId,
+    'isAdministrator': isAdministrator,
+    if (cookie != null) 'cookie': cookie,
+    if (avatar != null) 'avatar': avatar,
+    if (rememberedPassword != null) 'rememberedPassword': rememberedPassword,
+  };
+
+  factory FnTVConnection.fromConfigJson({
+    required String id,
+    required Map<String, Object?> json,
+    required DateTime createdAt,
+    DateTime? lastAuthenticatedAt,
+  }) => FnTVConnection(
+    id: id,
+    baseUrl: json['baseUrl'] as String? ?? '',
+    serverMachineId: json['serverMachineId'] as String? ?? '',
+    serverName: json['serverName'] as String? ?? 'FN TV',
+    userId: json['userId'] as String? ?? '',
+    userName: json['userName'] as String? ?? '',
+    accessToken: json['accessToken'] as String? ?? '',
+    deviceId: json['deviceId'] as String? ?? '',
+    isAdministrator: json['isAdministrator'] == true,
+    cookie: json['cookie'] as String?,
+    avatar: json['avatar'] as String?,
+    rememberedPassword: json['rememberedPassword'] as String?,
+    createdAt: createdAt,
+    lastAuthenticatedAt: lastAuthenticatedAt,
+  );
+}

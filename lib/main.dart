@@ -80,6 +80,7 @@ import 'services/download_storage_service.dart';
 import 'services/connectivity_probe.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'services/jellyfin_api_cache.dart';
+import 'services/fntv/fntv_api_cache.dart';
 import 'services/plex_api_cache.dart';
 import 'database/app_database.dart';
 import 'database/download_operations.dart';
@@ -87,6 +88,7 @@ import 'database/tvos_database_recovery_store.dart';
 import 'screens/video_player_screen.dart';
 import 'utils/app_logger.dart';
 import 'utils/certificate_trust.dart';
+import 'services/fntv/fntv_certificate_store.dart';
 import 'utils/managed_http_client.dart';
 import 'utils/media_server_http_client.dart';
 import 'utils/media_server_timeouts.dart';
@@ -277,6 +279,7 @@ Future<void> _optionalGatePhase(
 
 Future<_StartupDependencies> _initializeApplication() async {
   final settings = await _gatePhase(StartupPhase.preferences, SettingsService.getInstance);
+  await FnTVCertificateStore.load();
   setLoggerLevel(settings.read(SettingsService.enableDebugLogging));
 
   if (_enableSentry) {
@@ -1399,6 +1402,7 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
 
     PlexApiCache.initialize(_appDatabase);
     JellyfinApiCache.initialize(_appDatabase);
+    FnTVApiCache.initialize(_appDatabase);
 
     _downloadManager = DownloadManagerService(
       database: _appDatabase,

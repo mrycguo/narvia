@@ -91,13 +91,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.edde746" "\0"
-            VALUE "FileDescription", "Plezy" "\0"
+            VALUE "CompanyName", "mrycguo" "\0"
+            VALUE "FileDescription", "Narvia" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "Plezy" "\0"
+            VALUE "InternalName", "Narvia" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2025 edde746. All rights reserved." "\0"
-            VALUE "OriginalFilename", "Plezy.exe" "\0"
-            VALUE "ProductName", "Plezy" "\0"
+            VALUE "OriginalFilename", "narvia.exe" "\0"
+            VALUE "ProductName", "Narvia" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
@@ -111,7 +111,7 @@ END
 //
 // WinSparkle EdDSA public key for update signature verification
 //
-EdDSAPub EDDSA {"q7t6eu1txRrqv1PeWDCRV95rFxnmD/D3GZWbUPMwUyU="}
+EdDSAPub EDDSA {"6IZKeya8Va5+D0fEAGodVb9sXWB8BIhz2oIm+Jzpxwg="}
 
 #endif    // English (United States) resources
 /////////////////////////////////////////////////////////////////////////////

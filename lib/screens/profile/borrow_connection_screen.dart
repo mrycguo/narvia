@@ -254,6 +254,8 @@ class _BorrowConnectionScreenState extends State<BorrowConnectionScreen> {
           await _borrowPlex(cand);
         case JellyfinConnection():
           await _borrowJellyfin(cand);
+        case FnTVConnection():
+          await _borrowFnTV(cand);
       }
     } catch (e, st) {
       // Without this, a throw from the verify/borrow steps (network, DB)
@@ -353,6 +355,20 @@ class _BorrowConnectionScreenState extends State<BorrowConnectionScreen> {
         connectionId: jelly.id,
         userToken: cand.pc.hasToken ? cand.pc.userToken : jelly.accessToken,
         userIdentifier: cand.pc.userIdentifier.isNotEmpty ? cand.pc.userIdentifier : jelly.userId,
+        tokenAcquiredAt: DateTime.now(),
+      ),
+    );
+    _finishBorrow();
+  }
+
+  Future<void> _borrowFnTV(_BorrowCandidate cand) async {
+    final connection = cand.connection as FnTVConnection;
+    await context.read<ProfileConnectionRegistry>().upsert(
+      ProfileConnection(
+        profileId: widget.targetProfile.id,
+        connectionId: connection.id,
+        userToken: cand.pc.hasToken ? cand.pc.userToken : connection.accessToken,
+        userIdentifier: connection.userId,
         tokenAcquiredAt: DateTime.now(),
       ),
     );

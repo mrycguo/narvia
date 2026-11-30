@@ -154,9 +154,21 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
     );
     final canSwitchSourceSubtitles = versionQuality.canSwitch && versionQuality.sourceSubtitleTracks.isNotEmpty;
     return TrackControlsState(
+      onSelectLiveSource: widget.onSelectLiveSource,
+      onEditFnTVTranscode:
+          widget.metadata.backend == MediaBackend.fntv &&
+              !widget.isLive &&
+              !widget.isOfflinePlayback &&
+              widget.onFnTVTranscodeSettingsChanged != null
+          ? _editFnTVTranscode
+          : null,
+      onEditFnTVSkipConfig: widget.metadata.backend == MediaBackend.fntv && !widget.isLive && !widget.isOfflinePlayback
+          ? _editFnTVSkipConfig
+          : null,
       availableVersions: versionQuality.availableVersions,
       selectedMediaIndex: widget.selectedMediaIndex,
       selectedQualityPreset: widget.selectedQualityPreset,
+      customQualityLabel: _fnTVCustomQualityLabel(),
       serverSupportsTranscoding: versionQuality.serverSupportsTranscoding,
       isTranscoding: versionQuality.isTranscoding,
       sourceAudioTracks: versionQuality.sourceAudioTracks,
@@ -218,6 +230,118 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
       // this metadata's serverId.
       subtitleSearchSupported: _isPlexBackedMetadata(),
     );
+  }
+
+  String? _fnTVCustomQualityLabel() {
+    if (widget.metadata.backend != MediaBackend.fntv || widget.isOfflinePlayback) return null;
+    final serverId = widget.metadata.serverId;
+    if (serverId == null) return null;
+    final client = context.read<MultiServerProvider>().serverManager.getClient(ServerId(serverId));
+    if (client is! FnTVClient) return null;
+    final session = client.playback.sessions.values
+        .where((session) => session.itemId == widget.metadata.id && !session.stopped)
+        .lastOrNull;
+    return session?.customQuality?.label;
+  }
+
+  Future<void> _editFnTVTranscode() async {
+    final serverId = widget.metadata.serverId;
+    final reload = widget.onFnTVTranscodeSettingsChanged;
+    if (serverId == null || reload == null) return;
+    final key = widget.metadata.globalKey;
+    final manager = context.read<MultiServerProvider>().serverManager;
+    final client = manager.getClient(ServerId(serverId));
+    if (client is! FnTVClient) return;
+    bool isCurrent() =>
+        mounted && widget.metadata.globalKey == key && identical(manager.getClient(ServerId(serverId)), client);
+    final original = FnTVPlaybackPreferences.read(client.connection.accountScope);
+    final session = client.playback.sessions.values
+        .where((session) => session.itemId == widget.metadata.id && !session.stopped)
+        .lastOrNull;
+    final cloud = session?.stream['cloud_storage_info'];
+    final rawProvider = cloud is Map ? cloud['cloud_storage_type'] : null;
+    final cloudProvider = cloud is Map
+        ? (rawProvider is num ? rawProvider.toInt() : int.tryParse('$rawProvider') ?? 0)
+        : null;
+    widget.chromeController.cancelAutoHide();
+    try {
+      await showScopedDialog<bool>(
+        context: context,
+        builder: (_) => FnTVTranscodeDialog(
+          preferences: original,
+          cloudProvider: cloudProvider,
+          qualities: FnTVQuality.available(session?.stream ?? const {}),
+          loadStatus: session?.playLink == null
+              ? null
+              : () async {
+                  if (!isCurrent()) return null;
+                  final active = client.playback.sessions.values
+                      .where((session) => session.itemId == widget.metadata.id && !session.stopped)
+                      .lastOrNull;
+                  return active == null ? null : await client.playback.transcodeStatus(active.id);
+                },
+          onSave: (updated) async {
+            if (!isCurrent()) return false;
+            if (updated.sameAs(original)) return true;
+            await updated.save(client.connection.accountScope);
+            try {
+              if (!isCurrent() || !await reload()) {
+                await original.save(client.connection.accountScope);
+                return false;
+              }
+              return true;
+            } catch (_) {
+              await original.save(client.connection.accountScope);
+              rethrow;
+            }
+          },
+        ),
+      );
+    } finally {
+      if (mounted) _startHideTimer();
+    }
+  }
+
+  Future<void> _editFnTVSkipConfig() async {
+    final serverId = widget.metadata.serverId;
+    if (serverId == null) return;
+    final metadata = widget.metadata;
+    final manager = context.read<MultiServerProvider>().serverManager;
+    final client = manager.getClient(ServerId(serverId));
+    if (client is! FnTVClient) return;
+    bool isCurrent() =>
+        mounted &&
+        widget.metadata.globalKey == metadata.globalKey &&
+        identical(manager.getClient(ServerId(serverId)), client);
+    widget.chromeController.cancelAutoHide();
+    try {
+      final config = await client.playback.skipConfig(metadata.id);
+      if (!mounted || !isCurrent()) return;
+      if (config == null) {
+        showAppSnackBar(context, t.fntv.skip.unavailable);
+        return;
+      }
+      final saved = await showScopedDialog<bool>(
+        context: context,
+        builder: (_) => FnTVSkipConfigDialog(
+          config: config,
+          position: widget.player.state.position,
+          duration: widget.player.state.duration,
+          onSave: (updated) async {
+            if (!isCurrent()) return false;
+            await client.playback.saveSkipConfig(metadata.id, updated);
+            return true;
+          },
+        ),
+      );
+      if (saved == true && isCurrent()) await _loadPlaybackExtras(forceRefresh: true);
+    } catch (error) {
+      if (mounted && isCurrent()) {
+        showErrorSnackBar(context, t.messages.errorLoading(error: localizedErrorReason(error)));
+      }
+    } finally {
+      if (mounted) _startHideTimer();
+    }
   }
 
   /// True when the active server supports external subtitle search (Plex

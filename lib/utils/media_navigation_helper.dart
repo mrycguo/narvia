@@ -10,6 +10,8 @@ import '../media/media_item_types.dart';
 import '../media/media_kind.dart';
 import '../media/media_playlist.dart';
 import '../providers/discover_provider.dart';
+import '../providers/multi_server_provider.dart';
+import '../models/livetv_channel.dart';
 import '../screens/actor_media_screen.dart';
 import '../screens/collection_detail_screen.dart';
 import '../screens/main_screen.dart';
@@ -18,6 +20,9 @@ import '../screens/playlist/playlist_detail_screen.dart';
 import '../services/settings_service.dart';
 import '../utils/global_key_utils.dart';
 import 'catalog_navigation_helper.dart';
+import 'live_tv_player_navigation.dart';
+import 'error_message_utils.dart';
+import 'snackbar_helper.dart';
 import 'dialogs.dart';
 import 'formatters.dart';
 import 'music_navigation.dart';
@@ -205,6 +210,9 @@ Future<MediaNavigationResult> navigateToMediaItem(
     return MediaNavigationResult.unsupported;
   }
   MediaItem mi = item;
+  if (mi.backend == MediaBackend.fntv && mi.raw?['fntvType'] == 'LiveChannel') {
+    return _navigateFnTVChannel(context, mi, isOffline: isOffline);
+  }
 
   // Catalog stand-ins (Explore tab) have no server id — every server-backed
   // route below would break on them. Route to the catalog flow instead.
@@ -314,6 +322,9 @@ Future<MediaNavigationResult> navigateToMediaItemDetails(
   void Function(MediaItem source)? onRefresh,
   MediaItem? metadataOverride,
 }) async {
+  if (mi.backend == MediaBackend.fntv && mi.raw?['fntvType'] == 'LiveChannel') {
+    return _navigateFnTVChannel(context, mi, isOffline: isOffline);
+  }
   // Catalog stand-ins (Explore tab) must never reach MediaDetailScreen — it
   // hard-requires a server id. Guarded here (not only in navigateToMediaItem)
   // so secondary entry points like card-title clicks are covered too.
@@ -337,6 +348,40 @@ Future<MediaNavigationResult> navigateToMediaItemDetails(
   );
   if (result == true && context.mounted) {
     onRefresh?.call(mi);
+  }
+  return MediaNavigationResult.navigated;
+}
+
+Future<MediaNavigationResult> _navigateFnTVChannel(
+  BuildContext context,
+  MediaItem item, {
+  required bool isOffline,
+}) async {
+  final multiServer = context.read<MultiServerProvider>();
+  final server = serverIdOrNull(item.serverId);
+  final client = server == null ? null : multiServer.getClientForServer(server);
+  if (isOffline || client?.backend != MediaBackend.fntv) {
+    showErrorSnackBar(context, t.liveTv.serverUnavailable);
+    return MediaNavigationResult.navigated;
+  }
+  try {
+    final channels = await client!.liveTv.fetchChannels();
+    if (!context.mounted || !identical(multiServer.getClientForServer(server!), client)) {
+      return MediaNavigationResult.navigated;
+    }
+    final channel =
+        channels.where((channel) => channel.key == item.id && channel.serverId == item.serverId).firstOrNull ??
+        LiveTvChannel(
+          key: item.id,
+          title: item.title,
+          thumb: item.thumbPath,
+          serverId: item.serverId,
+          serverName: item.serverName,
+          liveDvrKey: MediaBackend.fntv.id,
+        );
+    await navigateToLiveTv(context, multiServer: multiServer, channel: channel, channels: channels);
+  } catch (error) {
+    if (context.mounted) showErrorSnackBar(context, t.messages.errorLoading(error: localizedErrorReason(error)));
   }
   return MediaNavigationResult.navigated;
 }
