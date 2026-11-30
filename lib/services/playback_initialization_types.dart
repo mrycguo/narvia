@@ -8,6 +8,7 @@ import '../models/audio_quality_preset.dart';
 import '../models/transcode_quality_preset.dart';
 import '../mpv/mpv.dart';
 import 'subtitle_preference.dart';
+import 'hls_text_subtitles.dart';
 
 /// Inputs for [MediaServerClient.getPlaybackInitialization]. Most fields
 /// are backend-specific knobs (transcode preset, audio stream, session ids).
@@ -145,6 +146,9 @@ class PlaybackInitializationResult {
   /// Complete sidecar catalog for this source. Callers resolve the active
   /// subtitle choice and also attach sidecars marked for preloading.
   final List<PlaybackSubtitleSidecar> subtitleSidecars;
+
+  /// Text delivered independently from a subtitle-bearing HLS master.
+  final HlsTextSubtitles? hlsTextSubtitles;
   final bool isOffline;
 
   /// `true` when [videoUrl] points at a backend transcoding stream.
@@ -192,6 +196,7 @@ class PlaybackInitializationResult {
     this.videoUrl,
     this.mediaInfo,
     this.subtitleSidecars = const [],
+    this.hlsTextSubtitles,
     this.isOffline = false,
     this.isTranscoding = false,
     this.fallbackReason,

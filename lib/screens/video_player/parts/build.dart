@@ -364,6 +364,15 @@ extension _VideoPlayerBuildMethods on VideoPlayerScreenState {
                   },
                 ),
               ),
+              if (_playbackSession?.context.result.hlsTextSubtitles case final subtitles?)
+                Positioned.fill(
+                  child: HlsTextSubtitleOverlay(
+                    key: ObjectKey(subtitles),
+                    source: subtitles,
+                    player: player!,
+                    selectedSourceStreamId: _playbackSession?.subtitleSelection.primarySourceStreamId,
+                  ),
+                ),
               // Netflix-style auto-play overlay (hidden in PiP mode)
               VideoPlayerPlayNextOverlay(
                 visible: _episode.showPlayNextDialog,

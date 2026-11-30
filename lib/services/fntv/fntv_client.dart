@@ -731,6 +731,7 @@ class FnTVClient extends MediaServerClient
         selectedMediaSourceId: mediaSourceId,
         startPosition: position,
       ),
+      resolveHlsText: false,
     );
     return result.videoUrl == null
         ? null
