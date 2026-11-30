@@ -1,0 +1,73 @@
+name: WPE relocated runtime
+on:
+  push:
+    branches: [build/wpe-runtime]
+    paths:
+      - .github/workflows/wpe-runtime-check.yml
+      - scripts/fetch_wpe_runtime.py
+      - scripts/bundle_wpe_runtime.py
+      - linux/packaging/**
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  runtime:
+    name: Relocated WPE (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install runtime test dependencies
+        shell: bash
+        run: |
+          sudo apt-get update -o Acquire::Retries=3
+          sudo env NEEDRESTART_MODE=l apt-get install -y --no-install-recommends \
+            ca-certificates curl xz-utils zstd python3 clang lld cmake ninja-build pkg-config \
+            ruby perl gperf unifdef bison flex gettext \
+            libglib2.0-dev libharfbuzz-dev libicu-dev libjpeg-dev libpng-dev libwebp-dev \
+            libgcrypt20-dev libtasn1-6-dev libsoup-3.0-dev libxkbcommon-dev \
+            libxml2-dev libxslt1-dev libsqlite3-dev libepoxy-dev libfreetype-dev \
+            libwoff-dev libavif-dev libjxl-dev liblcms2-dev libfontconfig-dev libexpat1-dev libhyphen-dev libenchant-2-dev \
+            flite1-dev libsystemd-dev libatk1.0-dev libatspi2.0-dev libatk-bridge2.0-dev \
+            libgbm-dev libdrm-dev libinput-dev libudev-dev libwayland-dev wayland-protocols \
+            libmanette-0.2-dev libsecret-1-dev \
+            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libgstreamer-plugins-bad1.0-dev \
+            bubblewrap xdg-dbus-proxy libseccomp-dev apparmor-profiles
+      - name: Load the distribution bubblewrap sandbox policy
+        shell: bash
+        run: |
+          # Ubuntu requires an explicit userns policy. Use its restrictive
+          # bwrap profile, which strips capabilities from spawned children.
+          # No global sysctl or sandbox-disable flag is changed.
+          sudo install -m 0644 /usr/share/apparmor/extra-profiles/bwrap-userns-restrict /etc/apparmor.d/bwrap-userns-restrict
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap-userns-restrict
+
+      - name: Verify, bundle and relocate the runtime
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/fetch_wpe_runtime.py --artifact-fallback --dest .cache/wpe-prefix
+          mkdir -p .cache/runtime-bundle/lib
+          export PKG_CONFIG_PATH="$PWD/.cache/wpe-prefix/lib/pkgconfig"
+          cc -Wall -Wextra -Werror linux/packaging/wpe-runtime-smoke.c $(pkg-config --cflags --libs wpe-webkit-2.0 wpe-platform-headless-2.0) -o .cache/runtime-bundle/narvia
+          python3 scripts/bundle_wpe_runtime.py --sdk .cache/wpe-prefix --bundle .cache/runtime-bundle
+          LD_LIBRARY_PATH="$PWD/.cache/wpe-prefix/lib" bash linux/packaging/bundle-libs.sh .cache/runtime-bundle
+          mv .cache/runtime-bundle "$RUNNER_TEMP/narvia-wpe-relocated"
+          mv .cache/wpe-prefix .cache/wpe-prefix-hidden
+          export INSTALL_DIR="$RUNNER_TEMP/narvia-wpe-relocated"
+          export LD_LIBRARY_PATH="$INSTALL_DIR/lib"
+          source "$INSTALL_DIR/lib/wpe-webkit-2.0/runtime-env.sh"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          dbus-run-session -- timeout 50 "$INSTALL_DIR/narvia"

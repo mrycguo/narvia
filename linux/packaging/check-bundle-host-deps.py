@@ -148,6 +148,11 @@ def host_libraries(bundle: Path) -> tuple[dict[str, str], list[str]]:
     # libraries nothing else in the bundle links, and scanning only lib/*.so*
     # left their dependencies out of ldd entirely.
     binaries = [bundle / "narvia", *sorted(bundle.rglob("*.so*"))]
+    # WebKit workers are executables, not .so files. Check their host
+    # dependencies with the same rules as the application.
+    worker_dir = bundle / "lib/wpe-webkit-2.0"
+    if worker_dir.is_dir():
+        binaries.extend(sorted(path for path in worker_dir.glob("WPE*Process") if path.is_file()))
     needed: dict[str, str] = {}
     problems: list[str] = []
     for binary in binaries:

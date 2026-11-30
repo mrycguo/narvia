@@ -2,14 +2,14 @@
   "formatVersion": 1,
   "package": "libdisplay-info1",
   "version": "0.1.1-2build1",
-  "provenance": "Ubuntu 24.04 Noble universe; ABI 1 required by the locked mpv binary. Only extracted into the application prefix.",
+  "provenance": "Ubuntu 24.04 Noble universe, fixed official Ubuntu snapshot 20241101T000000Z; ABI 1 required by the locked mpv binary. Checksums unchanged; extracted only into the application prefix.",
   "assets": {
     "x86_64": {
-      "url": "https://archive.ubuntu.com/ubuntu/pool/universe/libd/libdisplay-info/libdisplay-info1_0.1.1-2build1_amd64.deb",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20241101T000000Z/pool/universe/libd/libdisplay-info/libdisplay-info1_0.1.1-2build1_amd64.deb",
       "sha256": "a3bfce18d53aa9d635d899f1f555e84bbbf2c859d80cef3b4eb1c36b2c772026"
     },
     "aarch64": {
-      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/universe/libd/libdisplay-info/libdisplay-info1_0.1.1-2build1_arm64.deb",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20241101T000000Z/pool/universe/libd/libdisplay-info/libdisplay-info1_0.1.1-2build1_arm64.deb",
       "sha256": "cb9622f90d68ef13e851e8f95dd4a6bd54ae5d746f7911ffd0110b6ac0781680"
     }
   }

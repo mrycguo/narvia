@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Tag for a draft release; omit to build Actions artifacts only
+        description: Version for complete release metadata; omit for platform artifacts only
         default: ''
         type: string
       build_android:
@@ -43,7 +43,12 @@ env:
     libxss-dev libxpresent-dev libxkbcommon-dev libpulse-dev libdbus-1-dev libdrm-dev
     libdisplay-info-dev libgbm-dev libwayland-dev wayland-protocols liblcms2-dev libmujs-dev liblua5.2-dev
     ruby ruby-dev rubygems build-essential rpm libarchive-tools imagemagick libcurl4-openssl-dev
-    zsync desktop-file-utils
+    zsync desktop-file-utils zstd libsoup-3.0-dev libwpe-1.0-dev
+    libmanette-0.2-0 libicu74 libjpeg-turbo8 libxslt1.1 libgstreamer-gl1.0-0
+    libjxl0.7 libavif16 libenchant-2-2 libhyphen0 libwoff1 libsecret-1-0
+    libgstreamer-plugins-bad1.0-0 libgstreamer-plugins-base1.0-0
+    libinput10 libgcrypt20 libharfbuzz-icu0 libwebpmux3 libwebpdemux2 libsqlite3-0
+    bubblewrap xdg-dbus-proxy
 
 jobs:
   validate-trusted-ref:
@@ -726,7 +731,7 @@ jobs:
           read -r -a packages <<< "$LINUX_APT_PACKAGES"
 
           for attempt in 1 2 3; do
-            if sudo apt-get update -o Acquire::Retries=3 && sudo apt-get install -y -o Acquire::Retries=3 "${packages[@]}"; then
+            if sudo apt-get update -o Acquire::Retries=3 && sudo env NEEDRESTART_MODE=l apt-get install -y -o Acquire::Retries=3 "${packages[@]}"; then
               exit 0
             fi
 
@@ -758,6 +763,10 @@ jobs:
           command -v zstd >/dev/null 2>&1 || { sudo apt-get update && sudo apt-get install -y --no-install-recommends zstd; }
           python3 scripts/fetch_linux_libmpv.py --dest libmpv-prefix --compat-lock linux/packaging/libmpv-compat.json
 
+      - name: Fetch matched WPE SDK
+        shell: bash
+        run: python3 scripts/fetch_wpe_runtime.py --dest wpe-prefix
+
       - name: Install fpm
         shell: bash
         run: sudo gem install fpm --version 1.17.0 --no-document
@@ -770,8 +779,8 @@ jobs:
         shell: bash
         run: flutter build linux --release ${{ env.RELEASE_DART_DEFINES }} --dart-define=SENTRY_DIST=github-linux-${{ matrix.arch }} --dart-define=SUPPORTER_MODE=unlocked --split-debug-info=debug-info/linux-${{ matrix.arch }}
         env:
-          PKG_CONFIG_PATH: ${{ github.workspace }}/libmpv-prefix/lib/pkgconfig:${{ github.workspace }}/libmpv-prefix/lib/${{ matrix.pkg_config_arch }}/pkgconfig
-          LD_LIBRARY_PATH: ${{ github.workspace }}/libmpv-prefix/lib:${{ github.workspace }}/libmpv-prefix/lib/${{ matrix.pkg_config_arch }}
+          PKG_CONFIG_PATH: ${{ github.workspace }}/wpe-prefix/lib/pkgconfig:${{ github.workspace }}/libmpv-prefix/lib/pkgconfig:${{ github.workspace }}/libmpv-prefix/lib/${{ matrix.pkg_config_arch }}/pkgconfig
+          LD_LIBRARY_PATH: ${{ github.workspace }}/wpe-prefix/lib:${{ github.workspace }}/libmpv-prefix/lib:${{ github.workspace }}/libmpv-prefix/lib/${{ matrix.pkg_config_arch }}
 
       - name: Upload symbols to bugs.plezy.app
         if: github.repository == 'edde746/plezy'
@@ -816,6 +825,10 @@ jobs:
           cp -a libmpv-prefix/lib/libdisplay-info.so* "$BUNDLE_LIB/"
           mkdir -p "$BUNDLE_DIR/data/licenses"
           cp -a libmpv-prefix/share/licenses/libdisplay-info1 "$BUNDLE_DIR/data/licenses/"
+
+      - name: Bundle matched WPE workers and resources
+        shell: bash
+        run: python3 scripts/bundle_wpe_runtime.py --sdk wpe-prefix --bundle "$BUNDLE_DIR"
 
       - name: Bundle shared libraries
         shell: bash
@@ -867,7 +880,9 @@ jobs:
         shell: bash
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder apparmor-profiles
+          sudo install -m 0644 /usr/share/apparmor/extra-profiles/bwrap-userns-restrict /etc/apparmor.d/bwrap-userns-restrict
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap-userns-restrict
           flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
           flatpak install --user --noninteractive -y flathub org.freedesktop.Platform//25.08 org.freedesktop.Sdk//25.08
 
@@ -936,14 +951,10 @@ jobs:
     if: ${{ always() && needs.validate-trusted-ref.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && inputs.build_android && inputs.build_ios && inputs.build_macos && inputs.build_windows && inputs.build_linux && inputs.release_tag != '' }}
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          sparse-checkout: |
-            pubspec.yaml
-            scripts/pubspec_version.py
-          sparse-checkout-cone-mode: false
           persist-credentials: false
 
       - name: Read version from pubspec.yaml
@@ -1099,43 +1110,21 @@ jobs:
           echo "Generated appcast.xml:"
           cat appcast.xml
 
-      - name: Collect release files
-        id: release-files
-        run: |
-          {
-            echo 'files<<EOF'
-            if [ "${{ inputs.build_android }}" = "true" ]; then
-              echo artifacts/android-apk/narvia-android-arm64-v8a.tar.gz
-              echo artifacts/android-apk/narvia-android-armeabi-v7a.tar.gz
-              echo artifacts/android-apk/narvia-android-x86_64.tar.gz
-            fi
-            if [ "${{ inputs.build_ios }}" = "true" ]; then
-              echo artifacts/ios-ipa/narvia-ios.ipa
-            fi
-            if [ "${{ inputs.build_macos }}" = "true" ]; then
-              echo artifacts/macos-dmg/narvia-macos.dmg
-            fi
-            if [ "${{ inputs.build_windows }}" = "true" ]; then
-              echo artifacts/windows-x64-portable/narvia-windows-x64-portable.7z
-              echo artifacts/windows-arm64-portable/narvia-windows-arm64-portable.7z
-              echo artifacts/windows-installer/narvia-windows-installer.exe
-            fi
-            if [ "${{ inputs.build_linux }}" = "true" ]; then
-              echo 'artifacts/linux-x64/*'
-              echo 'artifacts/linux-arm64/*'
-            fi
-            echo appcast.xml
-            echo EOF
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Create Release
-        uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228 # v3
-        with:
-          files: ${{ steps.release-files.outputs.files }}
-          draft: true
-          prerelease: false
-          name: ${{ inputs.release_tag }}
-          tag_name: ${{ inputs.release_tag }}
-          target_commitish: ${{ github.sha }}
+      - name: Assemble complete distribution metadata
+        shell: bash
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          mkdir -p artifacts/metadata
+          cp appcast.xml artifacts/metadata/appcast.xml
+          python3 scripts/narvia/assemble_distribution.py --assets artifacts --tag "$RELEASE_TAG" --commit "$GITHUB_SHA"
+
+      - name: Upload complete distribution metadata
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: narvia-distribution-metadata
+          path: |
+            artifacts/metadata/appcast.xml
+            artifacts/metadata/narvia-distribution.json
+            artifacts/SHA256SUMS
+          if-no-files-found: error

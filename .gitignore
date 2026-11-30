@@ -85,3 +85,6 @@ server/Caddyfile
 *.env
 
 !*.env.example
+
+# Verified Linux runtime SDK staging
+/wpe-prefix/

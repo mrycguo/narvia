@@ -1,7 +1,7 @@
 name: plezy
-description: "A beautiful Plex and Jellyfin client for Flutter"
+description: "Narvia media client with FN TV, Plex, Jellyfin and Emby support"
 publish_to: "none"
-version: 2.26.0+160
+version: 1.0.0+1
 
 environment:
   # Dart floor stays 3.12: freezed 3.x emits `final` constructor parameters,

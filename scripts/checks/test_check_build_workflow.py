@@ -220,9 +220,9 @@ class BuildWorkflowGuardTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("must expose their tag in the run name", result.stderr)
 
-    def test_release_tag_without_exact_target_is_rejected(self) -> None:
+    def test_distribution_without_exact_source_is_rejected(self) -> None:
         workflow = self._workflow().replace(
-            "          target_commitish: ${{ github.sha }}\n",
+            '--commit "$GITHUB_SHA"',
             "",
             1,
         )
@@ -231,7 +231,7 @@ class BuildWorkflowGuardTest(unittest.TestCase):
         result = self._run(workflow)
 
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("must target the exact build commit", result.stderr)
+        self.assertIn("metadata must bind the exact build source", result.stderr)
 
 
 

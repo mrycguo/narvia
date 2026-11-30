@@ -17,6 +17,12 @@ if [[ -d "$INSTALL_DIR/lib" ]]; then
     export LD_LIBRARY_PATH="$INSTALL_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 fi
 
+# Keep WebKit workers and resources matched to the bundled library. All live
+# below lib/, which WebKit read-only mounts into its production child sandbox.
+if [[ -f "$INSTALL_DIR/lib/wpe-webkit-2.0/runtime-env.sh" ]]; then
+    source "$INSTALL_DIR/lib/wpe-webkit-2.0/runtime-env.sh"
+fi
+
 # gdk-pixbuf loaders
 if [[ -f "$INSTALL_DIR/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache" ]]; then
     export GDK_PIXBUF_MODULE_FILE="$INSTALL_DIR/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache"
