@@ -184,13 +184,18 @@ class TvBrowseRailLayout {
         !isPersonHub &&
         (emptyEpisodeThumbnailHub || hub.items.any((item) => item.usesWideAspectRatio(episodePosterMode)));
     final hasTall = !isPersonHub && hub.items.any((item) => !item.usesWideAspectRatio(episodePosterMode));
-    final isMixedHub = hasWide && hasTall;
-    final useWideLayout = hasWide && (!hasTall || episodePosterMode == EpisodePosterMode.episodeThumbnail);
+    final shape = hub.cardShapeOverride;
+    final isMixedHub = shape == null && hasWide && hasTall;
+    final useWideLayout = shape == null
+        ? hasWide && (!hasTall || episodePosterMode == EpisodePosterMode.episodeThumbnail)
+        : shape == CardShape.wide;
     // Music hubs render square album/artist artwork (person hubs are already square).
     final isSquareHub =
-        !isPersonHub &&
-        hub.items.isNotEmpty &&
-        hub.items.every((item) => item.cardShape(episodePosterMode) == CardShape.square);
+        shape == CardShape.square ||
+        (shape == null &&
+            !isPersonHub &&
+            hub.items.isNotEmpty &&
+            hub.items.every((item) => item.cardShape(episodePosterMode) == CardShape.square));
     final baseCardWidth = cardWidthFor(
       availableWidth: availableWidth,
       density: density,
@@ -1896,6 +1901,7 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
             isInContinueWatching: _isContinueWatchingHub(hub),
             usesContinueWatchingAction: _usesContinueWatchingAction(hub),
             mixedHubContext: metrics.isMixedHub,
+            cardShapeOverride: hub.cardShapeOverride,
             episodePosterModeOverride: episodePosterMode,
             showTitleImplied: widget.showTitleImpliedForHub?.call(hub) ?? false,
           );

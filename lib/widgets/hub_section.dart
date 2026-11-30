@@ -591,20 +591,24 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                     final hasEpisodes = widget.hub.items.any((item) => item.usesWideAspectRatio(episodePosterMode));
                     final hasNonEpisodes = widget.hub.items.any((item) => !item.usesWideAspectRatio(episodePosterMode));
 
-                    final isMixedHub = hasEpisodes && hasNonEpisodes;
+                    final shape = widget.hub.cardShapeOverride;
+                    final isMixedHub = shape == null && hasEpisodes && hasNonEpisodes;
 
                     // 16:9 when every item is wide (episode thumbnails, clips,
                     // home videos), or for mixed hubs in episode-thumbnail
                     // mode. Clip-only hubs stay wide in the poster modes —
                     // same gate as TvBrowseRail — since episodes already fold
                     // the mode into usesWideAspectRatio (#2036).
-                    final useWideLayout =
-                        hasEpisodes && (!hasNonEpisodes || episodePosterMode == EpisodePosterMode.episodeThumbnail);
+                    final useWideLayout = shape == null
+                        ? hasEpisodes && (!hasNonEpisodes || episodePosterMode == EpisodePosterMode.episodeThumbnail)
+                        : shape == CardShape.wide;
 
                     // Music hubs render square album/artist artwork
                     final isSquareHub =
-                        widget.hub.items.isNotEmpty &&
-                        widget.hub.items.every((item) => item.cardShape(episodePosterMode) == CardShape.square);
+                        shape == CardShape.square ||
+                        (shape == null &&
+                            widget.hub.items.isNotEmpty &&
+                            widget.hub.items.every((item) => item.cardShape(episodePosterMode) == CardShape.square));
 
                     // A hub row is one row of the grid: cells pack with the
                     // same gutter the grid uses, so a row and the "see all"
@@ -789,6 +793,7 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                                     isInContinueWatching: widget.isInContinueWatching,
                                     usesContinueWatchingAction: widget.usesContinueWatchingAction,
                                     mixedHubContext: isMixedHub,
+                                    cardShapeOverride: shape,
                                     episodePosterModeOverride: episodePosterMode,
                                   ),
                                 ),

@@ -15,6 +15,10 @@ class MediaHub {
   /// Hub kind: `movie`, `show`, `mixed`, `clip`, etc. — drives UI rendering.
   final String type;
 
+  /// An owning library can retain its shelf shape when it includes unrecognized videos.
+  /// Null preserves the normal mixed-row policy.
+  final CardShape? cardShapeOverride;
+
   final List<MediaItem> items;
 
   /// Total number of items the server reports (may exceed [items.length] when
@@ -36,6 +40,7 @@ class MediaHub {
     required this.title,
     required this.type,
     required this.items,
+    this.cardShapeOverride,
     this.identifier,
     this.size = 0,
     this.more = false,
@@ -65,6 +70,7 @@ class MediaHub {
       identifier: identifier,
       title: title,
       type: type,
+      cardShapeOverride: cardShapeOverride,
       items: items ?? this.items,
       size: size ?? this.size,
       more: more,
