@@ -29,7 +29,7 @@ set(NLOHMANN_JSON_VERSION "3.11.3")
 # Required packages:
 #   - wpe-webkit-2.0 (or wpe-webkit-1.1 on older systems)
 #   - wpe-platform-2.0 (preferred) OR wpebackend-fdo-1.0 (fallback)
-#   - libwpe-1.0
+#   - libwpe-1.0 (legacy FDO backend only)
 #
 # See WPE_BACKEND.md for installation instructions.
 
@@ -75,8 +75,11 @@ if(WPE_PLATFORM_FOUND AND WPE_PLATFORM_HEADLESS_FOUND)
   # The pkg-config file may exist but WebKit headers may not have the required functions
   # This happens when WPE WebKit is rebuilt without WPEPlatform support
   include(CheckCXXSourceCompiles)
-  set(CMAKE_REQUIRED_INCLUDES ${WPE_WEBKIT_INCLUDE_DIRS} ${WPE_PLATFORM_INCLUDE_DIRS})
-  set(CMAKE_REQUIRED_LIBRARIES ${WPE_WEBKIT_LIBRARIES} ${WPE_PLATFORM_LIBRARIES})
+  include(CMakePushCheckState)
+  cmake_push_check_state(RESET)
+  # Imported targets retain the SDK's absolute library paths and link options.
+  # Raw pkg-config library names would accidentally probe the host installation.
+  set(CMAKE_REQUIRED_LIBRARIES PkgConfig::WPE_WEBKIT PkgConfig::WPE_PLATFORM)
   check_cxx_source_compiles("
     #include <wpe/webkit.h>
     int main() {
@@ -85,6 +88,7 @@ if(WPE_PLATFORM_FOUND AND WPE_PLATFORM_HEADLESS_FOUND)
       return 0;
     }
   " WEBKIT_HAS_WPE_PLATFORM_API)
+  cmake_pop_check_state()
   
   if(WEBKIT_HAS_WPE_PLATFORM_API)
     message(STATUS "flutter_inappwebview_linux: Found wpe-platform-2.0 (WPEPlatform API - DEFAULT)")
@@ -119,10 +123,10 @@ if(NOT HAVE_WPE_PLATFORM AND NOT HAVE_WPE_FDO)
                       "See WPE_BACKEND.md for installation instructions.")
 endif()
 
-# Check for libwpe
-pkg_check_modules(LIBWPE QUIET IMPORTED_TARGET wpe-1.0)
-if(NOT LIBWPE_FOUND)
-  message(FATAL_ERROR "libwpe (wpe-1.0) not found. Please install libwpe-1.0-dev.")
+# libwpe belongs to the legacy FDO API. Modern WPEPlatform SDKs built with
+# ENABLE_WPE_LEGACY_API=OFF do not provide or depend on it.
+if(HAVE_WPE_FDO)
+  pkg_check_modules(LIBWPE REQUIRED IMPORTED_TARGET wpe-1.0)
 endif()
 
 # Check for libsecret for secure credential storage
@@ -277,7 +281,6 @@ target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::GTK)
 target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::EPOXY)
 target_link_libraries(${PLUGIN_NAME} PRIVATE nlohmann_json::nlohmann_json)
 target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::WPE_WEBKIT)
-target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::LIBWPE)
 target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::WAYLAND_SERVER)
 target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::LIBSECRET)
 
@@ -289,6 +292,7 @@ endif()
 
 # Link WPEBackend-FDO if available (legacy fallback)
 if(HAVE_WPE_FDO)
+  target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::LIBWPE)
   target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::WPE_FDO)
 endif()
 
@@ -346,8 +350,10 @@ list(REMOVE_DUPLICATES WPE_LIB_DIRS)
 # Find WPE WebKit library
 find_and_add_library("libWPEWebKit-2.0" "${WPE_LIB_DIRS}" WPE_BUNDLED_LIBS)
 
-# Find libwpe library  
-find_and_add_library("libwpe-1.0" "${WPE_LIB_DIRS}" WPE_BUNDLED_LIBS)
+# Find libwpe only for the legacy backend.
+if(HAVE_WPE_FDO)
+  find_and_add_library("libwpe-1.0" "${WPE_LIB_DIRS}" WPE_BUNDLED_LIBS)
+endif()
 
 # WPEPlatform is built into libWPEWebKit-2.0 on modern builds, so there are
 # no separate libWPEPlatform*.so files to bundle.

@@ -168,6 +168,23 @@ class BuildWorkflowGuardTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Windows native cache identity", result.stderr)
 
+    def test_windows_native_cache_without_workspace_identity_is_rejected(self) -> None:
+        workflow = self._workflow().replace(
+            "${{ steps.windows-native-workspace.outputs.hash }}-", "", 1,
+        )
+        self.assertNotEqual(workflow, self._workflow())
+        result = self._run(workflow)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("isolate absolute workspace paths", result.stderr)
+
+    def test_modern_wpe_without_development_headers_is_rejected(self) -> None:
+        workflow = self._workflow().replace("libsoup-3.0-dev libsecret-1-dev",
+                                             "libsoup-3.0-dev libsecret-1-0", 1)
+        self.assertNotEqual(workflow, self._workflow())
+        result = self._run(workflow)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("libsecret development headers", result.stderr)
+
     def test_windows_cmake_with_literal_checksum_is_rejected(self) -> None:
         cmake = self._cmake().replace(
             'string(JSON MPV_SHA256 GET "${MPV_LOCK}" artifacts windows assets "${MPV_ARCH}" checksum)',
