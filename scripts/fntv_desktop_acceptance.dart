@@ -28,7 +28,7 @@ Future<void> main() async {
     workspace: workspace,
     phase: action == 'begin' ? 'prepared' : action,
     operation: operation,
-    target: 'temporary desktop acceptance session; sample item=$acceptanceItemId; connection=$connectionId',
+    target: 'desktop acceptance $operation; exact synthetic sample item=$acceptanceItemId',
     state: state,
     id: id,
   );
