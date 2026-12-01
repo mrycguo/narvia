@@ -170,6 +170,16 @@ require(
     "hashFiles('windows/CMakeLists.txt', 'mpv-build.lock.json')" in windows_native_cache,
     "Windows native cache identity must include the mpv-build lock",
 )
+workspace_identity = named_step(windows, "Identify Windows native cache workspace")
+require(
+    "GITHUB_WORKSPACE" in workspace_identity and "SHA256" in workspace_identity
+    and "GITHUB_OUTPUT" in workspace_identity
+    and "steps.windows-native-workspace.outputs.hash" in windows_native_cache
+    and windows.find("      - name: Identify Windows native cache workspace")
+        < windows.find("      - name: Cache Windows native dependencies")
+    and "restore-keys:" not in windows_native_cache,
+    "Windows native cache must isolate absolute workspace paths without fallback keys",
+)
 require(
     re.search(
         r"(?ms)^    permissions:\n      contents: read\n    strategy:", windows
@@ -263,6 +273,14 @@ require(
     "Linux libmpv fetch must include the compatibility lock",
 )
 
+
+apt_packages = re.search(r"(?ms)^  LINUX_APT_PACKAGES: >\n(.*?)(?=^\S|\n\S)", text)
+require(
+    apt_packages is not None
+    and "libsecret-1-dev" in apt_packages.group(1)
+    and "libwpe-1.0-dev" not in apt_packages.group(1),
+    "matched modern WPE builds need libsecret development headers, not legacy libwpe",
+)
 
 wpe_fetch = named_step(linux, "Fetch matched WPE SDK")
 wpe_bundle = named_step(linux, "Bundle matched WPE workers and resources")

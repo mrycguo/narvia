@@ -400,9 +400,14 @@ void InAppWebViewSettings::applyWpePlatformSettings(void* display_ptr) const {
     g_clear_error(&error);
   }
 
-  // Apply disable animations setting
+  // WPEPlatform renamed this preference to reduced motion in newer SDKs.
   if (disableAnimations.has_value()) {
-    wpe_settings_set_boolean(wpe_settings, WPE_SETTING_DISABLE_ANIMATIONS,
+#ifdef WPE_SETTING_REDUCED_MOTION
+    const char* animation_setting = WPE_SETTING_REDUCED_MOTION;
+#else
+    const char* animation_setting = WPE_SETTING_DISABLE_ANIMATIONS;
+#endif
+    wpe_settings_set_boolean(wpe_settings, animation_setting,
                              disableAnimations.value(), WPE_SETTINGS_SOURCE_APPLICATION, &error);
     g_clear_error(&error);
   }
