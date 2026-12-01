@@ -45,3 +45,20 @@ Android 签名与 Sparkle 更新秘密使用本项目自己的 GitHub Actions Se
 ## 独立版本规则
 
 首个完整适配正式版使用 Narvia 1.0.0，构建号从 1 开始独立递增。修复发布增加 patch，兼容性功能增加 minor，破坏配置或数据兼容性的变更增加 major；预发行采用 -alpha.N、-beta.N、-rc.N。Plezy 与 FlyNarwhal 的来源版本保留在 sources.lock.json 和版本说明中，不沿用上游版本号触发自动更新。Android 长期签名保持固定；更新公钥轮换必须先交付同时信任新旧密钥的过渡版本。
+
+### Apple player binary downloads
+
+All six iOS/macOS/tvOS SwiftPM locks retain the same mpv-build revision.
+scripts/apple-binaries.lock.json records the binary URLs/checksums from that
+revision's manifest and its SHA-256. scripts/cache_apple_binaries.py --check
+rejects a mismatch with any platform pin. CI and release builds prefetch all
+25 binary targets into SwiftPM's normal artifact cache before Flutter starts.
+
+Each download uses a fresh query to avoid reusing a stale release redirect,
+with four bounded attempts for transient HTTP errors (including the observed
+618), timeouts and incomplete transfers. Every restored cache entry is hashed;
+each downloaded archive must match the upstream checksum before atomic install.
+SwiftPM still verifies the original manifest checksum. No package pin, binary
+checksum, signing identity or TLS check is relaxed. Tests cover 618 retries,
+truncated downloads, corrupt caches, checksum rejection and platform lock drift.
+The observed 618 response alone does not establish its service-side cause.

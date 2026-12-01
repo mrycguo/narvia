@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:connectivity_plus_platform_interface/connectivity_plus_platform_interface.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
@@ -55,6 +56,72 @@ void main() {
   tearDown(() {
     ConnectivityProbe.resetForTesting();
     MemoryLogOutput.clearLogs();
+  });
+
+  group('Linux platform protection for direct plugin consumers', () {
+    test('direct check contains leaked D-Bus errors without using the probe', () async {
+      ConnectivityPlatform.instance = _FakeConnectivityPlatform(check: _leakAndHang);
+      ConnectivityProbe.installLinuxPlatform();
+      final installed = ConnectivityPlatform.instance;
+      ConnectivityProbe.installLinuxPlatform();
+      expect(identical(ConnectivityPlatform.instance, installed), isTrue);
+
+      expect(await Connectivity().checkConnectivity(), _unknown);
+      expect(_probeLogs(Level.warning), hasLength(1));
+    });
+
+    test('direct check times out when the system bus never connects', () {
+      ConnectivityPlatform.instance = _FakeConnectivityPlatform(check: _hang);
+      ConnectivityProbe.installLinuxPlatform();
+      fakeAsync((async) {
+        List<ConnectivityResult>? result;
+        Connectivity().checkConnectivity().then((value) => result = value);
+        async.elapse(const Duration(seconds: 3));
+        expect(result, _unknown);
+      });
+    });
+
+    test('missing NetworkManager emits unknown and preserves later link changes', () async {
+      Future<void> startListen() async => throw StateError('org.freedesktop.DBus.Error.ServiceUnknown');
+      final plugin = StreamController<List<ConnectivityResult>>.broadcast(onListen: startListen);
+      ConnectivityPlatform.instance = _FakeConnectivityPlatform(changes: plugin.stream);
+      ConnectivityProbe.installLinuxPlatform();
+      final received = <List<ConnectivityResult>>[];
+      final subscription = Connectivity().onConnectivityChanged.listen(received.add);
+      await pumpEventQueue();
+      plugin.add(const [ConnectivityResult.wifi]);
+      plugin.add(const [ConnectivityResult.none]);
+      plugin.add(const [ConnectivityResult.ethernet]);
+      await pumpEventQueue();
+      expect(received, [
+        _unknown,
+        [ConnectivityResult.wifi],
+        [ConnectivityResult.none],
+        [ConnectivityResult.ethernet],
+      ]);
+      await subscription.cancel();
+      await plugin.close();
+    });
+
+    test('healthy NetworkManager snapshots pass through unchanged', () async {
+      ConnectivityPlatform.instance = _FakeConnectivityPlatform(check: () async => [ConnectivityResult.wifi]);
+      ConnectivityProbe.installLinuxPlatform();
+      expect(await Connectivity().checkConnectivity(), [ConnectivityResult.wifi]);
+      expect(_probeLogs(Level.warning), isEmpty);
+    });
+
+    test('async cancellation errors stay inside the plugin zone', () async {
+      Future<void> stopListen() async => throw StateError('system bus closed');
+      final plugin = StreamController<List<ConnectivityResult>>.broadcast(onCancel: stopListen);
+      ConnectivityPlatform.instance = _FakeConnectivityPlatform(changes: plugin.stream);
+      ConnectivityProbe.installLinuxPlatform();
+      final subscription = Connectivity().onConnectivityChanged.listen((_) {});
+      await pumpEventQueue();
+      await subscription.cancel();
+      await pumpEventQueue();
+      expect(_probeLogs(Level.warning), hasLength(1));
+      await plugin.close();
+    });
   });
 
   group('check', () {
@@ -124,6 +191,7 @@ void main() {
       plugin.add(const [ConnectivityResult.wifi]);
       await pumpEventQueue();
       expect(received, [
+        _unknown,
         [ConnectivityResult.wifi],
       ]);
 
@@ -146,6 +214,7 @@ void main() {
 
       expect(forwarded, isNull);
       expect(received, [
+        _unknown,
         [ConnectivityResult.ethernet],
       ]);
       expect(_probeLogs(Level.warning), hasLength(1));

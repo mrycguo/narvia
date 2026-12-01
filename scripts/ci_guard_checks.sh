@@ -26,6 +26,8 @@ for checker in \
   python3 "$checker"
 done
 
+python3 scripts/cache_apple_binaries.py --check
+
 for guard_test in scripts/test_*.py scripts/*/test_*.py; do
   python3 "$guard_test"
 done
