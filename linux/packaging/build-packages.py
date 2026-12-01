@@ -71,6 +71,9 @@ DISTROS = {
             # package Debian only pulls in behind libegl1. The runner links it
             # directly, so it is declared directly.
             "libglvnd0",
+            # WPE and its workers also load the host GLX dispatch libraries.
+            "libgl1",
+            "libglx0",
             "libva2",
             "libva-drm2",
             "libva-wayland2",
@@ -107,6 +110,7 @@ DISTROS = {
             "libwayland-egl",
             "libglvnd",
             "libglvnd-egl",
+            "libglvnd-glx",
             "libva",
             "libdrm",
             "mesa-libgbm",

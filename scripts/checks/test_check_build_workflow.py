@@ -185,6 +185,25 @@ class BuildWorkflowGuardTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("libsecret development headers", result.stderr)
 
+    def test_linux_without_explicit_jni_toolchain_is_rejected(self) -> None:
+        for original, replacement in (
+            (" openjdk-21-jdk-headless", ""),
+            ("JAVA_HOME: /usr/lib/jvm/java-21-openjdk-", "UNUSED_JAVA_HOME: /wrong/jdk-"),
+        ):
+            with self.subTest(original=original):
+                workflow = self._workflow().replace(original, replacement, 1)
+                self.assertNotEqual(workflow, self._workflow())
+                result = self._run(workflow)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("explicitly installed JDK", result.stderr)
+
+    def test_linux_without_file_utility_is_rejected(self) -> None:
+        workflow = self._workflow().replace("desktop-file-utils file ", "desktop-file-utils ", 1)
+        self.assertNotEqual(workflow, self._workflow())
+        result = self._run(workflow)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("file utility explicitly installed", result.stderr)
+
     def test_windows_cmake_with_literal_checksum_is_rejected(self) -> None:
         cmake = self._cmake().replace(
             'string(JSON MPV_SHA256 GET "${MPV_LOCK}" artifacts windows assets "${MPV_ARCH}" checksum)',

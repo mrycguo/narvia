@@ -55,3 +55,27 @@ The normal protected distribution workflow consumes the SDK through the locked
 fetcher, resolves transitive libraries and checks every packaged ELF dependency
 before producing all Linux formats. An SDK build alone does not prove that
 those application packages run.
+
+## Reproducing the complete distribution
+
+Use a clean Ubuntu 24.04 builder and the complete LINUX_APT_PACKAGES list in
+.github/workflows/build.yml. The Linux JNI plugin requires JDK 21 headers;
+JAVA_HOME selects java-21-openjdk-amd64 or java-21-openjdk-arm64 explicitly.
+The file utility is also an explicit dependency of appimagetool.
+
+Follow the build-linux job through packaging, rather than stopping after
+flutter build linux: stage the locked libmpv and WPE runtime, run the complete
+host-library guard, build the three system packages and read their resulting
+dependency metadata. Then build and install the Flatpak and run check-flatpak.py
+inside its configured Platform runtime. AppImage update information and its
+zsync filename must identify this repository; the portable archive includes
+the matching WPE workers and source materials.
+
+A local container builder needs both system and session D-Bus for Flatpak
+installation, plus nested user/PID namespaces and proc mounts for bubblewrap.
+Docker's systempaths=unconfined option removes the outer container's default
+masked/read-only paths for this purpose; see the
+[Docker container run reference](https://docs.docker.com/reference/cli/docker/container/run/).
+Run packaging as a non-root user and keep build mounts scoped to source, SDKs
+and caches. These options configure the local builder; the distributed WebKit
+runtime retains its production sandbox.
