@@ -43,7 +43,7 @@ env:
     libxss-dev libxpresent-dev libxkbcommon-dev libpulse-dev libdbus-1-dev libdrm-dev
     libdisplay-info-dev libgbm-dev libwayland-dev wayland-protocols liblcms2-dev libmujs-dev liblua5.2-dev
     ruby ruby-dev rubygems build-essential rpm libarchive-tools imagemagick libcurl4-openssl-dev
-    zsync desktop-file-utils zstd libsoup-3.0-dev libsecret-1-dev
+    zsync desktop-file-utils file zstd libsoup-3.0-dev libsecret-1-dev openjdk-21-jdk-headless
     libmanette-0.2-0 libicu74 libjpeg-turbo8 libxslt1.1 libgstreamer-gl1.0-0
     libjxl0.7 libavif16 libenchant-2-2 libhyphen0 libwoff1 libsecret-1-0
     libgstreamer-plugins-bad1.0-0 libgstreamer-plugins-base1.0-0
@@ -790,6 +790,7 @@ jobs:
         shell: bash
         run: flutter build linux --release ${{ env.RELEASE_DART_DEFINES }} --dart-define=SENTRY_DIST=github-linux-${{ matrix.arch }} --dart-define=SUPPORTER_MODE=unlocked --split-debug-info=debug-info/linux-${{ matrix.arch }}
         env:
+          JAVA_HOME: /usr/lib/jvm/java-21-openjdk-${{ matrix.arch == 'x64' && 'amd64' || 'arm64' }}
           PKG_CONFIG_PATH: ${{ github.workspace }}/wpe-prefix/lib/pkgconfig:${{ github.workspace }}/libmpv-prefix/lib/pkgconfig:${{ github.workspace }}/libmpv-prefix/lib/${{ matrix.pkg_config_arch }}/pkgconfig
           LD_LIBRARY_PATH: ${{ github.workspace }}/wpe-prefix/lib:${{ github.workspace }}/libmpv-prefix/lib:${{ github.workspace }}/libmpv-prefix/lib/${{ matrix.pkg_config_arch }}
 

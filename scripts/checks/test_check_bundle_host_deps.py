@@ -172,6 +172,20 @@ class BundleHostDepsGuardTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn(UNDECLARED_SONAME, result.stderr)
 
+    def test_webkit_glx_dependencies_are_declared_for_every_package(self) -> None:
+        gl = "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        glx = "/usr/lib/x86_64-linux-gnu/libGLX.so.0"
+        result = self._check(
+            ldd={"WPEWebProcess": [
+                f"libGL.so.1 => {gl} (0x00007f9c2c000000)",
+                f"libGLX.so.0 => {glx} (0x00007f9c2d000000)",
+            ]},
+            owners={gl: "libgl1", glx: "libglx0"},
+            shipped=("lib/wpe-webkit-2.0/WPEWebProcess",),
+        )
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_an_undeclared_host_library_is_named(self) -> None:
         result = self._check(
             ldd={"narvia": [f"{UNDECLARED_SONAME} => {UNDECLARED_PATH} (0x00007f9c2c000000)"]},

@@ -282,6 +282,18 @@ require(
     "matched modern WPE builds need libsecret development headers, not legacy libwpe",
 )
 
+require(
+    apt_packages is not None
+    and "openjdk-21-jdk-headless" in apt_packages.group(1)
+    and "JAVA_HOME: /usr/lib/jvm/java-21-openjdk-" in linux,
+    "Linux JNI compilation needs an explicitly installed JDK and JAVA_HOME",
+)
+
+require(
+    apt_packages is not None and "file" in apt_packages.group(1).split(),
+    "Linux AppImage compilation needs the file utility explicitly installed",
+)
+
 wpe_fetch = named_step(linux, "Fetch matched WPE SDK")
 wpe_bundle = named_step(linux, "Bundle matched WPE workers and resources")
 require("python3 scripts/fetch_wpe_runtime.py --dest wpe-prefix" in wpe_fetch,
