@@ -28,7 +28,7 @@ EXCLUDE_PATTERN='linux-vdso\.so|ld-linux.*\.so|libc\.so|libm\.so|libpthread\.so|
 collect_deps() {
     # Collect resolved library paths from ldd output for the given files.
     # Filters out excluded libs and libs that don't exist on disk.
-    ldd "$@" 2>/dev/null \
+    LD_LIBRARY_PATH="$LIB_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ldd "$@" 2>/dev/null \
         | grep -oP '(?<==> )/\S+' \
         | sort -u \
         | grep -vE "$EXCLUDE_PATTERN" \
@@ -55,8 +55,14 @@ bundle_dlopen_lib() {
 
 echo "==> Discovering shared library dependencies..."
 
-# Seed: the main binary + all .so files already in lib/
-mapfile -t seed_files < <(find "$LIB_DIR" -name '*.so*' -type f 2>/dev/null; echo "$BINARY")
+# Resolve the matching SDK library while discovering its transitive runtime
+# dependencies, including workers which are separate executables. Scope that
+# path to ldd only: find/strip must not load the very copies being stripped.
+# Seed: the main binary, shared objects and packaged WebKit executables.
+mapfile -t seed_files < <(find "$LIB_DIR" -name '*.so*' -type f 2>/dev/null; echo "$BINARY"
+    if [[ -d "$LIB_DIR/wpe-webkit-2.0" ]]; then
+        find "$LIB_DIR/wpe-webkit-2.0" -maxdepth 1 -type f -executable
+    fi)
 
 # Iteratively resolve until no new deps appear
 declare -A seen

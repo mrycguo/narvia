@@ -160,6 +160,18 @@ class BundleHostDepsGuardTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("every one of the 1 host libraries", result.stdout)
 
+    def test_a_webkit_worker_dependency_is_checked(self) -> None:
+        result = self._check(
+            ldd={
+                "narvia": [f"{DECLARED_SONAME} => {DECLARED_PATH} (0x00007f9c2c000000)"],
+                "WPEWebProcess": [f"{UNDECLARED_SONAME} => {UNDECLARED_PATH} (0x00007f9c2c000000)"],
+            },
+            owners={DECLARED_PATH: DECLARED_OWNER, UNDECLARED_PATH: UNDECLARED_OWNER},
+            shipped=("lib/wpe-webkit-2.0/WPEWebProcess",),
+        )
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(UNDECLARED_SONAME, result.stderr)
+
     def test_an_undeclared_host_library_is_named(self) -> None:
         result = self._check(
             ldd={"narvia": [f"{UNDECLARED_SONAME} => {UNDECLARED_PATH} (0x00007f9c2c000000)"]},

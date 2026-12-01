@@ -55,12 +55,15 @@ DISTROS = {
         # bundle rather than trusting this comment - main() below runs it before
         # anything is packaged, and the release workflow runs it again.
         "depends": [
+            "bubblewrap",
+            "xdg-dbus-proxy",
             "libgtk-3-0",
             "libepoxy0",
             "libasound2",
             "libevdev2",
             "libglib2.0-0",
             "libwayland-client0",
+            "libwayland-server0",
             "libwayland-cursor0",
             "libwayland-egl1",
             "libegl1",
@@ -91,12 +94,15 @@ DISTROS = {
         # Fedora splits glvnd: libglvnd-egl carries libEGL.so.1 but the
         # libGLdispatch.so.0 it defers to lives in the base libglvnd package.
         "depends": [
+            "bubblewrap",
+            "xdg-dbus-proxy",
             "gtk3",
             "libepoxy",
             "alsa-lib",
             "libevdev",
             "glib2",
             "libwayland-client",
+            "libwayland-server",
             "libwayland-cursor",
             "libwayland-egl",
             "libglvnd",
@@ -120,6 +126,8 @@ DISTROS = {
         # provides libgbm.so.1, and libx11 carries libX11-xcb.so.1 alongside
         # libX11.so.6.
         "depends": [
+            "bubblewrap",
+            "xdg-dbus-proxy",
             "gtk3",
             "libepoxy",
             "alsa-lib",

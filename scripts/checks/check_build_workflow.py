@@ -264,6 +264,20 @@ require(
 )
 
 
+wpe_fetch = named_step(linux, "Fetch matched WPE SDK")
+wpe_bundle = named_step(linux, "Bundle matched WPE workers and resources")
+require("python3 scripts/fetch_wpe_runtime.py --dest wpe-prefix" in wpe_fetch,
+        "Linux must fetch the checksum-locked matched WPE SDK")
+require("python3 scripts/bundle_wpe_runtime.py --sdk wpe-prefix" in wpe_bundle,
+        "Linux must bundle the matching WebKit workers and resources")
+require(linux.find("      - name: Bundle matched WPE workers and resources")
+        < linux.find("      - name: Bundle shared libraries"),
+        "WPE workers must be present before transitive dependency resolution")
+require("wpe-prefix/lib/pkgconfig" in linux and "wpe-prefix/lib:" in linux,
+        "Linux compilation must use the matched WPE SDK")
+
+
+
 package_windows = job("package-windows")
 validate_windows_signing(package_windows)
 require("needs: build-windows" in package_windows, "Windows packaging must fan in the matrix")
@@ -331,15 +345,16 @@ require(
 )
 
 
-require("draft: true" in release, "build output must remain a draft release")
-require(
-    "tag_name: ${{ inputs.release_tag }}" in release,
-    "release builds must bind the requested tag",
-)
-require(
-    "target_commitish: ${{ github.sha }}" in release,
-    "release tags must target the exact build commit",
-)
+require("contents: write" not in release,
+        "distribution assembly must not gain publication permission")
+require("action-gh-release" not in release,
+        "build must defer draft creation to the gated Narvia publication workflow")
+require("scripts/narvia/assemble_distribution.py" in release
+        and "name: narvia-distribution-metadata" in release,
+        "build must assemble and upload the complete distribution manifest")
+require('--commit "$GITHUB_SHA"' in release,
+        "distribution metadata must bind the exact build source")
+
 require(
     "if: ${{ inputs.release_tag != '' }}" in release
     and '"$RELEASE_TAG" != "$VERSION"' in release,

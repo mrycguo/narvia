@@ -189,7 +189,7 @@ class LinuxPackageDepsGuardTest(unittest.TestCase):
         # wayland-client, wayland-egl and egl: the shipped bug.
         packages = self._mutate(
             "packaging/build-packages.py",
-            '"libwayland-client0",\n            "libwayland-cursor0",\n'
+            '"libwayland-client0",\n            "libwayland-server0",\n            "libwayland-cursor0",\n'
             '            "libwayland-egl1",\n            "libegl1",\n',
             "",
         )
