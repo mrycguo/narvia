@@ -42,12 +42,16 @@ class PlaybackSourceResolver {
         fnPreferences.customQuality != null ||
         fnPreferences.useNasProxy(cloudProvider);
     final service = PlaybackInitializationService(client: reportingClient, database: database);
-    final result = await service.getPlaybackData(
+    var result = await service.getPlaybackData(
       options,
       preferOffline:
           offlineLibraryMode || (!requiresFnTranscode && (options.qualityPreset.isOriginal || downloadOutranksQuality)),
       requireOffline: offlineLibraryMode,
     );
+
+    if (reportingClient is FnTVClient && !result.usesLocalMedia) {
+      result = await reportingClient.protectNativePlayback(result);
+    }
 
     final sourceKind = result.usesLocalMedia
         ? PlaybackSourceKind.localFile

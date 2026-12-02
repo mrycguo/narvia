@@ -96,3 +96,26 @@ macOS 发布包必须在 Mac 上完成连接、渲染、真实播放、字幕音
 产品名 Narvia，仓库 mrycguo/narvia，公开、独立维护，upstream 只读。目标发行矩阵沿用 Plezy，macOS 为强制交付。凭据只在虚拟机工作区受限文件读取，公开 GitHub Actions 不接触真实 NAS 凭据。实体设备与签名资源按已授权的访问条件使用；没有付费签名身份时采用独立的 ad hoc / 自有签名渠道，不能宣称已通过 Apple 公证或应用商店审核。
 
 用户开启 /goal 后，代理按功能契约持续实现、验证、修复和维护 GitHub 工作项。常规设计、测试失败、依赖下载和平台构建问题自主排查，不为内部工作批次或普通技术选择请求重复确认。不完成全部必需条件，不将目标标为完成。
+
+### 可复现的协议验收入口
+
+test/services/fntv/fntv_cloud_http_test.dart 使用两个真实 loopback HTTP
+来源模拟 NAS 和 CDN，检查来源凭据隔离、各类网盘路由的 Range 字节、质量、
+过期回退、NAS 模式恢复和 HLS 音轨切换。这是受控协议证据，不代表真实网盘
+账号播放。fntv_range_bridge_cancellation_test.dart 检查停滞 CDN 读流的及时取消、
+同一桥上其他读流的可用性及截断响应拒绝。
+
+原生点播、外挂字幕和 HTTP IPTV 由 FnTVResourceProxy 向播放器交付无凭据的
+loopback URL。来源地址以会话内 AES-GCM 密钥封装，每次重定向和 HLS 子资源按
+目标 origin 重新选取凭据；TLS 沿用准确的服务器证书授权，不允许 HTTPS 降级。
+会话关闭回收代理、读流和密钥，进度回报保留原始 GUID 与 playLink。
+fntv_resource_proxy_test.dart 覆盖真实 HTTP 重定向、完整 HLS URI 重写、
+Range、HEAD、取消和链接失效；fntv_certificate_store_test.dart 通过真实 TLS
+验证授权、撤销和降级拒绝。设置 NARVIA_FNTV_NATIVE_PROXY_TEST=true 和环境变量
+NARVIA_LIBMPV_PATH 后，同一测试使用真实 libmpv 消费虚构凭据的重定向媒体，
+检查时间推进及 CDN 未收到 NAS 凭据；默认 CI 不依赖本机 libmpv。
+
+实服测试保持显式 opt-in，除 NARVIA_FNTV_NAS_TEST 外还必须提供
+NARVIA_FNTV_SAMPLE_ID，指定私有创建清单中的自建样本；默认测试不会访问 NAS。
+桌面与协议验收共用 scripts/narvia/acceptance_journal.dart，在写入前记录
+prepared，随后明确记录 completed 或 failed；补偿尝试不会将失败改写为成功。

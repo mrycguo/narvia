@@ -18,7 +18,8 @@ class FnTVRangeBridge {
     ..connectionTimeout = const Duration(seconds: 20)
     ..autoUncompress = false;
   final _requests = <HttpClientRequest>{};
-  final _readers = <Object>{};
+  final _readers = <HttpClient>{};
+  final _downstreams = <Socket>{};
   HttpServer? _server;
   bool _closed = false;
   final String _path = '/${const Uuid().v4()}';
@@ -72,11 +73,21 @@ class FnTVRangeBridge {
     }
   }
 
-  Future<(HttpClientRequest, HttpClientResponse)> _request(int start, int end, Set<HttpClientRequest> owner) async {
+  Future<(HttpClientRequest, HttpClientResponse)> _request(
+    int start,
+    int end,
+    Set<HttpClientRequest> owner, {
+    bool Function()? isCancelled,
+    HttpClient? httpClient,
+  }) async {
     var target = _source!;
     for (var redirects = 0; redirects <= 5; redirects++) {
-      if (_closed) throw StateError('FN TV range bridge was closed');
-      final request = await _http.getUrl(target).timeout(const Duration(seconds: 20));
+      if (_closed || (isCancelled?.call() ?? false)) throw StateError('FN TV range reader was closed');
+      final request = await (httpClient ?? _http).getUrl(target).timeout(const Duration(seconds: 20));
+      if (_closed || (isCancelled?.call() ?? false)) {
+        request.abort();
+        throw StateError('FN TV range reader was closed');
+      }
       owner.add(request);
       _requests.add(request);
       request.followRedirects = false;
@@ -102,10 +113,16 @@ class FnTVRangeBridge {
     throw const HttpException('CDN redirect limit reached');
   }
 
-  Future<Uint8List> _block(int start, int end, Set<HttpClientRequest> owner) async {
+  Future<Uint8List> _block(
+    int start,
+    int end,
+    Set<HttpClientRequest> owner, {
+    bool Function()? isCancelled,
+    HttpClient? httpClient,
+  }) async {
     HttpClientRequest? active;
     try {
-      final result = await _request(start, end, owner);
+      final result = await _request(start, end, owner, isCancelled: isCancelled, httpClient: httpClient);
       active = result.$1;
       final response = result.$2;
       final expected = 'bytes $start-$end/$_total';
@@ -115,7 +132,7 @@ class FnTVRangeBridge {
       }
       final bytes = BytesBuilder(copy: false);
       await for (final part in response.timeout(const Duration(seconds: 30))) {
-        if (_closed || bytes.length + part.length > end - start + 1) {
+        if (_closed || (isCancelled?.call() ?? false) || bytes.length + part.length > end - start + 1) {
           throw const HttpException('Invalid CDN range length');
         }
         bytes.add(part);
@@ -145,8 +162,25 @@ class FnTVRangeBridge {
   Future<void> _serve(HttpRequest request) async {
     final response = request.response;
     final owner = <HttpClientRequest>{};
-    final reader = Object();
+    final reader = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 20)
+      ..autoUncompress = false;
     var adopted = false;
+    var disconnected = false;
+    Socket? downstream;
+    StreamSubscription<Uint8List>? downstreamSubscription;
+    void cancelReader() {
+      disconnected = true;
+      // Request.abort alone cannot stop a response body already handed out by
+      // close(). Each reader owns a client, so cancelling it leaves others alive.
+      reader.close(force: true);
+      for (final pending in owner.toList()) {
+        pending.abort();
+        _requests.remove(pending);
+      }
+      owner.clear();
+    }
+
     try {
       if (_closed || request.uri.path != _path || request.uri.hasQuery) {
         response.statusCode = 404;
@@ -176,12 +210,25 @@ class FnTVRangeBridge {
       response.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
       if (response.statusCode == 206) response.headers.set(HttpHeaders.contentRangeHeader, 'bytes $start-$end/$_total');
       if (request.method == 'HEAD') return;
+      // Keep the input side observable while no CDN bytes arrive. A normal
+      // HttpResponse cannot report a peer disconnect until the next write.
+      // detachSocket serializes the existing status/headers for us; close each
+      // response connection so no pipelined request escapes the HTTP parser.
+      response.persistentConnection = false;
+      final socket = await response.detachSocket(writeHeaders: true);
+      downstream = socket;
+      _downstreams.add(socket);
+      downstreamSubscription = socket.listen(
+        (_) {},
+        onDone: cancelReader,
+        onError: (Object _, StackTrace _) => cancelReader(),
+      );
       final queue = Queue<Future<Uint8List>>();
       var next = start;
       void schedule() {
-        while (!_closed && queue.length < prefetch && next <= end) {
+        while (!_closed && !disconnected && queue.length < prefetch && next <= end) {
           final last = (next + chunkSize - 1).clamp(next, end);
-          final future = _block(next, last, owner);
+          final future = _block(next, last, owner, isCancelled: () => disconnected, httpClient: reader);
           // Queued requests can fail before reaching the front of the queue.
           // Observe their errors immediately; awaiting still preserves failure.
           unawaited(future.then<void>((_) {}, onError: (Object _, StackTrace _) {}));
@@ -191,9 +238,10 @@ class FnTVRangeBridge {
       }
 
       schedule();
-      while (queue.isNotEmpty && !_closed) {
+      while (queue.isNotEmpty && !_closed && !disconnected) {
         final block = await queue.removeFirst();
-        await response.addStream(
+        if (_closed || disconnected) break;
+        await socket.addStream(
           Stream<Uint8List>.fromIterable([
             for (var offset = 0; offset < block.length; offset += 64 * 1024)
               Uint8List.sublistView(block, offset, (offset + 64 * 1024).clamp(offset, block.length)),
@@ -201,6 +249,7 @@ class FnTVRangeBridge {
         );
         schedule();
       }
+      await socket.flush();
     } catch (_) {
       // Never turn a failed partial response into a successful truncated file.
       try {
@@ -210,10 +259,12 @@ class FnTVRangeBridge {
         /* Headers already sent. */
       }
     } finally {
-      for (final pending in owner) {
-        pending.abort();
-        _requests.remove(pending);
+      cancelReader();
+      if (downstream != null) {
+        _downstreams.remove(downstream);
+        downstream.destroy();
       }
+      await downstreamSubscription?.cancel();
       if (adopted) _readers.remove(reader);
       try {
         await response.close();
@@ -230,7 +281,13 @@ class FnTVRangeBridge {
       request.abort();
     }
     _requests.clear();
+    for (final reader in _readers.toList()) {
+      reader.close(force: true);
+    }
     _http.close(force: true);
+    for (final socket in _downstreams.toList()) {
+      socket.destroy();
+    }
     await _server?.close(force: true);
   }
 }

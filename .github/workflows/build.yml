@@ -198,6 +198,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get --enforce-lockfile --no-example
 
+      - name: Cache pinned Apple player binaries
+        uses: ./.github/actions/cache-apple-binaries
+
       - name: Build iOS (no codesign)
         run: flutter build ios --release --no-codesign ${{ env.RELEASE_DART_DEFINES }} --dart-define=SENTRY_DIST=github-ios --split-debug-info=debug-info/ios
 
@@ -265,6 +268,9 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get --enforce-lockfile --no-example
+
+      - name: Cache pinned Apple player binaries
+        uses: ./.github/actions/cache-apple-binaries
 
       - name: Build macOS
         run: flutter build macos --release ${{ env.RELEASE_DART_DEFINES }} --dart-define=SENTRY_DIST=github-macos --dart-define=SUPPORTER_MODE=unlocked --split-debug-info=debug-info/macos

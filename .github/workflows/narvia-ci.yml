@@ -66,6 +66,9 @@ jobs:
       - uses: ./.github/actions/setup-narvia-flutter
       - name: Restore locked dependencies
         run: flutter pub get --enforce-lockfile --no-example
+      - name: Cache pinned Apple player binaries
+        uses: ./.github/actions/cache-apple-binaries
+
       - name: Build using Plezy native pipeline
         run: >-
           flutter build macos --release --no-pub
@@ -96,6 +99,9 @@ jobs:
       - uses: ./.github/actions/setup-narvia-flutter
       - name: Restore locked dependencies
         run: flutter pub get --enforce-lockfile --no-example
+      - name: Cache pinned Apple player binaries
+        uses: ./.github/actions/cache-apple-binaries
+
       - name: Build the existing authenticated development adapter
         run: >-
           flutter build macos --debug --no-pub

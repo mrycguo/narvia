@@ -1,0 +1,13 @@
+name: Cache pinned Apple player binaries
+description: Verify and prefetch the unchanged SwiftPM player binaries with fresh release redirects.
+runs:
+  using: composite
+  steps:
+    - name: Restore verified binary download cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: ~/Library/Caches/org.swift.swiftpm/artifacts
+        key: narvia-apple-binaries-v1-${{ runner.os }}-${{ hashFiles('scripts/apple-binaries.lock.json') }}
+    - name: Verify and populate SwiftPM binary cache
+      shell: bash
+      run: python3 scripts/cache_apple_binaries.py --cache-dir "$HOME/Library/Caches/org.swift.swiftpm/artifacts"

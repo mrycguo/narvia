@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'narvia/acceptance_journal.dart';
+
 final class _AppCommandRejected implements Exception {
   final String? code;
   const _AppCommandRejected(this.code);
@@ -16,24 +18,20 @@ Future<void> main() async {
   WebSocket? socket;
   final pending = <int, Completer<Map<String, dynamic>>>{};
   var serial = 0;
-  String? isolateId, token, connectionId, loginJournal, playbackJournal;
+  String? isolateId, token, connectionId, loginJournal, playbackJournal, logoutJournal, acceptanceItemId;
   Object? oldQuality, oldLogging;
   var authenticated = false, playbackActive = false, passed = false;
   var phase = 'connect';
   final results = <String, dynamic>{};
 
-  Future<String> journal(String action, String operation, String state, [String? id]) async {
-    final code = action == 'begin'
-        ? "from nas_journal import begin; import sys; print(begin(sys.argv[1], 'task-owned desktop acceptance media', 'Verify actual desktop playback with the authenticated app adapter', {'state':sys.argv[2]}))"
-        : "from nas_journal import append; import sys; append(sys.argv[1], 'completed', sys.argv[2], 'task-owned desktop acceptance media', 'Verify actual desktop playback with the authenticated app adapter', {'state':sys.argv[3]})";
-    final result = await Process.run(
-      'python3',
-      ['-c', code, ?id, operation, state],
-      environment: {'PYTHONPATH': '$workspace/scripts', 'PYTHONDONTWRITEBYTECODE': '1'},
-    );
-    if (result.exitCode != 0) throw StateError('NAS journal unavailable');
-    return result.stdout.toString().trim();
-  }
+  Future<String> journal(String action, String operation, String state, [String? id]) => writeNasAcceptanceRecord(
+    workspace: workspace,
+    phase: action == 'begin' ? 'prepared' : action,
+    operation: operation,
+    target: 'desktop acceptance $operation; exact synthetic sample item=$acceptanceItemId',
+    state: state,
+    id: id,
+  );
 
   Future<Map<String, dynamic>> rpc(String method, [Map<String, dynamic> params = const {}]) async {
     final id = ++serial;
@@ -108,6 +106,7 @@ Future<void> main() async {
     if (itemId is! String || !RegExp(r'^[a-f0-9]{32}$').hasMatch(itemId)) {
       throw StateError('Exact synthetic item ID required');
     }
+    acceptanceItemId = itemId;
     socket = await WebSocket.connect(
       uri.resolve('ws').replace(scheme: 'ws').toString(),
     ).timeout(const Duration(seconds: 15));
@@ -171,7 +170,7 @@ Future<void> main() async {
         } on _AppCommandRejected catch (error) {
           if (attempt != 0 || error.code != 'sessionChanged') rethrow;
           await journal(
-            'completed',
+            'failed',
             'desktop/login',
             'Session changed before commit; handler compensation attempted; retry once with fresh app status',
             loginJournal,
@@ -241,14 +240,27 @@ Future<void> main() async {
     if (socket != null) {
       try {
         await command('app.status');
-        if (playbackActive) await command('playback.stop');
+        if (playbackActive) {
+          await command('playback.stop');
+          playbackActive = false;
+        }
         if (oldQuality != null) await command('settings.set', {'key': 'default_quality_preset', 'value': oldQuality});
         if (oldLogging != null) await command('settings.set', {'key': 'enable_debug_logging', 'value': oldLogging});
         if (authenticated && connectionId != null) {
-          final id = await journal('begin', 'desktop/logout', 'Revoke desktop token and remove its stored connection');
+          logoutJournal = await journal(
+            'begin',
+            'desktop/logout',
+            'Revoke desktop token and remove its stored connection',
+          );
           await command('connection.fntv.logout', {'connectionId': connectionId});
           authenticated = false;
-          await journal('completed', 'desktop/logout', 'Temporary desktop connection revoked and removed', id);
+          await journal(
+            'completed',
+            'desktop/logout',
+            'Temporary desktop connection revoked and removed',
+            logoutJournal,
+          );
+          logoutJournal = null;
           results['signedOut'] = true;
         }
       } catch (_) {
@@ -257,16 +269,19 @@ Future<void> main() async {
       }
       await socket.close();
     }
+    if (logoutJournal != null) {
+      await journal('failed', 'desktop/logout', 'Temporary connection revocation failed', logoutJournal);
+    }
     if (loginJournal != null) {
-      await journal(
-        'completed',
-        'desktop/login',
-        'Authentication command failed; compensation attempted',
-        loginJournal,
-      );
+      await journal('failed', 'desktop/login', 'Authentication command failed; compensation attempted', loginJournal);
     }
     if (playbackJournal != null) {
-      await journal('completed', 'desktop/playback', 'Playback check failed; teardown attempted', playbackJournal);
+      await journal(
+        'failed',
+        'desktop/playback',
+        'Playback check failed; playbackActive=$playbackActive; cleanupFailed=${results['cleanupFailed'] == true}',
+        playbackJournal,
+      );
     }
   }
   stdout.writeln(jsonEncode({'passed': passed && !authenticated, ...results}));

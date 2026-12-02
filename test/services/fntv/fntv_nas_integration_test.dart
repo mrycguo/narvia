@@ -15,26 +15,29 @@ import 'package:plezy/services/fntv/fntv_playback_preferences.dart';
 import 'package:plezy/services/subtitle_preference.dart';
 import 'package:plezy/mpv/mpv.dart' show SubtitleTrack;
 import '../../test_helpers/prefs.dart';
+import '../../../scripts/narvia/acceptance_journal.dart';
 
 // Explicit opt-in: no CI access to a private NAS or its credentials. The test
 // does not write watch state; authentication and optional task-owned HLS
 // sessions are recorded by the owner's
 // private workspace journal before the corresponding request.
 const enabled = bool.fromEnvironment('NARVIA_FNTV_NAS_TEST');
+const syntheticItemId = String.fromEnvironment('NARVIA_FNTV_SAMPLE_ID');
 const verifyHls = bool.fromEnvironment('NARVIA_FNTV_NAS_HLS_TEST');
 
-Future<String> journal(String action, String operation, {String? id, required String state}) async {
-  final script = action == 'begin'
-      ? "from nas_journal import begin; import sys; print(begin(sys.argv[1], '/v/api/v1/'+sys.argv[1], 'Verify Dart FN TV client on task-owned media', {'state':sys.argv[2]}))"
-      : "from nas_journal import append; import sys; append(sys.argv[1], 'completed', sys.argv[2], '/v/api/v1/'+sys.argv[2], 'Verify Dart FN TV client on task-owned media', {'result':sys.argv[3]})";
-  final result = await Process.run(
-    'python3',
-    ['-c', script, ?id, operation, state],
-    environment: {'PYTHONPATH': '../scripts', 'PYTHONDONTWRITEBYTECODE': '1'},
-  );
-  if (result.exitCode != 0) throw StateError('NAS journal could not be recorded');
-  return result.stdout.toString().trim();
-}
+Future<String> journal(String action, String operation, {String? id, required String state}) =>
+    writeNasAcceptanceRecord(
+      workspace: Directory('..').absolute.path,
+      phase: action == 'begin'
+          ? 'prepared'
+          : action == 'failed'
+          ? 'failed'
+          : 'completed',
+      operation: operation,
+      target: '/v/api/v1/$operation; exact synthetic sample item=$syntheticItemId',
+      state: state,
+      id: id,
+    );
 
 Map<String, String> credentials() {
   final file = File('../.secrets/fntv.env');
@@ -57,6 +60,11 @@ void main() {
   test(
     'real NAS: browse, resolve task-owned media and enumerate IPTV',
     () async {
+      expect(
+        RegExp(r'^[a-f0-9]{32}$').hasMatch(syntheticItemId),
+        isTrue,
+        reason: 'Pass the exact task-owned fixture as NARVIA_FNTV_SAMPLE_ID',
+      );
       resetSharedPreferencesForTest();
       // This explicitly opted-in test uses real HTTP, while keeping preferences
       // in memory. The widget binding's default HTTP stub would return 400.
@@ -75,7 +83,7 @@ void main() {
           deviceId: 'narvia-protocol-acceptance',
         );
       } catch (error) {
-        await journal('append', 'login', id: login, state: 'Authentication failed: ${error.runtimeType}');
+        await journal('failed', 'login', id: login, state: 'Authentication failed: ${error.runtimeType}');
         rethrow;
       }
       await journal('append', 'login', id: login, state: 'Temporary session created; no media state changed');
@@ -90,11 +98,8 @@ void main() {
         }
         final items = await client.searchItems('Narvia');
         expect(items, isNotEmpty);
-        final playable = items
-            .where(
-              (item) => item.kind == MediaKind.movie || item.kind == MediaKind.episode || item.kind == MediaKind.clip,
-            )
-            .first;
+        final playable = items.firstWhere((item) => item.id == syntheticItemId);
+        expect([MediaKind.movie, MediaKind.episode, MediaKind.clip], contains(playable.kind));
         final detail = await client.fetchItem(playable.id);
         expect(detail, isNotNull);
         final result = await client.getPlaybackInitialization(
@@ -159,14 +164,19 @@ void main() {
             }
           } catch (error) {
             if (sessionId == null) {
-              await journal('append', 'play/play', id: opening, state: 'Negotiation failed: ${error.runtimeType}');
+              await journal('failed', 'play/play', id: opening, state: 'Negotiation failed: ${error.runtimeType}');
             }
             rethrow;
           } finally {
             if (sessionId != null) {
               final closing = await journal('begin', 'media/p', state: 'Release temporary task-owned HLS session');
-              await client.playback.discard(sessionId);
-              await journal('append', 'media/p', id: closing, state: 'Temporary HLS session released');
+              try {
+                await client.playback.discard(sessionId);
+                await journal('append', 'media/p', id: closing, state: 'Temporary HLS session released');
+              } catch (error) {
+                await journal('failed', 'media/p', id: closing, state: 'Session cleanup failed: ${error.runtimeType}');
+                rethrow;
+              }
             }
             await const FnTVPlaybackPreferences().save(connection.accountScope);
           }
@@ -197,6 +207,9 @@ void main() {
             id: logout,
             state: 'Temporary session revoked; no media state changed',
           );
+        } catch (error) {
+          await journal('failed', 'user/logout', id: logout, state: 'Logout failed: ${error.runtimeType}');
+          rethrow;
         } finally {
           await db.close();
         }
