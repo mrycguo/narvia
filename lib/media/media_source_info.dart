@@ -55,12 +55,14 @@ class MediaSourceInfo {
     this.videoAspectRatio,
   });
 
-  /// Field-preserving rebuild. Track lists are the only members that the
-  /// playback pipeline rewrites after construction; every other field must
-  /// survive those rewrites untouched.
-  MediaSourceInfo copyWith({List<MediaAudioTrack>? audioTracks, List<MediaSubtitleTrack>? subtitleTracks}) {
+  /// Field-preserving rebuild for native resource and track adaptation.
+  MediaSourceInfo copyWith({
+    String? videoUrl,
+    List<MediaAudioTrack>? audioTracks,
+    List<MediaSubtitleTrack>? subtitleTracks,
+  }) {
     return MediaSourceInfo(
-      videoUrl: videoUrl,
+      videoUrl: videoUrl ?? this.videoUrl,
       audioTracks: audioTracks ?? this.audioTracks,
       subtitleTracks: subtitleTracks ?? this.subtitleTracks,
       chapters: chapters,
@@ -241,7 +243,10 @@ class MediaSubtitleTrack with _TrackLabelMixin {
   MediaSubtitleTrack withoutSidecarIdentity() =>
       key == null && !usesExternalDelivery ? this : _rebuild(dropSidecarIdentity: true);
 
-  MediaSubtitleTrack _rebuild({bool? selected, bool dropSidecarIdentity = false}) {
+  /// Keep server stream identity while changing only the playable resource.
+  MediaSubtitleTrack withResourceKey(String resourceKey) => _rebuild(resourceKey: resourceKey);
+
+  MediaSubtitleTrack _rebuild({bool? selected, bool dropSidecarIdentity = false, String? resourceKey}) {
     return MediaSubtitleTrack(
       id: id,
       index: index,
@@ -252,7 +257,7 @@ class MediaSubtitleTrack with _TrackLabelMixin {
       displayTitle: displayTitle,
       selected: selected ?? this.selected,
       forced: forced,
-      key: dropSidecarIdentity ? null : key,
+      key: dropSidecarIdentity ? null : resourceKey ?? key,
       external: external,
       usesExternalDelivery: dropSidecarIdentity ? false : usesExternalDelivery,
     );

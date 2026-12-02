@@ -105,6 +105,16 @@ test/services/fntv/fntv_cloud_http_test.dart 使用两个真实 loopback HTTP
 账号播放。fntv_range_bridge_cancellation_test.dart 检查停滞 CDN 读流的及时取消、
 同一桥上其他读流的可用性及截断响应拒绝。
 
+原生点播、外挂字幕和 HTTP IPTV 由 FnTVResourceProxy 向播放器交付无凭据的
+loopback URL。来源地址以会话内 AES-GCM 密钥封装，每次重定向和 HLS 子资源按
+目标 origin 重新选取凭据；TLS 沿用准确的服务器证书授权，不允许 HTTPS 降级。
+会话关闭回收代理、读流和密钥，进度回报保留原始 GUID 与 playLink。
+fntv_resource_proxy_test.dart 覆盖真实 HTTP 重定向、完整 HLS URI 重写、
+Range、HEAD、取消和链接失效；fntv_certificate_store_test.dart 通过真实 TLS
+验证授权、撤销和降级拒绝。设置 NARVIA_FNTV_NATIVE_PROXY_TEST=true 和环境变量
+NARVIA_LIBMPV_PATH 后，同一测试使用真实 libmpv 消费虚构凭据的重定向媒体，
+检查时间推进及 CDN 未收到 NAS 凭据；默认 CI 不依赖本机 libmpv。
+
 实服测试保持显式 opt-in，除 NARVIA_FNTV_NAS_TEST 外还必须提供
 NARVIA_FNTV_SAMPLE_ID，指定私有创建清单中的自建样本；默认测试不会访问 NAS。
 桌面与协议验收共用 scripts/narvia/acceptance_journal.dart，在写入前记录

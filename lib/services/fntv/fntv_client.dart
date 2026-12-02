@@ -552,7 +552,7 @@ class FnTVClient extends MediaServerClient
     final media = await mediaGuidForItem(itemId);
     final row = subtitles.lastAttachedByMedia[media];
     if (row == null || FnTVMappers.integer(row['index']) == null) return null;
-    return FnTVMediaInfoMapper.source(
+    final track = FnTVMediaInfoMapper.source(
       {
         'file_stream': {'guid': media},
         'subtitle_streams': [row],
@@ -560,6 +560,58 @@ class FnTVClient extends MediaServerClient
       videoUrl: '',
       baseUrl: connection.baseUrl,
     ).subtitleTracks.single;
+    final active = playback.sessions.values.where((session) => session.itemId == itemId && !session.stopped).lastOrNull;
+    return active == null || track.key == null
+        ? track
+        : track.withResourceKey(await playback.protectNativeResource(active.id, track.key!));
+  }
+
+  /// Adapt only native playback resources; protocol negotiation, downloads and
+  /// progress reporting continue to use their authoritative source identities.
+  Future<PlaybackInitializationResult> protectNativePlayback(PlaybackInitializationResult result) async {
+    final id = result.playSessionId;
+    if (id == null || result.videoUrl == null || result.usesLocalMedia) return result;
+    try {
+      final video = await playback.protectNativeResource(id, result.videoUrl!);
+      final tracks = <MediaSubtitleTrack>[];
+      for (final track in result.mediaInfo?.subtitleTracks ?? <MediaSubtitleTrack>[]) {
+        tracks.add(
+          track.key == null ? track : track.withResourceKey(await playback.protectNativeResource(id, track.key!)),
+        );
+      }
+      final sidecars = <PlaybackSubtitleSidecar>[];
+      for (final sidecar in result.subtitleSidecars) {
+        final uri = sidecar.track.uri;
+        final protected = uri == null ? null : await playback.protectNativeResource(id, uri);
+        sidecars.add(
+          PlaybackSubtitleSidecar(
+            sourceStreamId: sidecar.sourceStreamId,
+            preload: sidecar.preload,
+            track: protected == null
+                ? sidecar.track
+                : sidecar.track.copyWith(uri: protected, id: 'external:$protected'),
+          ),
+        );
+      }
+      return PlaybackInitializationResult(
+        availableVersions: result.availableVersions,
+        videoUrl: video,
+        mediaInfo: result.mediaInfo?.copyWith(videoUrl: video, subtitleTracks: tracks),
+        subtitleSidecars: sidecars,
+        hlsTextSubtitles: result.hlsTextSubtitles,
+        isOffline: result.isOffline,
+        isTranscoding: result.isTranscoding,
+        fallbackReason: result.fallbackReason,
+        activeAudioStreamId: result.activeAudioStreamId,
+        playSessionId: id,
+        playMethod: result.playMethod,
+        selectedMediaIndex: result.selectedMediaIndex,
+        selectedMediaSourceId: result.selectedMediaSourceId,
+      );
+    } catch (_) {
+      await playback.discard(id);
+      rethrow;
+    }
   }
 
   @override
@@ -896,10 +948,10 @@ class FnTVClient extends MediaServerClient
   @override
   Future<void> closeGracefully({Duration drainTimeout = const Duration(seconds: 2)}) {
     _closed = true;
-    return _closeFuture ??= playback
-        .close()
-        .whenComplete(transport.close)
-        .timeout(drainTimeout, onTimeout: transport.close);
+    return _closeFuture ??= Future.wait([
+      playback.close(),
+      liveTv.close(),
+    ]).then<void>((_) {}).whenComplete(transport.close).timeout(drainTimeout, onTimeout: transport.close);
   }
 
   @override

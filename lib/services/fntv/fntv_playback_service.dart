@@ -23,6 +23,7 @@ import 'fntv_transport.dart';
 import 'fntv_source_route.dart';
 import 'fntv_transcode_status.dart';
 import 'fntv_range_bridge.dart';
+import 'fntv_resource_proxy.dart';
 
 class FnTVPlaybackSession {
   FnTVPlaybackSession({
@@ -60,6 +61,7 @@ class FnTVPlaybackSession {
   final String resourceUrl;
   final Map<String, String> resourceHeaders;
   final FnTVRangeBridge? bridge;
+  FnTVResourceProxy? nativeProxy;
   final int directLinkAudioIndex;
   final FnTVQuality? customQuality;
   final HlsTextSubtitles? hlsTextSubtitles;
@@ -524,11 +526,44 @@ class FnTVPlaybackService {
       }
     } finally {
       try {
-        await session.bridge?.close();
+        await Future.wait([
+          if (session.bridge != null) session.bridge!.close(),
+          if (session.nativeProxy != null) session.nativeProxy!.close(),
+        ]);
       } finally {
         sessions.remove(id);
       }
     }
+  }
+
+  /// Native libmpv follows redirects with global headers, so it receives only
+  /// opaque local URLs. Reporting and recovery retain the original source.
+  Future<String> protectNativeResource(String id, String url) async {
+    _ensureOpen();
+    final session = sessions[id];
+    if (session == null || session.stopped) {
+      throw MediaServerHttpException(type: MediaServerHttpErrorType.cancelled, message: 'FN TV playback stopped');
+    }
+    final uri = Uri.tryParse(url);
+    if (uri == null || !const {'http', 'https'}.contains(uri.scheme)) return url;
+    if (session.bridge != null && url == session.resourceUrl) return url;
+    final proxy = session.nativeProxy ??= FnTVResourceProxy(
+      directOrigins: {transport.baseUri.origin},
+      headersFor: (target) {
+        if (target.userInfo.isNotEmpty) return const {};
+        if (target.origin == transport.baseUri.origin) {
+          return {...transport.resourceHeaders, 'X-Wp-Header': ?session.resourceHeaders['X-Wp-Header']};
+        }
+        if (target.origin == Uri.parse(session.resourceUrl).origin) return session.resourceHeaders;
+        return const {};
+      },
+    );
+    final protected = await proxy.register(uri.toString());
+    if (_closed || session.stopped || !identical(sessions[id], session)) {
+      await proxy.close();
+      throw MediaServerHttpException(type: MediaServerHttpErrorType.cancelled, message: 'FN TV playback stopped');
+    }
+    return protected;
   }
 
   Map<String, String> resourceHeadersFor(String url) {

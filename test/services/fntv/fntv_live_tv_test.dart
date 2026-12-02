@@ -45,7 +45,10 @@ void main() {
     expect(await picked.streamUrlAt(), isNull);
     expect(await client.liveTv.startSource('channel', sourceGuid: 'unavailable'), isNull);
     final first = (await client.liveTv.startPlayback('channel'))!;
-    expect(await first.streamUrlAt(), 'https://live.test/a');
+    final protected = Uri.parse((await first.streamUrlAt())!);
+    expect(protected.host, '127.0.0.1');
+    expect(protected.toString(), isNot(contains('live.test')));
+    expect(client.streamHeadersFor(protected.toString()), isEmpty);
     final second = (await first.recover(directStream: false, directStreamAudio: false))!;
     expect(await first.streamUrlAt(), isNull);
     expect(await second.streamUrlAt(), 'rtsp://viewer:line-password@live.test/b');

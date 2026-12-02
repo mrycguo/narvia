@@ -9,6 +9,7 @@ import 'package:plezy/connection/connection.dart';
 import 'package:plezy/database/app_database.dart';
 import 'package:plezy/media/media_item.dart';
 import 'package:plezy/media/media_kind.dart';
+import 'package:plezy/media/media_server_client.dart';
 import 'package:plezy/models/transcode_quality_preset.dart';
 import 'package:plezy/mpv/mpv.dart' show AudioTrack;
 import 'package:plezy/services/fntv/fntv_api_cache.dart';
@@ -16,6 +17,8 @@ import 'package:plezy/services/fntv/fntv_client.dart';
 import 'package:plezy/services/fntv/fntv_playback_preferences.dart';
 import 'package:plezy/services/playback_initialization_types.dart';
 import 'package:plezy/services/settings_service.dart';
+import 'package:plezy/services/multi_server_manager.dart';
+import 'package:plezy/services/playback_source_resolver.dart';
 
 import '../../test_helpers/prefs.dart';
 import 'fntv_playback_test.dart' as fixture;
@@ -86,6 +89,11 @@ class _Origins {
       await _range(request);
       return;
     }
+    if (path.startsWith('/v/api/v1/subtitle/dl/')) {
+      request.response.write('WEBVTT\n\n00:00.000 --> 00:02.000\n中文\n');
+      await request.response.close();
+      return;
+    }
     if (path.endsWith('.m3u8')) {
       request.response.write(
         path.endsWith('master.m3u8')
@@ -111,10 +119,13 @@ class _Origins {
         'files': [fixture.file],
         'video_streams': [fixture.video],
         'audio_streams': fixture.audio,
-        'subtitle_streams': [],
+        'subtitle_streams': fixture.subtitles,
       };
     } else if (path.endsWith('/play/info')) {
       payload = {
+        'live_channels': [
+          {'guid': 'live-line', 'path': '$base/hls/live/video.m3u8', 'can_play': 1},
+        ],
         'media_guid': 'file',
         'audio_guid': 'audio-en',
         'subtitle_guid': '',
@@ -125,7 +136,7 @@ class _Origins {
         'file_stream': fixture.file,
         'video_stream': fixture.video,
         'audio_streams': fixture.audio,
-        'subtitle_streams': [],
+        'subtitle_streams': fixture.subtitles,
         'cloud_storage_info': {'cloud_storage_type': provider},
         'header': {
           'Cookie': ['provider_session=grant', 'Trim-MC-token=fake-nas-secret'],
@@ -205,7 +216,19 @@ void main() {
   test('provider routes deliver exact HTTP Range bytes and isolate NAS credentials at the CDN', () async {
     for (final provider in [1, 2, 3, 4, 5, 9001, 444]) {
       origins.provider = provider;
-      final result = await client.getPlaybackInitialization(options());
+      final raw = await client.getPlaybackInitialization(options());
+      final result = await client.protectNativePlayback(raw);
+      expect(client.resourceHeadersFor(result.videoUrl!), isEmpty);
+      expect(result.mediaInfo!.videoUrl, result.videoUrl);
+      final track = result.mediaInfo!.subtitleTracks.single;
+      final sidecar = result.subtitleSidecars.single;
+      expect(track.id, raw.mediaInfo!.subtitleTracks.single.id);
+      expect(track.key, sidecar.track.uri);
+      expect(sidecar.sourceStreamId, track.id);
+      expect(client.streamHeadersFor(track.key!), isEmpty);
+      expect(await http.read(Uri.parse(track.key!)), contains('中文'));
+      expect(result.playSessionId, raw.playSessionId);
+      expect(result.selectedMediaSourceId, raw.selectedMediaSourceId);
       final response = await http.get(
         Uri.parse(result.videoUrl!),
         headers: {...client.resourceHeadersFor(result.videoUrl!), 'Range': 'bytes=101-333'},
@@ -216,6 +239,55 @@ void main() {
       await client.playback.discard(result.playSessionId!);
     }
     expect(origins.cdnRequests, isNotEmpty);
+  });
+
+  test('native HLS children are protected and stopping invalidates every playable URL', () async {
+    await const FnTVPlaybackPreferences(nasProxyProviders: {2}).save(client.connection.accountScope);
+    final raw = await client.getPlaybackInitialization(options());
+    final original = client.playback.sessions[raw.playSessionId]!.resourceUrl;
+    final result = await client.protectNativePlayback(raw);
+    expect(client.streamHeadersFor(result.videoUrl!), isEmpty);
+    expect(client.playback.sessions[raw.playSessionId]!.resourceUrl, original);
+    final manifest = await http.read(Uri.parse(result.videoUrl!));
+    final variant = manifest.split('\n').firstWhere((line) => line.startsWith('http'));
+    final media = manifest.contains('#EXT-X-STREAM-INF') ? await http.read(Uri.parse(variant)) : manifest;
+    final segment = media.split('\n').firstWhere((line) => line.startsWith('http'));
+    expect(Uri.parse(segment).host, '127.0.0.1');
+    expect(Uri.parse(segment).port, Uri.parse(result.videoUrl!).port);
+    expect(await http.readBytes(Uri.parse(segment)), origins.bytes);
+    await client.playback.discard(result.playSessionId!);
+    await expectLater(http.get(Uri.parse(segment)), throwsException);
+  });
+
+  test('client shutdown closes IPTV native resources as well as VOD resources', () async {
+    final session = (await client.liveTv.startPlayback('channel'))!;
+    final url = (await session.streamUrlAt())!;
+    expect(await session.streamUrlAt(), url);
+    expect(client.streamHeadersFor(url), isEmpty);
+    final manifest = await http.read(Uri.parse(url));
+    expect(manifest, startsWith('#EXTM3U'));
+    final segment = manifest.split('\n').firstWhere((line) => line.startsWith('http'));
+    expect(await http.readBytes(Uri.parse(segment)), origins.bytes);
+    await client.closeGracefully();
+    expect(await session.streamUrlAt(), isNull);
+    await expectLater(http.get(Uri.parse(segment)), throwsException);
+    await expectLater(client.liveTv.startPlayback('channel'), throwsException);
+  });
+
+  test('the shared native playback resolver hands off only protected URLs and empty headers', () async {
+    final manager = MultiServerManager();
+    addTearDown(manager.dispose);
+    manager.debugRegisterClientForTesting(client, online: true);
+    final context = await PlaybackSourceResolver(
+      serverManager: manager,
+      database: database,
+    ).resolve(options(), offlineLibraryMode: false);
+    expect(context.streamHeaders, isEmpty);
+    expect(context.result.videoUrl, isNot(contains('signed=fixture')));
+    expect(Uri.parse(context.result.videoUrl!).host, '127.0.0.1');
+    expect(await http.readBytes(Uri.parse(context.result.videoUrl!)), origins.bytes);
+    expect(context.reportingClient, same(client));
+    expect(client.playback.sessions[context.result.playSessionId]!.resourceUrl, contains('signed=fixture'));
   });
 
   test('quality and expiry use advertised indices, and explicit NAS mode recovers from CDN denial', () async {

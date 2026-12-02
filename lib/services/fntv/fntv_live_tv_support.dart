@@ -12,12 +12,18 @@ import '../../utils/app_logger.dart';
 import 'fntv_mappers.dart';
 import 'fntv_media_info_mapper.dart';
 import 'fntv_playback_service.dart';
+import 'fntv_resource_proxy.dart';
 
 /// FN TV IPTV channels use library items and independent source GUIDs. They do
 /// not expose the Plex DVR or MediaBrowser EPG/timeshift protocols.
 class FnTVLiveTvSupport extends LiveTvSupport {
   FnTVLiveTvSupport(this.client);
   final FnTVClient client;
+  final _sessions = <FnTVLiveSession>{};
+
+  Future<void> close() async {
+    await Future.wait(_sessions.toList().map((session) => session.discard()));
+  }
 
   @override
   LiveTvDvrSupport? get dvr => null;
@@ -120,13 +126,18 @@ class FnTVLiveTvSupport extends LiveTvSupport {
     String? sourceGuid,
     Set<String> excludedSources = const {},
   }) async {
+    client.ensureOpen();
     final available = (await sources(
       channelKey,
     )).where((source) => source.canPlay && !excludedSources.contains(source.guid)).toList();
     final selected = sourceGuid == null
         ? available.firstOrNull
         : available.where((source) => source.guid == sourceGuid).firstOrNull;
-    return selected == null ? null : FnTVLiveSession(this, channelKey, selected, excludedSources);
+    client.ensureOpen();
+    if (selected == null) return null;
+    final session = FnTVLiveSession(this, channelKey, selected, excludedSources);
+    _sessions.add(session);
+    return session;
   }
 
   @override
@@ -195,6 +206,7 @@ class FnTVLiveSession extends LiveTvPlaybackSession implements LiveTvResourceHea
   final FnTVLiveSource source;
   final Set<String> _failedSources;
   bool _closed = false;
+  FnTVResourceProxy? _proxy;
   @override
   Map<String, String> resourceHeadersFor(String url) => owner.client.resourceHeadersFor(url);
   @override
@@ -208,8 +220,18 @@ class FnTVLiveSession extends LiveTvPlaybackSession implements LiveTvResourceHea
   @override
   bool get canTimeShift => false;
   @override
-  Future<String?> streamUrlAt({int? offsetSeconds, MediaSubtitleTrack? subtitleTrack}) async =>
-      _closed || offsetSeconds != null || subtitleTrack != null ? null : source.url;
+  Future<String?> streamUrlAt({int? offsetSeconds, MediaSubtitleTrack? subtitleTrack}) async {
+    if (_closed || offsetSeconds != null || subtitleTrack != null) return null;
+    final uri = Uri.parse(source.url);
+    if (!const {'http', 'https'}.contains(uri.scheme)) return source.url;
+    final proxy = _proxy ??= FnTVResourceProxy(
+      directOrigins: {owner.client.transport.baseUri.origin},
+      headersFor: (target) => owner.client.resourceHeadersFor(target.toString()),
+    );
+    final url = await proxy.register(uri.toString());
+    return _closed ? null : url;
+  }
+
   @override
   Future<LiveTimelineUpdate?> reportTimeline({
     required String state,
@@ -218,7 +240,7 @@ class FnTVLiveSession extends LiveTvPlaybackSession implements LiveTvResourceHea
   }) async {
     if (_closed) return null;
     if (state == 'stopped') {
-      _closed = true;
+      await discard();
       return null;
     }
     await owner.client.transport.post(
@@ -231,6 +253,8 @@ class FnTVLiveSession extends LiveTvPlaybackSession implements LiveTvResourceHea
   @override
   Future<void> discard() async {
     _closed = true;
+    owner._sessions.remove(this);
+    await _proxy?.close();
   }
 
   @override
