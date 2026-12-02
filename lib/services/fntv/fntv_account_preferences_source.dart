@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../exceptions/media_server_exceptions.dart';
 import '../../media/account_preferences.dart';
 import '../../media/account_preferences_source.dart';
 import '../../media/media_server_user_profile.dart';
@@ -15,7 +16,15 @@ class FnTVAccountPreferencesSource extends AccountPreferencesSource {
   AccountPreferencesCapabilities get capabilities => AccountPreferencesCapabilities.fntv;
 
   Future<Map<String, dynamic>> _readData() async {
-    final response = await transport.post('/v/api/v1/user/getData', body: {'key': storageKey});
+    final Object? response;
+    try {
+      response = await transport.post('/v/api/v1/user/getData', body: {'key': storageKey});
+    } on FnTVApiException catch (error) {
+      // FN TV returns -6 until this user has saved this independent key.
+      // Only reads treat it as absent; failed writes still reach the caller.
+      if (error.code == -6) return {};
+      rethrow;
+    }
     if (response == null) return {};
     if (response is! Map<String, dynamic>) throw const FormatException('FN TV user preferences have an invalid shape');
     final value = response['value'];
