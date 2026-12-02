@@ -1,13 +1,38 @@
 # Narvia
 
-Narvia is an independently maintained media client based on [Plezy](https://github.com/edde746/plezy). Its development target is FN TV feature parity with [FlyNarwhal](https://github.com/FNOSP/FlyNarwhal), using Plezy's existing implementation where capabilities overlap.
+**English** | [简体中文](README.zh-CN.md)
 
-FN TV integration includes authentication, media browsing and management, direct/HLS playback, subtitle management, cloud/STRM protocol support and IPTV. Actions artifacts are development builds; published distributions belong to this repository's [Releases](https://github.com/mrycguo/narvia/releases).
+An independently maintained media client for FN TV, Plex, Jellyfin, and Emby.
 
-macOS distributions use the project's ad hoc signing route and are not Apple-notarized. The iOS IPA requires signing with an appropriate Apple identity before installation. Linux package requirements and the matched WebKit runtime are described in [Linux runtime](docs/narvia/linux-runtime.md).
+## Features
 
-The acceptance contract is [docs/narvia/feature-parity.json](docs/narvia/feature-parity.json). It includes connection and authentication, libraries, search, details, folders, favorites, watch state, media management, direct and transcoded playback, cloud and STRM playback, subtitle playback and management, IPTV, and existing Plezy player controls. Danmaku and smart segment detection are explicitly excluded by the project owner. Manual intro/outro configuration and Plezy's existing skip behavior remain in scope.
+- Browse and search your media libraries.
+- Play original-quality video or HLS streams.
+- Switch audio tracks and configure subtitles.
+- Watch FN TV IPTV channels.
 
-Narvia inherits Plezy's release formats and platform build machinery. macOS desktop is a mandatory delivery platform. Upstream history and code licensing are preserved. Narvia is not made or endorsed by the Plezy or FlyNarwhal projects.
+## Download
 
-See [project governance](docs/narvia/project-governance.md) and [implementation contract](docs/narvia/fntv-adaptation-plan.md). Existing [CONTRIBUTING.md](CONTRIBUTING.md) covers inherited development checks.
+Get the macOS installer from [Releases](https://github.com/mrycguo/narvia/releases/latest).
+
+Requires **macOS 14.0 or later**. The **Universal** DMG supports both **Apple Silicon and Intel Macs**.
+
+Open the DMG and drag Narvia to Applications. The app is not Apple-notarized.
+
+## Development
+
+- [Contributing](CONTRIBUTING.md)
+- [FN TV feature contract](docs/narvia/feature-parity.json)
+- [Integration plan](docs/narvia/fntv-adaptation-plan.md)
+- [Project governance](docs/narvia/project-governance.md)
+- [Linux build and runtime notes](docs/narvia/linux-runtime.md)
+
+## Acknowledgements
+
+Narvia is based on [Plezy](https://github.com/edde746/plezy), with FN TV support informed by [FlyNarwhal](https://github.com/FNOSP/FlyNarwhal). Thank you to both projects and their contributors.
+
+Narvia is independently maintained and is not made or endorsed by either project.
+
+## License
+
+[GNU GPL v3](LICENSE). Upstream attribution and license notices are preserved.
